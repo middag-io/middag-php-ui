@@ -17,7 +17,8 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 /**
  * Visual/semantic intent of an action control.
  *
- * Closed catalog; the client maps each value to a button style. Distinct from
+ * An open vocabulary: adding a value is a MINOR change (see API-STABILITY.md). The client
+ * maps each value to a button style. Distinct from
  * {@see NotificationLevel} (success/info/warning/error), which classifies
  * feedback severity, not control emphasis.
  *
