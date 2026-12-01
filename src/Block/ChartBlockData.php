@@ -25,7 +25,11 @@ final class ChartBlockData
 {
     private function __construct() {}
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

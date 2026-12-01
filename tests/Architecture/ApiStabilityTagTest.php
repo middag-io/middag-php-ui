@@ -18,13 +18,16 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionClass;
 use SplFileInfo;
 
 /**
  * API-STABILITY.md promises that every type in src/ carries exactly one of
  * `@api` or `@internal`, and that `Schema/` and `Shared/Concerns/ProvidesJsonSchema`
  * are `@internal`. A type with both tags, with neither, or an excluded type
- * tagged `@api` fails here.
+ * tagged `@api` fails here. It also promises that `jsonSchema()` is part of the
+ * `@api` surface, so the method itself carries `@api` on every `@api` type
+ * that has one.
  *
  * @internal
  */
@@ -72,6 +75,33 @@ final class ApiStabilityTagTest extends TestCase
         }
 
         self::assertSame([], $leaks, 'declared @internal in API-STABILITY.md but tagged @api');
+    }
+
+    #[Test]
+    public function jsonSchemaIsTaggedApiOnEveryApiTypeThatHasIt(): void
+    {
+        $checked = 0;
+        $violations = [];
+
+        foreach ($this->typesInSrc() as $type) {
+            if (1 !== preg_match('/@api\b/', $type['doc']) || !class_exists($type['name']) && !enum_exists($type['name'])) {
+                continue;
+            }
+
+            $class = new ReflectionClass($type['name']);
+            if (!$class->hasMethod('jsonSchema')) {
+                continue;
+            }
+
+            ++$checked;
+            $doc = $class->getMethod('jsonSchema')->getDocComment();
+            if (false === $doc || 1 !== preg_match('/@api\b/', $doc)) {
+                $violations[] = $type['name'];
+            }
+        }
+
+        self::assertGreaterThan(50, $checked, 'the scan found too few jsonSchema() methods: it is broken');
+        self::assertSame([], $violations, 'jsonSchema() of an @api type must carry a method-level @api tag');
     }
 
     /**

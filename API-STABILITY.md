@@ -50,9 +50,14 @@ each concern's `Contract/` sub-namespace (`Page/Contract/`, `Form/Contract/`,
 (including `Condition\Condition` and `EditablePanel\EditablePanelDescriptor`), and the cross-cutting types under
 `Shared/`, except the two `Shared/Concerns/` traits.
 
-`Shared/Concerns/ProvidesJsonSchema`, `Shared/Concerns/AssertsStringList` and everything under `Schema/` (the JSON
+`Shared/Concerns/AssertsStringList` and everything under `Schema/` (the JSON
 Schema registry) are `@internal`: they support schema export inside the
-package and are not part of the public surface.
+package and are not part of the public surface. So is the `Shared/Concerns/ProvidesJsonSchema`
+trait as a type, but the method it provides is not: see below.
+
+### `jsonSchema()` is public API
+
+Every `@api` type that is part of the wire contract has a public static `jsonSchema()` method, defined on the type or provided by the `ProvidesJsonSchema` trait, and the method carries its own `@api` tag. It returns the same array as the `$def` of that type published in `schema/*.json`, and it is covered by SemVer: a change to what it returns follows the rules of [The wire contract](#the-wire-contract). Callers may use it to validate payloads or to build their own schema bundle. The registry that bundles these definitions (`Schema\SchemaRegistry`) stays `@internal`. A test checks that `jsonSchema()` carries the method-level tag on every `@api` type that has one.
 
 ### Builders are a call surface
 

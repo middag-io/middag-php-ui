@@ -103,6 +103,8 @@ final readonly class ActionTarget implements JsonSerializable
      * fields relevant to its kind appear.
      *
      * @return array<string, mixed>
+     *
+     * @api
      */
     public static function jsonSchema(): array
     {

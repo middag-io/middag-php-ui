@@ -34,6 +34,7 @@ use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClassConstant;
 
 /**
  * The schema-only block data shapes accept what the builders emit and reject
@@ -148,7 +149,7 @@ final class BlockDataSchemaTest extends TestCase
     #[Test]
     public function blockDescriptorValidatesDataByBlockType(): void
     {
-        foreach (BlockDescriptor::payloadDefs() as $type => $def) {
+        foreach ((new ReflectionClassConstant(BlockDescriptor::class, 'PAYLOAD_DEFS'))->getValue() as $type => $def) {
             self::assertArrayHasKey($def, SchemaRegistry::defs(), $type);
         }
 

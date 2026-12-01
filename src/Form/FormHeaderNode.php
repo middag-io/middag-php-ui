@@ -35,7 +35,11 @@ final readonly class FormHeaderNode implements FormSchemaNodeInterface
         return ['kind' => 'header', 'label' => $this->label];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

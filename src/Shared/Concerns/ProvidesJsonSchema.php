@@ -26,6 +26,8 @@ trait ProvidesJsonSchema
 {
     /**
      * @return array<string, mixed>
+     *
+     * @api
      */
     public static function jsonSchema(): array
     {

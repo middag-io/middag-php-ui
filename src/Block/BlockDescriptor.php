@@ -38,6 +38,27 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 readonly class BlockDescriptor implements BlockDescriptorInterface
 {
     /**
+     * The block types that have a typed payload, and the `$def` that validates
+     * the `data` of each. A `type` not listed here (a custom or third-party
+     * block) keeps an open `data` object.
+     */
+    private const array PAYLOAD_DEFS = [
+        'dense_table' => 'DenseTableBlockData',
+        'form_panel' => 'FormPanelBlockData',
+        'metric_card' => 'MetricCardBlockData',
+        'empty_state' => 'EmptyStateBlockData',
+        'status_strip' => 'StatusStripBlockData',
+        'detail_panel' => 'DetailPanelBlockData',
+        'activity_timeline' => 'ActivityTimelineBlockData',
+        'markdown_panel' => 'MarkdownPanelBlockData',
+        'card_grid' => 'CardGridBlockData',
+        'link_list' => 'LinkListBlockData',
+        'chart' => 'ChartBlockData',
+        'tabs' => 'TabsBlockData',
+        'action_grid' => 'ActionGridBlockData',
+    ];
+
+    /**
      * @param array<string, mixed>   $data
      * @param array<ActionInterface> $actions
      * @param array<string, mixed>   $meta
@@ -104,42 +125,18 @@ readonly class BlockDescriptor implements BlockDescriptorInterface
     }
 
     /**
-     * The block types that have a typed payload, and the `$def` that validates
-     * the `data` of each. A `type` not listed here (a custom or third-party
-     * block) keeps an open `data` object.
-     *
-     * @return array<string, string>
-     */
-    public static function payloadDefs(): array
-    {
-        return [
-            'dense_table' => 'DenseTableBlockData',
-            'form_panel' => 'FormPanelBlockData',
-            'metric_card' => 'MetricCardBlockData',
-            'empty_state' => 'EmptyStateBlockData',
-            'status_strip' => 'StatusStripBlockData',
-            'detail_panel' => 'DetailPanelBlockData',
-            'activity_timeline' => 'ActivityTimelineBlockData',
-            'markdown_panel' => 'MarkdownPanelBlockData',
-            'card_grid' => 'CardGridBlockData',
-            'link_list' => 'LinkListBlockData',
-            'chart' => 'ChartBlockData',
-            'tabs' => 'TabsBlockData',
-            'action_grid' => 'ActionGridBlockData',
-        ];
-    }
-
-    /**
      * `data` is validated by the payload `$def` that matches the sibling
      * `type`; an unlisted `type` falls back to an open object (or an empty list,
      * the way PHP encodes an empty map).
      *
      * @return array<string, mixed>
+     *
+     * @api
      */
     public static function jsonSchema(): array
     {
         $typed = [];
-        foreach (self::payloadDefs() as $type => $def) {
+        foreach (self::PAYLOAD_DEFS as $type => $def) {
             $typed[] = [
                 'if' => ['properties' => ['type' => ['const' => $type]], 'required' => ['type']],
                 'then' => ['properties' => ['data' => ['$ref' => '#/$defs/' . $def]]],

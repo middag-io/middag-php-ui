@@ -59,7 +59,11 @@ final readonly class Confirmation implements JsonSerializable
         return $payload;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['title', 'message', 'variant'],

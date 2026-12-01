@@ -47,7 +47,11 @@ final readonly class FormErrorBags implements JsonSerializable
         );
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

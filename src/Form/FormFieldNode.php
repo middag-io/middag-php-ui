@@ -61,6 +61,8 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
      * schema test asserts the partition stays exhaustive and disjoint.
      *
      * @return array<string, mixed>
+     *
+     * @api
      */
     public static function jsonSchema(): array
     {
