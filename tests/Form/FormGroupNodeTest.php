@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Form;
 
+use InvalidArgumentException;
 use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Form\FormGroupNode;
 use Middag\Ui\Shared\Enum\FormComponent;
@@ -27,6 +28,21 @@ use PHPUnit\Framework\TestCase;
 final class FormGroupNodeTest extends TestCase
 {
     use ValidatesAgainstSchema;
+
+    #[Test]
+    public function testRejectsColumnCountsOutsideOneAndTwo(): void
+    {
+        foreach ([0, 3, -1] as $columns) {
+            try {
+                new FormGroupNode(id: 'g', columns: $columns);
+                self::fail('columns ' . $columns . ' must be rejected');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+
+        self::assertSame(1, (new FormGroupNode(id: 'g', columns: 1))->columns);
+    }
 
     #[Test]
     public function testSerializesWithColumns(): void

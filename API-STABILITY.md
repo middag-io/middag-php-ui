@@ -50,9 +50,14 @@ each concern's `Contract/` sub-namespace (`Page/Contract/`, `Form/Contract/`,
 (including `Condition\Condition` and `EditablePanel\EditablePanelDescriptor`), and the cross-cutting types under
 `Shared/`, except the two `Shared/Concerns/` traits.
 
-`Shared/Concerns/ProvidesJsonSchema`, `Shared/Concerns/AssertsStringList` and everything under `Schema/` (the JSON
+`Shared/Concerns/AssertsStringList` and everything under `Schema/` (the JSON
 Schema registry) are `@internal`: they support schema export inside the
-package and are not part of the public surface.
+package and are not part of the public surface. So is the `Shared/Concerns/ProvidesJsonSchema`
+trait as a type, but the method it provides is not: see below.
+
+### `jsonSchema()` is public API
+
+Every `@api` type that is part of the wire contract has a public static `jsonSchema()` method, defined on the type or provided by the `ProvidesJsonSchema` trait, and the method carries its own `@api` tag. It returns the same array as the `$def` of that type published in `schema/*.json`, and it is covered by SemVer: a change to what it returns follows the rules of [The wire contract](#the-wire-contract). Callers may use it to validate payloads or to build their own schema bundle. The registry that bundles these definitions (`Schema\SchemaRegistry`) stays `@internal`. A test checks that `jsonSchema()` carries the method-level tag on every `@api` type that has one.
 
 ### Builders are a call surface
 
@@ -76,34 +81,22 @@ The `errors` slot carries the validation errors of the current request: a `FormE
 
 Each value in a `FormErrors` map is a `FieldError`: one message, a list of messages or structured messages, or one structured message. The structured message is `Form\FieldMessage` (`@api`), serialized as `{message, key, domain, params?}`: the server-resolved `message` is the fallback, and `key`, `domain` and `params` let the client translate it. `params` is omitted when empty. A structured message given as its array form (for example rebuilt from the session) is serialized through `FieldMessage` too, so the same rules apply to it. `FormErrors::jsonSerialize()` and `FormErrorBags::jsonSerialize()` return `stdClass`, so a map always encodes as a JSON object, even with numeric field names.
 
-Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Adding a new discriminator value (`kind`, `type`) is additive and ships in a MINOR; clients treat an unknown value as unsupported and degrade that element instead of rejecting the whole payload. Enum values follow the policy in [Enum evolution on the wire](#enum-evolution-on-the-wire). Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/`, ships the TypeScript types and zod schemas generated from it, and versions on its own line.
+Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Whether a new value of an enum or discriminator (`kind`, `type`) is a MINOR or a MAJOR depends on its group in [Enum evolution on the wire](#enum-evolution-on-the-wire): a new value of an open vocabulary, such as a custom block `type`, is a MINOR; a new value of a closed control enum or discriminator, such as `ActionTarget.kind` or `Fragment.kind`, is a MAJOR. Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/`, ships the TypeScript types and zod schemas generated from it, and versions on its own line.
 
 ### Enum evolution on the wire
 
-Not every enum can grow in a MINOR. It depends on what happens to an unknown value.
+This section covers the enums that appear on the wire: the ones a `$def` of the published schema reaches with a `$ref`, and the enums written inline in the schema. Which rule applies depends on what a client does with a value it does not know. There are three groups.
 
-**Control enums** drive behavior, so the contract rejects an unknown value instead of guessing. Adding a value to one is a **MAJOR** change:
+**(a) Open vocabularies.** The client falls back to a safe default for a value it does not know, such as a plain button, a text cell or a neutral color. Adding a value is a **MINOR** change:
 
-- `HttpMethod` (also the form `submitMethod`)
-- `ActionTargetKind`
-- `FragmentKind`
-- `RegionUpdateMode`
-- `RenderTarget`
-- `ConditionOperator` (the condition `operator`)
-- `documentScope`
-- the `empty_state` button `cta.method` (`get`, `post`)
-
-**Open enums** reach the client renderer, which falls back to a safe default for a value it does not know. Adding a value to one is a **MINOR** change. Removing or renaming a value is a **MAJOR** change:
-
+- `BlockDescriptor.type` (a `string`, not an enum: a custom or third-party block type is allowed, and a client renders an unknown type as unsupported)
 - `ActionIntent`
 - `NotificationLevel`
 - `ThemeMode`
 - `ValueFormat`
-- `ColumnVariant`
+- `ColumnVariant` (`DenseTableColumnDef.variant` also takes any other string)
 - `FilterType`
 - `ChartType`
-- `FormComponent`
-- `FieldType`
 - `CardGridVariant` (the `card_grid` `data.variant`)
 - `DeltaDirection` (the `metric_card` `data.deltaDirection`)
 - `StatusStripTone` (the `status_strip` `data.tone`)
@@ -112,16 +105,49 @@ Not every enum can grow in a MINOR. It depends on what happens to an unknown val
 - `StatusIntent` (the values of a `dense_table` column `statusMap`)
 - `ConditionalActionVariant` (a row action `variant`)
 
-Removing or renaming a value of a control enum is a MAJOR change too.
+**(b) Closed control enums and discriminators.** The client matches these exhaustively, or the value decides what the client does with a request. The schema rejects an unknown value instead of guessing, so adding a value is a **MAJOR** change:
 
-The `form_panel` block takes its schema nodes as `FormSchemaNodeInterface` value objects. A loose array raises a `TypeError`.
+- `HttpMethod` (the `method` of an `ActionTarget` of kind `request`)
+- `ActionTarget.kind` (`link`, `route`, `request`, `panel`; one schema branch per kind)
+- `FragmentKind` (`Fragment.kind`)
+- `RegionUpdateMode` (`RegionUpdate.mode`)
+
+**(c) Inline enums of the schema.** These have no `$def` of their own. Each one is named here with its group and its values:
+
+| Where | Values | Group |
+|---|---|---|
+| `FormCondition.operator` | `equals`, `not_equals`, `in`, `not_in` | (b) closed to this set |
+| `FormPanelBlockData.method` | `post`, `put`, `patch` | (b) |
+| `EditablePanelDescriptor.submitMethod` | `post`, `put`, `patch` | (b) |
+| `EmptyStateBlockData` `cta.method` | `get`, `post` | (b) |
+| `DenseTableSort.direction` | `asc`, `desc`, `null` | (b) |
+| `FormFieldNode.props.documentScope` | `person`, `company`, `any` | (b) |
+| `FormGroupNode.columns` | `1`, `2` | (b) |
+| `DetailPanelBlockData.columns` | `1`, `2` | (b) |
+| `FormFieldNode.component` | the component names of each field branch | (a) |
+| `FormFieldNode.props.pattern` | `digits`, `alphanumeric` | (b) |
+| `DenseTableFilterDef.type` | `select`, `multiselect`, `date_range` | (a) |
+| `CardGridColumnDef.kind` | `text`, `status`, `badge`, `boolean`, `timestamp`, `number` | (a) |
+| `DetailPanelFieldDef.kind` | `text`, `status`, `timestamp`, `boolean`, `link`, `code`, `email` | (a) |
+| `StatusStripItem.appearance`, `RichStatusValue.appearance`, `AnnotatedValue.appearance`, `ProgressValue.appearance` | `success`, `warning`, `danger`, `info`, `neutral` | (a) |
+| `ActivityTimelineEntry.color` | `success`, `info`, `warning`, `destructive`, `neutral` | (a) |
+
+`FormCondition.operator` is the narrow set a client evaluates in the browser. It does not grow in a MINOR, and it is not the server-side `ConditionOperator`, which never reaches the wire.
+
+Removing or renaming a value is a **MAJOR** change in every group.
+
+`ConditionOperator`, `RenderTarget`, `FieldType` and `FormComponent` are PHP enums that no `$def` of the schema references. They are not part of this policy. Their previous classification stays as it was:
+
+- Control enums, where a new value is a MAJOR change: `RenderTarget`, `ConditionOperator` (the condition `operator`), `documentScope`
+- Open enums, where a new value is a MINOR change: `FormComponent`, `FieldType`
 
 ### Block data shapes
 
-The `data` of a block stays an open object in `BlockDescriptor`, and the block builders keep taking plain arrays. Alongside, the schema carries one `$def` per block payload that `@middag-io/react` renders, so clients can generate types for them. These are schema-only classes (no instances, like `FormCondition`), all `@api`:
+`BlockDescriptor.data` is validated by the payload `$def` that matches the sibling `type`: the schema binds each block type in the table below to its payload with an `if`/`then` on `type`. A `type` without a typed payload (a custom or third-party block) keeps an open `data` object. The block builders keep taking plain arrays. The payload `$defs` are schema-only classes (no instances, like `FormCondition`), all `@api`, and `@middag-io/react` generates its types from them:
 
 | Block `type` | Payload `$def` | Nested `$defs` |
 |---|---|---|
+| `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` |
 | `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\StatusIntent`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
@@ -135,9 +161,11 @@ The `data` of a block stays an open object in `BlockDescriptor`, and the block b
 | `tabs` | `Block\TabsBlockData` | `Page\Tab` |
 | `action_grid` | `Block\ActionGridBlockData` | `Block\ActionGridItem` |
 
+The `form_panel` block takes its schema nodes as `FormSchemaNodeInterface` value objects; a loose array raises a `TypeError`. `BlockBuilder::formPanel()` accepts POST, PUT or PATCH in any case and emits the method in lowercase; any other method raises an `InvalidArgumentException`. `FormPanelBlockData` lists `action`, `method`, `schema`, `values`, `errors` and `meta` as required, and `steps` and `multiStep` as optional. `values` may be an empty list where PHP encodes an empty map.
+
 Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Action\ConditionalAction` (row actions: an `Action` plus `variant` (`Shared\Enum\ConditionalActionVariant`), `visible_when`, `disabled_when`, `loading_when` and `disabled_reason_field`; a plain `Action` is a valid `ConditionalAction`).
 
-These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (appearances, colors, kinds) stay inline and closed.
+These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (appearances, colors, kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
 
 The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`.
 

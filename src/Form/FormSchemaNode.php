@@ -12,15 +12,17 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use Middag\Ui\Block\FormPanelBlockData;
+
 /**
  * The form schema tree node union: a field, section, group or header.
  *
  * A schema-only umbrella (no instances) — the recursion anchor referenced by
  * {@see FormSectionNode} and {@see FormGroupNode} children, and the single
  * `$def` @middag-io/react codegen turns into the `FormSchemaNode` discriminated
- * union. Standalone by design: it is NOT referenced from the PageContract /
- * Fragment trees (the generic block payload is untyped), so the recursive cycle never reaches
- * the zod roots — only the TypeScript types and the opis roundtrip.
+ * union. It is reachable from the PageContract and Fragment trees through the
+ * `schema` of a `form_panel` block ({@see FormPanelBlockData}), so
+ * the recursive cycle is part of the published roots.
  *
  * @api
  */
@@ -28,7 +30,11 @@ final class FormSchemaNode
 {
     private function __construct() {}
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

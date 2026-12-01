@@ -15,7 +15,8 @@ namespace Middag\Ui\Shared\Enum;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Closed catalog of chart block render types (line/bar/area).
+ * Chart block render types (line/bar/area), an open vocabulary: adding a value is a
+ * MINOR change (see API-STABILITY.md).
  *
  * Kept intentionally minimal so the wire contract stays small and stable;
  * hosts/adapters may extend the rendered chart vocabulary downstream.

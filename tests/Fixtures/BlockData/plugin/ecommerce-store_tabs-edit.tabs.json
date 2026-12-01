@@ -1,7 +1,13 @@
 {
     "def": "TabsBlockData",
     "source": "host plugin, ecommerce area, block store_tabs-edit.tabs (reconstructed from the producer code; sample values)",
-    "expect": "valid",
+    "expect": "divergent",
+    "divergence": [
+        "/tabs/0/blocks/0/data [type] The data (array) must match the type: object",
+        "/tabs/2/blocks/0/data [type] The data (array) must match the type: object",
+        "/tabs/3/blocks/0/data [type] The data (array) must match the type: object",
+        "/tabs/4/blocks/0/data [type] The data (array) must match the type: object"
+    ],
     "data": {
         "tabs": [
             {

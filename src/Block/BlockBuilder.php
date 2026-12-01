@@ -56,10 +56,17 @@ class BlockBuilder
      * @param null|array<int, FormStep>     $steps  Wizard steps; when set, the form renders multi-step
      * @param array<string, mixed>          $data   Extra data merged into the block payload
      *
+     * @throws InvalidArgumentException when `$method` is not POST, PUT or PATCH (case-insensitive)
      * @throws InvalidArgumentException when a schema element is not a FormSchemaNodeInterface
      */
     public static function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): BlockDescriptor
     {
+        $method = strtolower($method);
+
+        if (!in_array($method, ['post', 'put', 'patch'], true)) {
+            throw new InvalidArgumentException(sprintf('A form panel submits with POST, PUT or PATCH, "%s" given.', $method));
+        }
+
         return new BlockDescriptor(
             type: 'form_panel',
             key: $key,
@@ -69,7 +76,7 @@ class BlockBuilder
                     // FormMethod on the wire is lowercase (post|put|patch); the
                     // @middag-io/react FormPanelBlock matches `data.method === "put"`
                     // exactly, so an uppercase "PUT" silently falls back to POST.
-                    'method' => strtolower($method),
+                    'method' => $method,
                     'schema' => array_map(
                         static fn (FormSchemaNodeInterface $node): array => $node->jsonSerialize(),
                         $schema,

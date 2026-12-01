@@ -15,7 +15,8 @@ namespace Middag\Ui\Shared\Enum;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Closed catalog of table filter control types.
+ * Table filter control types, an open vocabulary: adding a value is a MINOR change
+ * (see API-STABILITY.md).
  *
  * Each value maps to a client filter component; the library only declares the
  * intent.

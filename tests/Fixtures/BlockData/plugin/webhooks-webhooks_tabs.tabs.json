@@ -1,7 +1,10 @@
 {
     "def": "TabsBlockData",
     "source": "host plugin, webhooks area, block webhooks_tabs.tabs (reconstructed from the producer code; sample values)",
-    "expect": "valid",
+    "expect": "divergent",
+    "divergence": [
+        "/tabs/1/blocks/0/data [additionalProperties] Additional object properties are not allowed: search"
+    ],
     "data": {
         "tabs": [
             {

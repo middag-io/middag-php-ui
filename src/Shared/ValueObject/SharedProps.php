@@ -88,7 +88,11 @@ final readonly class SharedProps implements JsonSerializable
         return $payload;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return ['type' => 'object',

@@ -62,7 +62,11 @@ final readonly class FormErrors implements JsonSerializable
         return (object) array_map($this->normalize(...), $this->errors);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

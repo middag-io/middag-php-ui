@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Proves the serialized form schema tree validates against the hand-authored
- * jsonSchema() of the FormSchemaNode island — so the canonical form-field union
+ * jsonSchema() of FormSchemaNode — so the canonical form-field union
  * (the codegen source of truth) can never drift from the wire VOs. Validates
  * with opis/json-schema (draft 2020-12), same as {@see SchemaRoundtripTest}.
  *

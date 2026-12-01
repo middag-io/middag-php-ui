@@ -47,6 +47,8 @@ final readonly class Label
      * shared `$def` referenced by every VO that carries a label.
      *
      * @return array<string, mixed>
+     *
+     * @api
      */
     public static function jsonSchema(): array
     {

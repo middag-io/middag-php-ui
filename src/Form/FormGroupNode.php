@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 
 /**
@@ -27,12 +28,18 @@ final readonly class FormGroupNode implements FormSchemaNodeInterface
     /**
      * @param array<int, FormSchemaNodeInterface> $children
      * @param null|int                            $columns  1 or 2; omitted when null
+     *
+     * @throws InvalidArgumentException when `$columns` is neither 1 nor 2
      */
     public function __construct(
         public string $id,
         public array $children = [],
         public ?int $columns = null,
-    ) {}
+    ) {
+        if (!in_array($columns, [null, 1, 2], true)) {
+            throw new InvalidArgumentException(sprintf('A form group lays its children out in 1 or 2 columns, %d given.', $columns));
+        }
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
@@ -54,7 +61,11 @@ final readonly class FormGroupNode implements FormSchemaNodeInterface
         return $payload;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

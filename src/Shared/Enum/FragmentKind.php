@@ -17,9 +17,10 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 /**
  * What a partial Fragment carries, so the client routes it without guessing.
  *
- * Closed catalogue. CUSTOM is the escape hatch: pair it with the Fragment's
- * customType to ship a host-specific payload kind the client knows how to
- * mount, without widening this enum.
+ * A closed control enum: adding a value is a MAJOR change (see API-STABILITY.md).
+ * CUSTOM is the escape hatch: pair it with the Fragment's customType to ship a
+ * host-specific payload kind the client knows how to mount, without widening
+ * this enum.
  *
  * @api
  */

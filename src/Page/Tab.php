@@ -55,7 +55,11 @@ final readonly class Tab implements JsonSerializable
         return $out;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['id', 'label', 'blocks'],

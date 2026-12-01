@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\EditablePanel;
 
+use InvalidArgumentException;
 use Middag\Ui\EditablePanel\Contract\EditablePanelDescriptorInterface;
 use Middag\Ui\Shared\Enum\HttpMethod;
 
@@ -25,12 +26,21 @@ use Middag\Ui\Shared\Enum\HttpMethod;
  */
 readonly class EditablePanelDescriptor implements EditablePanelDescriptorInterface
 {
+    /**
+     * @param HttpMethod $submitMethod Save method: post, put or patch
+     *
+     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
+     */
     public function __construct(
         public string $endpoint,
         public ?string $submitEndpoint = null,
         public HttpMethod $submitMethod = HttpMethod::Post,
         public int $width = 440,
-    ) {}
+    ) {
+        if ($submitMethod === HttpMethod::Get || $submitMethod === HttpMethod::Delete) {
+            throw new InvalidArgumentException(sprintf('An editable panel saves with POST, PUT or PATCH, %s given.', strtoupper($submitMethod->value)));
+        }
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
@@ -48,7 +58,11 @@ readonly class EditablePanelDescriptor implements EditablePanelDescriptorInterfa
         return $payload;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

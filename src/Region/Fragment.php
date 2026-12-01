@@ -118,7 +118,11 @@ final readonly class Fragment implements ContractEnvelopeInterface
         return $payload;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['version', 'kind'],

@@ -79,7 +79,11 @@ readonly class PageContract implements PageContractInterface
         return $data;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['version', 'shell', 'page', 'layout'],

@@ -12,10 +12,12 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\EditablePanel;
 
+use InvalidArgumentException;
 use Middag\Ui\EditablePanel\EditablePanelDescriptor;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -57,6 +59,41 @@ final class EditablePanelDescriptorTest extends TestCase
             ],
             $panel->jsonSerialize(),
         );
+    }
+
+    #[Test]
+    #[DataProvider('writeMethodProvider')]
+    public function testEveryWriteMethodRoundTrips(HttpMethod $method): void
+    {
+        $panel = new EditablePanelDescriptor(endpoint: '/api/panel/{id}', submitMethod: $method);
+
+        self::assertSame($method->value, $panel->jsonSerialize()['submitMethod']);
+        $this->assertValidAgainst('EditablePanelDescriptor', $panel);
+    }
+
+    /**
+     * @return array<string, array{HttpMethod}>
+     */
+    public static function writeMethodProvider(): array
+    {
+        return ['post' => [HttpMethod::Post], 'put' => [HttpMethod::Put], 'patch' => [HttpMethod::Patch]];
+    }
+
+    #[Test]
+    #[DataProvider('readMethodProvider')]
+    public function testRejectsMethodsTheSchemaDoesNotAllow(HttpMethod $method): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new EditablePanelDescriptor(endpoint: '/api/panel/{id}', submitMethod: $method);
+    }
+
+    /**
+     * @return array<string, array{HttpMethod}>
+     */
+    public static function readMethodProvider(): array
+    {
+        return ['get' => [HttpMethod::Get], 'delete' => [HttpMethod::Delete]];
     }
 
     #[Test]

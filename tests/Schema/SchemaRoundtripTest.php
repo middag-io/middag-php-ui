@@ -295,7 +295,7 @@ final class SchemaRoundtripTest extends TestCase
         $table = new BlockDescriptor(
             type: 'dense_table',
             key: 'courses',
-            data: ['rows' => [['id' => 1, 'name' => 'Math']]],
+            data: ['columns' => [['key' => 'name', 'label' => 'Name']], 'rows' => [['id' => 1, 'name' => 'Math']]],
             title: Translatable::of('courses', 'local_x'),
             actions: [
                 new Action(id: 'new', label: 'New', target: ActionTarget::link('/courses/new')),

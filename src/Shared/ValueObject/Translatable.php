@@ -66,6 +66,8 @@ final readonly class Translatable implements JsonSerializable
      * Label-union field on the wire ({@see Label}).
      *
      * @return array<string, mixed>
+     *
+     * @api
      */
     public static function jsonSchema(): array
     {

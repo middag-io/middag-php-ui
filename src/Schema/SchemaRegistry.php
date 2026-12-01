@@ -38,6 +38,7 @@ use Middag\Ui\Block\DetailPanelSectionDef;
 use Middag\Ui\Block\EmptyStateBlockData;
 use Middag\Ui\Block\EmptyStateDef;
 use Middag\Ui\Block\EntityRef;
+use Middag\Ui\Block\FormPanelBlockData;
 use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\Block\LinkGroupItem;
 use Middag\Ui\Block\LinkListBlockData;
@@ -185,9 +186,8 @@ final class SchemaRegistry
         'FieldMessage' => FieldMessage::class,
         'FormErrors' => FormErrors::class,
         'FormErrorBags' => FormErrorBags::class,
-        // Form schema tree (the canonical form-field union; the form-panel block
-        // builder accepts only these nodes, while the generic block payload is
-        // untyped, so the tree is a standalone island in the page schema).
+        // Form schema tree (the canonical form-field union, reached from the
+        // `form_panel` block payload).
         'FormSchemaNode' => FormSchemaNode::class,
         'FormFieldNode' => FormFieldNode::class,
         'FormSectionNode' => FormSectionNode::class,
@@ -201,8 +201,8 @@ final class SchemaRegistry
         // Server-push slices.
         'RegionUpdate' => RegionUpdate::class,
         'ActionResult' => ActionResult::class,
-        // Block data shapes (schema-only, like the form schema tree: the generic
-        // block payload stays untyped, so these are standalone islands).
+        // Block data shapes (schema-only): BlockDescriptor binds each payload to
+        // the block `type` it belongs to.
         'ConditionalAction' => ConditionalAction::class,
         'EmptyStateDef' => EmptyStateDef::class,
         'CardGridBlockData' => CardGridBlockData::class,
@@ -233,6 +233,7 @@ final class SchemaRegistry
         'TabsBlockData' => TabsBlockData::class,
         'ActionGridBlockData' => ActionGridBlockData::class,
         'ActionGridItem' => ActionGridItem::class,
+        'FormPanelBlockData' => FormPanelBlockData::class,
         // Enums.
         'ActionIntent' => ActionIntent::class,
         'ActionTargetKind' => ActionTargetKind::class,

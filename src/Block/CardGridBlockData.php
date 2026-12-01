@@ -20,8 +20,8 @@ namespace Middag\Ui\Block;
  * `rowActions`.
  *
  * A schema-only value shape (no instances): it types the block payload for
- * schema consumers. It is not referenced from {@see BlockDescriptor}, whose
- * `data` stays an open object, and {@see BlockBuilder::cardGrid()} keeps
+ * schema consumers: {@see BlockDescriptor} validates the `data` of a
+ * `card_grid` block against it, and {@see BlockBuilder::cardGrid()} keeps
  * taking plain arrays.
  *
  * @api
@@ -30,7 +30,11 @@ final class CardGridBlockData
 {
     private function __construct() {}
 
-    /** @return array<string, mixed> */
+    /**
+     * @api
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
         return [

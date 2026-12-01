@@ -82,7 +82,7 @@ final class TabTest extends TestCase
         $this->assertValidAgainst('Tab', new Tab(
             'overview',
             Translatable::of('tab_overview', 'forms'),
-            [new BlockDescriptor(type: 'markdown_panel', key: 'm', data: ['body' => 'hi'])],
+            [new BlockDescriptor(type: 'markdown_panel', key: 'm', data: ['content' => 'hi'])],
         ));
     }
 

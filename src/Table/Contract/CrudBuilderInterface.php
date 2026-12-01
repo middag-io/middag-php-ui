@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Table\Contract;
 
 use Closure;
+use InvalidArgumentException;
 use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Page\Contract\PageContractInterface;
 use Middag\Ui\Shared\ValueObject\Translatable;
@@ -44,6 +45,11 @@ interface CrudBuilderInterface
 
     public function perPage(int $count): static;
 
+    /**
+     * @param string $direction `asc` or `desc`, in any case
+     *
+     * @throws InvalidArgumentException when `$direction` is neither `asc` nor `desc`
+     */
     public function sort(string $column, string $direction = 'desc'): static;
 
     /**

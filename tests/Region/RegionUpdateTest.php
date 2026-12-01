@@ -125,6 +125,6 @@ final class RegionUpdateTest extends TestCase
 
     private function block(string $key): BlockDescriptor
     {
-        return new BlockDescriptor(type: 'metric_card', key: $key, data: []);
+        return new BlockDescriptor(type: 'metric_card', key: $key, data: ['value' => 1, 'label' => 'Total']);
     }
 }
