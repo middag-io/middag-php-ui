@@ -669,6 +669,31 @@
                         }
                     },
                     "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "kind",
+                        "blocks"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "const": "modal"
+                        },
+                        "blocks": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/BlockDescriptor"
+                            }
+                        },
+                        "title": {
+                            "$ref": "#/$defs/Label"
+                        },
+                        "size": {
+                            "$ref": "#/$defs/ModalSize"
+                        }
+                    },
+                    "additionalProperties": false
                 }
             ]
         },
@@ -3749,7 +3774,8 @@
                 "link",
                 "route",
                 "request",
-                "panel"
+                "panel",
+                "modal"
             ]
         },
         "CardGridVariant": {
@@ -3959,6 +3985,15 @@
                 "put",
                 "patch",
                 "delete"
+            ]
+        },
+        "ModalSize": {
+            "type": "string",
+            "enum": [
+                "sm",
+                "md",
+                "lg",
+                "full"
             ]
         },
         "NotificationLevel": {

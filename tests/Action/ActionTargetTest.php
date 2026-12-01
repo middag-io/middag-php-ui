@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Action;
 
 use Middag\Ui\Action\ActionTarget;
+use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\Enum\ModalSize;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -85,6 +87,54 @@ final class ActionTargetTest extends TestCase
 
         self::assertSame(ActionTargetKind::Panel, $target->kind);
         self::assertSame(['kind' => 'panel'], $target->jsonSerialize());
+    }
+
+    #[Test]
+    public function testModalCarriesItsBlocks(): void
+    {
+        $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
+
+        $target = ActionTarget::modal([$block]);
+
+        self::assertSame(ActionTargetKind::Modal, $target->kind);
+        self::assertSame(['kind' => 'modal', 'blocks' => [$block]], $target->jsonSerialize());
+    }
+
+    #[Test]
+    public function testModalOmitsTitleAndSizeWhenNotGiven(): void
+    {
+        // The renderer picks a heading and a width of its own; an absent field
+        // means "you decide", which is not the same as an empty one.
+        $payload = ActionTarget::modal([])->jsonSerialize();
+
+        self::assertArrayNotHasKey('title', $payload);
+        self::assertArrayNotHasKey('size', $payload);
+    }
+
+    #[Test]
+    public function testModalCarriesTitleAndSize(): void
+    {
+        $payload = ActionTarget::modal([], 'Quick guide', ModalSize::Large)->jsonSerialize();
+
+        self::assertSame('Quick guide', $payload['title']);
+        self::assertSame('lg', $payload['size']);
+    }
+
+    #[Test]
+    public function testModalMatchesTheSchema(): void
+    {
+        $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
+
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block]));
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], 'Quick guide', ModalSize::Large));
+    }
+
+    #[Test]
+    public function testModalRejectsAStrayField(): void
+    {
+        // The branch is closed like every other one: a key the kind does not
+        // declare is a contract error, not something a renderer has to guess at.
+        self::assertInvalidAgainst('ActionTarget', ['kind' => 'modal', 'blocks' => [], 'href' => '/x']);
     }
 
     #[Test]

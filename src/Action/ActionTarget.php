@@ -13,8 +13,12 @@ declare(strict_types=1);
 namespace Middag\Ui\Action;
 
 use JsonSerializable;
+use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\Enum\ModalSize;
+use Middag\Ui\Shared\ValueObject\Label;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * Where an {@see Action} goes when activated, discriminated by `kind`.
@@ -24,6 +28,11 @@ use Middag\Ui\Shared\Enum\HttpMethod;
  * - `request` — an HTTP mutation (`endpoint` + `method`).
  * - `panel`   — open the editable side panel for the acting row (carries no
  *               fields of its own; data resolves from the page `editablePanel`).
+ * - `modal`   — open a modal whose body is blocks. The other kinds name a
+ *               destination; this one carries the content itself, so the host
+ *               does not have to spend a page on something the reader only
+ *               glances at. The blocks are the same descriptors a region takes,
+ *               so whatever a page can render, a modal can.
  *
  * Build via the named constructors; the wire payload only carries the fields
  * relevant to the chosen kind.
@@ -33,7 +42,8 @@ use Middag\Ui\Shared\Enum\HttpMethod;
 final readonly class ActionTarget implements JsonSerializable
 {
     /**
-     * @param array<string, mixed> $params
+     * @param array<string, mixed>           $params
+     * @param list<BlockDescriptorInterface> $blocks
      */
     private function __construct(
         public ActionTargetKind $kind,
@@ -43,6 +53,9 @@ final readonly class ActionTarget implements JsonSerializable
         public array $params = [],
         public ?string $endpoint = null,
         public ?HttpMethod $method = null,
+        public array $blocks = [],
+        public string|Translatable|null $title = null,
+        public ?ModalSize $size = null,
     ) {}
 
     public static function link(string $href, bool $external = false): self
@@ -73,6 +86,22 @@ final readonly class ActionTarget implements JsonSerializable
         return new self(kind: ActionTargetKind::Panel);
     }
 
+    /**
+     * Open a modal rendered from blocks.
+     *
+     * Content, not a destination: the reader stays where they were. A body
+     * that earns a URL of its own — one people link to, bookmark or come back
+     * to — is a page, and {@see self::link()} is the target for it.
+     *
+     * @param list<BlockDescriptorInterface> $blocks body of the modal, in order
+     * @param null|string|Translatable       $title  heading; the renderer picks one when omitted
+     * @param null|ModalSize                 $size   width hint; the renderer decides what it means
+     */
+    public static function modal(array $blocks, string|Translatable|null $title = null, ?ModalSize $size = null): self
+    {
+        return new self(kind: ActionTargetKind::Modal, blocks: $blocks, title: $title, size: $size);
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
@@ -94,6 +123,11 @@ final readonly class ActionTarget implements JsonSerializable
                 'method' => $this->method->value,
             ],
             ActionTargetKind::Panel => ['kind' => 'panel'],
+            ActionTargetKind::Modal => array_merge(
+                ['kind' => 'modal', 'blocks' => $this->blocks],
+                $this->title !== null ? ['title' => Label::serializeNullable($this->title)] : [],
+                $this->size instanceof ModalSize ? ['size' => $this->size->value] : [],
+            ),
         };
     }
 
@@ -149,6 +183,18 @@ final readonly class ActionTarget implements JsonSerializable
                     'required' => ['kind'],
                     'properties' => [
                         'kind' => ['const' => 'panel'],
+                    ],
+                    'additionalProperties' => false,
+                ],
+                // modal: {kind:'modal', blocks} (+ title/size, omit-empty).
+                [
+                    'type' => 'object',
+                    'required' => ['kind', 'blocks'],
+                    'properties' => [
+                        'kind' => ['const' => 'modal'],
+                        'blocks' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/BlockDescriptor']],
+                        'title' => ['$ref' => '#/$defs/Label'],
+                        'size' => ['$ref' => '#/$defs/ModalSize'],
                     ],
                     'additionalProperties' => false,
                 ],
