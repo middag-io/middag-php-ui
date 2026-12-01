@@ -93,6 +93,7 @@ use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\FragmentKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\Enum\ModalSize;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\Enum\RegionUpdateMode;
 use Middag\Ui\Shared\Enum\RenderTarget;
@@ -252,6 +253,7 @@ final class SchemaRegistry
         'FormComponent' => FormComponent::class,
         'FragmentKind' => FragmentKind::class,
         'HttpMethod' => HttpMethod::class,
+        'ModalSize' => ModalSize::class,
         'NotificationLevel' => NotificationLevel::class,
         'RegionUpdateMode' => RegionUpdateMode::class,
         'RenderTarget' => RenderTarget::class,

@@ -22,6 +22,8 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
  * - `request` — trigger an HTTP request (mutation).
  * - `panel`   — open the editable side panel for the acting row (data resolves
  *               from the page-level `editablePanel` config, keyed by row id).
+ * - `modal`   — open a modal carrying blocks of its own. The only target whose
+ *               payload is content rather than a destination.
  *
  * @api
  */
@@ -36,4 +38,6 @@ enum ActionTargetKind: string
     case Request = 'request';
 
     case Panel = 'panel';
+
+    case Modal = 'modal';
 }
