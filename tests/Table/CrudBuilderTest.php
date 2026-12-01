@@ -220,9 +220,9 @@ final class CrudBuilderTest extends TestCase
 
         self::assertInstanceOf(PageContract::class, $contract);
         self::assertSame('invoice.show', $contract->page->key);
-        self::assertSame('split', $contract->layout->template);
+        self::assertSame('sidebar', $contract->layout->template);
 
-        $content = $contract->layout->regions['content'] ?? [];
+        $content = $contract->layout->regions['main'] ?? [];
         $aside = $contract->layout->regions['aside'] ?? [];
 
         self::assertCount(1, $content);

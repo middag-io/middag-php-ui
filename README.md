@@ -109,6 +109,10 @@ overrides it for a plural URL. Titles resolve via `->label()` (explicit) →
 `<key>_plural` i18n convention → singular fallback; create/edit verbs are
 emitted as `crud_create`/`crud_edit` intents in a shared UI domain.
 
+### Layouts
+
+A layout is a `template` plus named regions. The client renders four templates: `stack` (the default), `sidebar` (regions `main` and `aside`), `dashboard` (a `metrics` region above `content`) and `wizard`. Every builder in this library emits one of them.
+
 ### Level 3 — Free Composition (PageBuilder)
 
 Full control over every block and region:
@@ -118,12 +122,12 @@ $contract = PageBuilder::page('invoices.show')
     ->title('Invoice #1234')
     ->subtitle('Due Jan 31')
     ->shell('product')
-    ->layout('split')
+    ->layout('sidebar')
     ->breadcrumbs(fn ($bc) => $bc->item('Invoices', '/invoices')->current('#1234'))
     ->actions([
         PageBuilder::action('pay', 'Mark Paid', ActionTarget::request('/invoices/1234/pay'), ActionIntent::PRIMARY),
     ])
-    ->region('content', [
+    ->region('main', [
         BlockBuilder::detailPanel('invoice.detail', $sections),
     ])
     ->region('aside', [

@@ -625,8 +625,8 @@ class CrudBuilder implements CrudBuilderInterface
 
         return PageBuilder::page($this->slug . '.show')
             ->title($title)
-            ->layout($this->customLayout ?? 'split')
-            ->region('content', [
+            ->layout($this->customLayout ?? 'sidebar')
+            ->region('main', [
                 new BlockDescriptor(type: 'detail_panel', key: $this->slug . '.detail', data: $data['detail'] ?? ['sections' => []]),
             ])
             ->region('aside', [
