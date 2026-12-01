@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * middag-io/ui — MIDDAG UI contract builders.
+ *
+ * @author      Michael Meneses <michael@middag.io>
+ * @copyright   2026 MIDDAG (https://middag.io)
+ * @license     Apache-2.0
+ */
+
+namespace Middag\Ui\Block;
+
+/**
+ * The `data` of a `form_panel` block, as {@see BlockBuilder::formPanel()} emits it.
+ *
+ * `method` is lowercase (`post`, `put` or `patch`). `schema` is the list of form
+ * schema nodes, `values` the current field values (an empty set may serialize as
+ * `[]`), `errors` the validation errors of the last submission and `steps` the
+ * wizard steps when the form is multi-step. `meta` is open: it carries
+ * `validation`, `multiStep` and `cancelHref` among other display options.
+ *
+ * A schema-only value shape (no instances): it types block data for schema
+ * consumers. {@see BlockBuilder} keeps taking plain arrays and value objects.
+ *
+ * @api
+ */
+final class FormPanelBlockData
+{
+    private function __construct() {}
+
+    /** @return array<string, mixed> */
+    public static function jsonSchema(): array
+    {
+        return [
+            'type' => 'object',
+            'required' => ['action', 'method', 'schema', 'values', 'errors', 'meta'],
+            'properties' => [
+                'action' => ['type' => 'string'],
+                'method' => ['type' => 'string', 'enum' => ['post', 'put', 'patch']],
+                'schema' => [
+                    'type' => 'array',
+                    'items' => ['$ref' => '#/$defs/FormSchemaNode'],
+                ],
+                'values' => [
+                    'oneOf' => [
+                        ['type' => 'object', 'additionalProperties' => true],
+                        ['type' => 'array', 'maxItems' => 0],
+                    ],
+                ],
+                'errors' => ['$ref' => '#/$defs/FormErrors'],
+                'meta' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'validation' => ['type' => 'string'],
+                        'multiStep' => ['type' => 'boolean'],
+                        'cancelHref' => ['type' => 'string'],
+                    ],
+                    'additionalProperties' => true,
+                ],
+                'steps' => [
+                    'type' => 'array',
+                    'items' => ['$ref' => '#/$defs/FormStep'],
+                ],
+                'multiStep' => ['type' => 'boolean'],
+            ],
+            'additionalProperties' => false,
+        ];
+    }
+}

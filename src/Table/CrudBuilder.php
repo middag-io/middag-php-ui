@@ -579,7 +579,7 @@ class CrudBuilder implements CrudBuilderInterface
             'method' => 'post',
             'schema' => $data['schema'] ?? [],
             'values' => $data['values'] ?? [],
-            'errors' => $data['errors'] ?? [],
+            'errors' => ($data['errors'] ?? []) === [] ? (object) [] : $data['errors'],
             'meta' => [
                 'multiStep' => false,
                 'cancelHref' => '/' . $this->slug,
@@ -604,7 +604,7 @@ class CrudBuilder implements CrudBuilderInterface
             'method' => 'put',
             'schema' => $data['schema'] ?? [],
             'values' => $data['values'] ?? [],
-            'errors' => $data['errors'] ?? [],
+            'errors' => ($data['errors'] ?? []) === [] ? (object) [] : $data['errors'],
             'meta' => [
                 'multiStep' => false,
                 'cancelHref' => '/' . $this->slug,
@@ -627,10 +627,10 @@ class CrudBuilder implements CrudBuilderInterface
             ->title($title)
             ->layout($this->customLayout ?? 'split')
             ->region('content', [
-                new BlockDescriptor(type: 'detail_panel', key: $this->slug . '.detail', data: $data['detail'] ?? []),
+                new BlockDescriptor(type: 'detail_panel', key: $this->slug . '.detail', data: $data['detail'] ?? ['sections' => []]),
             ])
             ->region('aside', [
-                new BlockDescriptor(type: 'activity_timeline', key: $this->slug . '.activity', data: $data['activity'] ?? []),
+                new BlockDescriptor(type: 'activity_timeline', key: $this->slug . '.activity', data: $data['activity'] ?? ['groups' => []]),
             ]);
     }
 

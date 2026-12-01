@@ -103,11 +103,52 @@ readonly class BlockDescriptor implements BlockDescriptorInterface
         return $payload;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * The block types that have a typed payload, and the `$def` that validates
+     * the `data` of each. A `type` not listed here (a custom or third-party
+     * block) keeps an open `data` object.
+     *
+     * @return array<string, string>
+     */
+    public static function payloadDefs(): array
+    {
+        return [
+            'dense_table' => 'DenseTableBlockData',
+            'form_panel' => 'FormPanelBlockData',
+            'metric_card' => 'MetricCardBlockData',
+            'empty_state' => 'EmptyStateBlockData',
+            'status_strip' => 'StatusStripBlockData',
+            'detail_panel' => 'DetailPanelBlockData',
+            'activity_timeline' => 'ActivityTimelineBlockData',
+            'markdown_panel' => 'MarkdownPanelBlockData',
+            'card_grid' => 'CardGridBlockData',
+            'link_list' => 'LinkListBlockData',
+            'chart' => 'ChartBlockData',
+            'tabs' => 'TabsBlockData',
+            'action_grid' => 'ActionGridBlockData',
+        ];
+    }
+
+    /**
+     * `data` is validated by the payload `$def` that matches the sibling
+     * `type`; an unlisted `type` falls back to an open object (or an empty list,
+     * the way PHP encodes an empty map).
+     *
+     * @return array<string, mixed>
+     */
     public static function jsonSchema(): array
     {
+        $typed = [];
+        foreach (self::payloadDefs() as $type => $def) {
+            $typed[] = [
+                'if' => ['properties' => ['type' => ['const' => $type]], 'required' => ['type']],
+                'then' => ['properties' => ['data' => ['$ref' => '#/$defs/' . $def]]],
+            ];
+        }
+
         return ['type' => 'object', 'required' => ['type', 'key', 'data'],
             'properties' => ['type' => ['type' => 'string'], 'key' => ['type' => 'string'], 'data' => ['oneOf' => [['type' => 'object', 'additionalProperties' => true], ['type' => 'array', 'maxItems' => 0]]], 'variant' => ['type' => 'string'], 'title' => ['$ref' => '#/$defs/Label'], 'subtitle' => ['$ref' => '#/$defs/Label'], 'actions' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Action']], 'meta' => ['type' => 'object', 'additionalProperties' => true], 'poll' => ['$ref' => '#/$defs/PollConfig'], 'deferred' => ['type' => 'boolean'], 'remember' => ['type' => 'boolean']],
+            'allOf' => $typed,
             'additionalProperties' => false];
     }
 }

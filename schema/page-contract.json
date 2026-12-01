@@ -243,6 +243,255 @@
                     "type": "boolean"
                 }
             },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "dense_table"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/DenseTableBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "form_panel"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/FormPanelBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "metric_card"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/MetricCardBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "empty_state"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/EmptyStateBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "status_strip"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/StatusStripBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "detail_panel"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/DetailPanelBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "activity_timeline"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/ActivityTimelineBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "markdown_panel"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/MarkdownPanelBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "card_grid"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/CardGridBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "link_list"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/LinkListBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "chart"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/ChartBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "tabs"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/TabsBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "action_grid"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/ActionGridBlockData"
+                            }
+                        }
+                    }
+                }
+            ],
             "additionalProperties": false
         },
         "Breadcrumb": {
@@ -3407,6 +3656,76 @@
                 },
                 "description": {
                     "type": "string"
+                }
+            },
+            "additionalProperties": false
+        },
+        "FormPanelBlockData": {
+            "type": "object",
+            "required": [
+                "action",
+                "method",
+                "schema",
+                "values",
+                "errors",
+                "meta"
+            ],
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "method": {
+                    "type": "string",
+                    "enum": [
+                        "post",
+                        "put",
+                        "patch"
+                    ]
+                },
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/FormSchemaNode"
+                    }
+                },
+                "values": {
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "array",
+                            "maxItems": 0
+                        }
+                    ]
+                },
+                "errors": {
+                    "$ref": "#/$defs/FormErrors"
+                },
+                "meta": {
+                    "type": "object",
+                    "properties": {
+                        "validation": {
+                            "type": "string"
+                        },
+                        "multiStep": {
+                            "type": "boolean"
+                        },
+                        "cancelHref": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": true
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/FormStep"
+                    }
+                },
+                "multiStep": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false

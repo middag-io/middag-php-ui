@@ -114,14 +114,13 @@ Not every enum can grow in a MINOR. It depends on what happens to an unknown val
 
 Removing or renaming a value of a control enum is a MAJOR change too.
 
-The `form_panel` block takes its schema nodes as `FormSchemaNodeInterface` value objects. A loose array raises a `TypeError`.
-
 ### Block data shapes
 
-The `data` of a block stays an open object in `BlockDescriptor`, and the block builders keep taking plain arrays. Alongside, the schema carries one `$def` per block payload that `@middag-io/react` renders, so clients can generate types for them. These are schema-only classes (no instances, like `FormCondition`), all `@api`:
+`BlockDescriptor.data` is validated by the payload `$def` that matches the sibling `type`: the schema binds each block type in the table below to its payload with an `if`/`then` on `type`. A `type` without a typed payload (a custom or third-party block) keeps an open `data` object. The block builders keep taking plain arrays. The payload `$defs` are schema-only classes (no instances, like `FormCondition`), all `@api`, and `@middag-io/react` generates its types from them:
 
 | Block `type` | Payload `$def` | Nested `$defs` |
 |---|---|---|
+| `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` |
 | `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\StatusIntent`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
@@ -134,6 +133,8 @@ The `data` of a block stays an open object in `BlockDescriptor`, and the block b
 | `chart` | `Block\ChartBlockData` | `Block\ChartSeries` |
 | `tabs` | `Block\TabsBlockData` | `Page\Tab` |
 | `action_grid` | `Block\ActionGridBlockData` | `Block\ActionGridItem` |
+
+The `form_panel` block takes its schema nodes as `FormSchemaNodeInterface` value objects; a loose array raises a `TypeError`. `BlockBuilder::formPanel()` accepts POST, PUT or PATCH in any case and emits the method in lowercase; any other method raises an `InvalidArgumentException`. `FormPanelBlockData` lists `action`, `method`, `schema`, `values`, `errors` and `meta` as required, and `steps` and `multiStep` as optional. `values` may be an empty list where PHP encodes an empty map.
 
 Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Action\ConditionalAction` (row actions: an `Action` plus `variant` (`Shared\Enum\ConditionalActionVariant`), `visible_when`, `disabled_when`, `loading_when` and `disabled_reason_field`; a plain `Action` is a valid `ConditionalAction`).
 

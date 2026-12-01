@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Block;
 
+use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockBuilder;
@@ -26,6 +27,7 @@ use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TypeError;
@@ -172,6 +174,38 @@ final class BlockBuilderTest extends TestCase
         self::assertSame('post', $payload['data']['method']);
         self::assertArrayHasKey('schema', $payload['data']);
         self::assertArrayHasKey('values', $payload['data']);
+    }
+
+    #[Test]
+    #[DataProvider('formPanelMethodProvider')]
+    public function testFormPanelAcceptsPostPutAndPatchInAnyCase(string $given, string $wire): void
+    {
+        self::assertSame($wire, BlockBuilder::formPanel('f', '/submit', $given)->jsonSerialize()['data']['method']);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function formPanelMethodProvider(): array
+    {
+        return ['POST' => ['POST', 'post'], 'put' => ['put', 'put'], 'Patch' => ['Patch', 'patch']];
+    }
+
+    #[Test]
+    #[DataProvider('formPanelBadMethodProvider')]
+    public function testFormPanelRejectsOtherMethods(string $method): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        BlockBuilder::formPanel('f', '/submit', $method);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function formPanelBadMethodProvider(): array
+    {
+        return ['GET' => ['GET'], 'delete' => ['delete'], 'empty' => ['']];
     }
 
     #[Test]

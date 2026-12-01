@@ -40,7 +40,7 @@ final class PageContractTest extends TestCase
         $block = new BlockDescriptor(
             type: 'dense_table',
             key: 'users',
-            data: ['columns' => []],
+            data: ['columns' => [], 'rows' => []],
         );
 
         $layout = new LayoutDescriptor(
@@ -150,7 +150,7 @@ final class PageContractTest extends TestCase
             page: new PageMeta(key: 'users.index', title: 'Users'),
             layout: new LayoutDescriptor(
                 template: 'stack',
-                regions: ['main' => [new BlockDescriptor(type: 'dense_table', key: 'users', data: ['columns' => []])]],
+                regions: ['main' => [new BlockDescriptor(type: 'dense_table', key: 'users', data: ['columns' => [], 'rows' => []])]],
             ),
         );
 

@@ -16,14 +16,20 @@ use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Action\ConditionalAction;
 use Middag\Ui\Block\BlockBuilder;
+use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Block\CardGridBlockData;
 use Middag\Ui\Block\CardGridColumnDef;
 use Middag\Ui\Block\ChartSeries;
 use Middag\Ui\Block\EmptyStateDef;
+use Middag\Ui\Block\FormPanelBlockData;
+use Middag\Ui\Form\FormErrors;
+use Middag\Ui\Form\FormFieldNode;
+use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -40,6 +46,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CardGridVariant::class)]
 #[CoversClass(EmptyStateDef::class)]
 #[CoversClass(ConditionalAction::class)]
+#[CoversClass(FormPanelBlockData::class)]
+#[CoversClass(BlockDescriptor::class)]
 final class BlockDataSchemaTest extends TestCase
 {
     use ValidatesAgainstSchema;
@@ -100,6 +108,66 @@ final class BlockDataSchemaTest extends TestCase
         ]);
         self::assertInvalidAgainst('ConditionalAction', [...$action, 'variant' => 'menu']);
         self::assertInvalidAgainst('ConditionalAction', [...$action, 'extra' => true]);
+    }
+
+    #[Test]
+    public function formPanelAcceptsWhatTheBuilderEmits(): void
+    {
+        $nodes = [new FormFieldNode('name', FormComponent::Text, ['label' => 'Name'])];
+        $steps = [new FormStep(id: 's1', label: 'Step 1', fields: ['name'])];
+
+        foreach (['POST', 'put', 'Patch'] as $method) {
+            self::assertValidAgainst('FormPanelBlockData', BlockBuilder::formPanel('f', '/save', $method, $nodes, ['name' => 'Ada'])->jsonSerialize()['data']);
+        }
+
+        self::assertValidAgainst('FormPanelBlockData', BlockBuilder::formPanel('f', '/save')->jsonSerialize()['data']);
+        self::assertValidAgainst('FormPanelBlockData', BlockBuilder::formPanel(
+            'f',
+            '/save',
+            'PUT',
+            $nodes,
+            ['name' => 'Ada'],
+            $steps,
+            ['errors' => new FormErrors(['name' => 'Too short']), 'meta' => ['validation' => 'server', 'multiStep' => true, 'cancelHref' => '/back']],
+        )->jsonSerialize()['data']);
+    }
+
+    #[Test]
+    public function formPanelRejectsABrokenPayload(): void
+    {
+        $data = BlockBuilder::formPanel('f', '/save')->jsonSerialize()['data'];
+
+        self::assertInvalidAgainst('FormPanelBlockData', [...$data, 'method' => 'get']);
+        self::assertInvalidAgainst('FormPanelBlockData', [...$data, 'method' => 'PUT']);
+        self::assertInvalidAgainst('FormPanelBlockData', [...$data, 'schema' => [['name' => 'a']]]);
+        self::assertInvalidAgainst('FormPanelBlockData', [...$data, 'steps' => [['id' => 's']]]);
+        self::assertInvalidAgainst('FormPanelBlockData', [...$data, 'unknown' => true]);
+        self::assertInvalidAgainst('FormPanelBlockData', ['action' => '/save']);
+    }
+
+    #[Test]
+    public function blockDescriptorValidatesDataByBlockType(): void
+    {
+        foreach (BlockDescriptor::payloadDefs() as $type => $def) {
+            self::assertArrayHasKey($def, SchemaRegistry::defs(), $type);
+        }
+
+        $metric = BlockBuilder::metricCard('m', 42, 'Open')->jsonSerialize();
+
+        self::assertValidAgainst('BlockDescriptor', $metric);
+        self::assertInvalidAgainst('BlockDescriptor', [...$metric, 'data' => ['value' => 42]]);
+        self::assertInvalidAgainst('BlockDescriptor', [...$metric, 'data' => []]);
+        self::assertInvalidAgainst('BlockDescriptor', [...$metric, 'type' => 'form_panel']);
+        self::assertValidAgainst('BlockDescriptor', BlockBuilder::formPanel('f', '/save')->jsonSerialize());
+        self::assertInvalidAgainst('BlockDescriptor', [...BlockBuilder::formPanel('f', '/save')->jsonSerialize(), 'data' => ['action' => '/save', 'method' => 'get']]);
+    }
+
+    #[Test]
+    public function aBlockTypeWithoutATypedPayloadKeepsOpenData(): void
+    {
+        self::assertValidAgainst('BlockDescriptor', ['type' => 'vendor_widget', 'key' => 'w', 'data' => ['anything' => [1, 2]]]);
+        self::assertValidAgainst('BlockDescriptor', ['type' => 'vendor_widget', 'key' => 'w', 'data' => []]);
+        self::assertInvalidAgainst('BlockDescriptor', ['type' => 'vendor_widget', 'key' => 'w', 'data' => 'text']);
     }
 
     #[Test]

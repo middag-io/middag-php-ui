@@ -1,0 +1,56 @@
+{
+    "def": "FormPanelBlockData",
+    "source": "middag-io/ui BlockBuilder::formPanel (multi-step, with server errors)",
+    "expect": "valid",
+    "data": {
+        "action": "/tickets/7",
+        "method": "put",
+        "schema": [
+            {
+                "kind": "field",
+                "key": "subject",
+                "component": "text",
+                "props": {
+                    "label": "Subject"
+                }
+            },
+            {
+                "kind": "field",
+                "key": "body",
+                "component": "textarea",
+                "props": {
+                    "label": "Body"
+                }
+            }
+        ],
+        "values": {
+            "subject": "Printer offline",
+            "body": ""
+        },
+        "errors": {
+            "body": "Required"
+        },
+        "meta": {
+            "validation": "both",
+            "multiStep": true,
+            "cancelHref": "/tickets"
+        },
+        "steps": [
+            {
+                "id": "basics",
+                "label": "Basics",
+                "fields": [
+                    "subject"
+                ]
+            },
+            {
+                "id": "details",
+                "label": "Details",
+                "fields": [
+                    "body"
+                ]
+            }
+        ],
+        "multiStep": true
+    }
+}
