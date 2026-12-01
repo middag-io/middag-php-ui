@@ -280,9 +280,19 @@ class CrudBuilder implements CrudBuilderInterface
 
     /**
      * Set default sort column and direction.
+     *
+     * @param string $direction `asc` or `desc`, in any case; it is emitted in lowercase
+     *
+     * @throws InvalidArgumentException when `$direction` is neither `asc` nor `desc`
      */
     public function sort(string $column, string $direction = 'desc'): static
     {
+        $direction = strtolower($direction);
+
+        if ($direction !== 'asc' && $direction !== 'desc') {
+            throw new InvalidArgumentException(sprintf('A sort direction is "asc" or "desc", "%s" given.', $direction));
+        }
+
         $this->sortColumn = $column;
         $this->sortDirection = $direction;
 

@@ -213,6 +213,18 @@ final class CrudBuilderTest extends TestCase
     }
 
     #[Test]
+    public function testSortNormalizesAndRejectsTheDirection(): void
+    {
+        $contract = CrudBuilder::for('App\Entity\Invoice')->sort('name', 'ASC')->build('index');
+
+        self::assertSame(['column' => 'name', 'direction' => 'asc'], $contract->layout->regions['content'][0]->jsonSerialize()['data']['sort']);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        CrudBuilder::for('App\Entity\Invoice')->sort('name', 'sideways');
+    }
+
+    #[Test]
     public function testBuildShow(): void
     {
         $crud = CrudBuilder::for('App\Entity\Invoice');

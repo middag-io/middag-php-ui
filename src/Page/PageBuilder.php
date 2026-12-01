@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Page;
 
 use Closure;
+use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Action\Contract\ActionInterface;
@@ -270,6 +271,8 @@ class PageBuilder implements PageBuilderInterface
      * @param null|string $submitEndpoint Save endpoint with `{id}`; defaults to $endpoint
      * @param HttpMethod  $submitMethod   Save method (post | put | patch)
      * @param int         $width          Panel width in pixels (default 440)
+     *
+     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
      */
     public function editablePanel(
         string $endpoint,
