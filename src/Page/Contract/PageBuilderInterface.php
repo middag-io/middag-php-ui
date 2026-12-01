@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Middag\Ui\Page\Contract;
 
 use Closure;
+use InvalidArgumentException;
+use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -45,6 +47,23 @@ interface PageBuilderInterface
     public function help(string $title, string $body, ?string $learnMore = null): static;
 
     public function inspector(string $endpoint, int $width = 440): static;
+
+    /**
+     * Declare an editable side-panel (drawer) for this page.
+     *
+     * @param string      $endpoint       GET endpoint with `{id}` placeholder
+     * @param null|string $submitEndpoint Save endpoint with `{id}`; defaults to $endpoint
+     * @param HttpMethod  $submitMethod   Save method (post | put | patch)
+     * @param int         $width          Panel width in pixels
+     *
+     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
+     */
+    public function editablePanel(
+        string $endpoint,
+        ?string $submitEndpoint = null,
+        HttpMethod $submitMethod = HttpMethod::Post,
+        int $width = 440,
+    ): static;
 
     /**
      * Attach a notification (flash / toast) to the page.

@@ -12,12 +12,14 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Navigation\Contract;
 
+use Middag\Ui\Shared\ValueObject\Translatable;
+
 /** @api */
 interface BreadcrumbListBuilderInterface
 {
-    public function item(string $label, ?string $href = null): static;
+    public function item(string|Translatable $label, ?string $href = null): static;
 
-    public function current(string $label): static;
+    public function current(string|Translatable $label): static;
 
     /** @return BreadcrumbInterface[] */
     public function all(): array;

@@ -16,6 +16,7 @@ use Closure;
 use InvalidArgumentException;
 use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Page\Contract\PageContractInterface;
+use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /** @api */
@@ -34,6 +35,16 @@ interface CrudBuilderInterface
      * @param array<ActionInterface|string> $actions
      */
     public function rowActions(array $actions): static;
+
+    /** Make each index row a link; the client replaces `{field}` placeholders with the row values. */
+    public function rowHref(string $href): static;
+
+    /**
+     * Customize the generated page through its PageBuilder, for every action.
+     *
+     * @param Closure(PageBuilder, string): void $configurator
+     */
+    public function page(Closure $configurator): static;
 
     public function bulkActions(array $actions): static;
 
@@ -66,6 +77,15 @@ interface CrudBuilderInterface
     public function capability(string $cap): static;
 
     public function build(string $action = 'index', array $data = []): PageContractInterface;
+
+    /**
+     * Build the props for the given CRUD action: the contract plus the page-level settings that travel next to it.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    public function toProps(string $action = 'index', array $data = []): array;
 
     public function hasAction(string $action): bool;
 

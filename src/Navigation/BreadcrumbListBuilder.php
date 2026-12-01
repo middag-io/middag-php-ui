@@ -14,6 +14,7 @@ namespace Middag\Ui\Navigation;
 
 use Middag\Ui\Navigation\Contract\BreadcrumbInterface;
 use Middag\Ui\Navigation\Contract\BreadcrumbListBuilderInterface;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * Fluent builder for breadcrumb arrays.
@@ -28,7 +29,7 @@ class BreadcrumbListBuilder implements BreadcrumbListBuilderInterface
     /**
      * Add a breadcrumb with a link.
      */
-    public function item(string $label, ?string $href = null): static
+    public function item(string|Translatable $label, ?string $href = null): static
     {
         $this->items[] = new Breadcrumb($label, $href);
 
@@ -38,7 +39,7 @@ class BreadcrumbListBuilder implements BreadcrumbListBuilderInterface
     /**
      * Add the current (last) breadcrumb without a link.
      */
-    public function current(string $label): static
+    public function current(string|Translatable $label): static
     {
         $this->items[] = new Breadcrumb($label);
 
