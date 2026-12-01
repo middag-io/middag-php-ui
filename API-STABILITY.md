@@ -31,7 +31,7 @@ Every type carries a class-level annotation that states its stability:
 
 | Annotation | Meaning |
 |---|---|
-| `@api` | **Public, supported surface.** You may implement, extend, type-hint, instantiate and catch these. Changes follow [Versioning](#versioning-from-200): a patch carries fixes only, a minor is additive, and a break ships only in a MAJOR, following [Deprecation](#deprecation). The builders are the exception: see [Builders are a call surface](#builders-are-a-call-surface). |
+| `@api` | **Public, supported surface.** You may implement, extend, type-hint, instantiate and catch these. Changes follow [Versioning](#versioning-from-200): a patch carries fixes only, a minor is additive, and a break ships only in a MAJOR, following [Deprecation](#deprecation). The builders are the exception, and `@api` interfaces without methods are type markers: see [Builders are a call surface](#builders-are-a-call-surface). |
 | `@internal` | **Implementation detail.** Outside the support promise. May change or be removed in any release, including patches. Do not depend on these from outside the package. |
 
 Support covers the `@api` surface only. Anything untagged, or tagged
@@ -61,9 +61,17 @@ Every `@api` type that is part of the wire contract has a public static `jsonSch
 
 ### Builders are a call surface
 
-`Block\BlockBuilder`, `Region\RegionBuilder` and `Region\Contract\RegionBuilderInterface` are `@api` for calling: type-hint them, instantiate `RegionBuilder` and call their methods. They are not for implementing. From `2.0.0`, adding a method, or adding an optional parameter to an existing method, is a MINOR change for these three types. If your code implements `RegionBuilderInterface`, a MINOR may break it. Removing a method or parameter, renaming one, reordering parameters or making one required is still a MAJOR change. Named arguments are part of the call surface, so parameter names follow the same rule.
+Every builder is `@api` for calling: `Page\PageBuilder`, `Table\CrudBuilder`, `Table\TableBuilder`, `Navigation\BreadcrumbListBuilder`, `Block\BlockBuilder` and `Region\RegionBuilder`, and the builder interfaces `Page\Contract\PageBuilderInterface`, `Table\Contract\CrudBuilderInterface`, `Navigation\Contract\BreadcrumbListBuilderInterface` and `Region\Contract\RegionBuilderInterface`. Type-hint them, instantiate or start them through their factories, and call their methods. Implementing or extending them is not covered. From `2.0.0`, adding a method, or adding an optional parameter to an existing method, is a MINOR change for all of these types. If your code implements one of the builder interfaces, a MINOR may break it. Removing a method or parameter, renaming one, reordering parameters or making one required is still a MAJOR change. Named arguments are part of the call surface, so parameter names follow the same rule.
 
-You may extend `BlockBuilder` or `RegionBuilder` only without declaring or overriding members; a subclass that declares a method may fail to load after a MINOR that adds or extends a method of the same name. The classes stay non-final so that empty pass-through subclasses keep working.
+Each builder interface has every public non-static method of its class, with the same parameter names, order, types and defaults. A test checks this for each pair, so a method added to a builder reaches its interface in the same release.
+
+You may extend a builder class only without declaring or overriding members; a subclass that declares a method may fail to load after a MINOR that adds or extends a method of the same name. The builder classes stay non-final so that empty pass-through subclasses keep working.
+
+### Value objects
+
+Value objects are `final`: construct them and read them, do not extend them. The descriptors (`Page\PageMeta`, `Page\PageContract`, `Block\BlockDescriptor`, `Block\LayoutDescriptor`, `Navigation\Breadcrumb`, `Navigation\NavigationNode`, `Table\Column`, `Table\TableConfig`, `Inspector\InspectorDescriptor`, `EditablePanel\EditablePanelDescriptor`) follow the same rule.
+
+The `*Interface` types that declare no methods of their own (`PageMetaInterface`, `PageContractInterface`, `BlockDescriptorInterface`, `LayoutDescriptorInterface`, `BreadcrumbInterface`, `InspectorDescriptorInterface`, `EditablePanelDescriptorInterface`, `ActionInterface`, `FormSchemaNodeInterface`) are type markers for what the library produces and consumes: type-hint them, but implementing them in your own classes is not covered. `PageInterface` is the exception: a page extends `Page\AbstractPage`, which implements it.
 
 ## The wire contract
 
