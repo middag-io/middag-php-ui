@@ -35,7 +35,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * @api
  */
-readonly class BlockDescriptor implements BlockDescriptorInterface
+final readonly class BlockDescriptor implements BlockDescriptorInterface
 {
     /**
      * The block types that have a typed payload, and the `$def` that validates

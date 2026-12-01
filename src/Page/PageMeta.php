@@ -23,7 +23,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * @api
  */
-readonly class PageMeta implements PageMetaInterface
+final readonly class PageMeta implements PageMetaInterface
 {
     /**
      * @param array<BreadcrumbInterface> $breadcrumbs

@@ -21,7 +21,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * @api
  */
-readonly class Breadcrumb implements BreadcrumbInterface
+final readonly class Breadcrumb implements BreadcrumbInterface
 {
     public function __construct(
         public string|Translatable $label,

@@ -22,7 +22,7 @@ use Middag\Ui\Action\Contract\ActionInterface;
  *
  * @api
  */
-readonly class TableConfig implements JsonSerializable
+final readonly class TableConfig implements JsonSerializable
 {
     /**
      * @param Column[]            $columns

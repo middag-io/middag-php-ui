@@ -24,7 +24,7 @@ use Middag\Ui\Shared\Enum\HttpMethod;
  *
  * @api
  */
-readonly class EditablePanelDescriptor implements EditablePanelDescriptorInterface
+final readonly class EditablePanelDescriptor implements EditablePanelDescriptorInterface
 {
     /**
      * @param HttpMethod $submitMethod Save method: post, put or patch
