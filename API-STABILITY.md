@@ -256,7 +256,7 @@ The builders take the optional keys of these payloads as trailing optional param
 
 ### Page props
 
-`schema/page-props.json` publishes the props of a page response, root `PageProps`: `contract` (required), `overlay`, `help`, `inspector` and `editablePanel`, as `PageBuilder::toProps()` and `CrudBuilder::toProps()` return them. `Page\PageProps` is the schema-only type behind it (no instances; `toProps()` keeps returning an array). `overlay` and `editablePanel` are rendered by the open-source client; `help` and `inspector` are the open layer that carries data to a commercial client. The root is open (`additionalProperties: true`), so a host can merge its own props into the same object; the typed slots stay strict. `help.learnMore` is `null` when no link was given.
+`schema/page-props.json` publishes the props of a page response, root `PageProps`: `contract` (required), `overlay`, `help`, `inspector` and `editablePanel`, as `PageBuilder::toProps()` and `CrudBuilder::toProps()` return them. `Page\PageProps` is the schema-only type behind it (no instances; `toProps()` keeps returning an array). The open-source client renders `overlay`. It exports the editable panel components, but none of its shells mounts them, so `editablePanel` is rendered by a shell that does. `help` and `inspector` are the open layer that carries data to a commercial client. The root is open (`additionalProperties: true`), so a host can merge its own props into the same object; the typed slots stay strict. `help.learnMore` is `null` when no link was given.
 
 ### Page help and inspector
 

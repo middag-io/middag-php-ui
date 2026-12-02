@@ -19,8 +19,9 @@ namespace Middag\Ui\Page;
  * - `contract` — the {@see PageContract}.
  * - `overlay` — render the page in a full-screen overlay. Rendered by the
  *   open-source client.
- * - `editablePanel` — the side panel that loads and submits a form. Rendered by
- *   the open-source client.
+ * - `editablePanel` — the side panel that loads and submits a form. The
+ *   open-source client exports the panel components, but none of its shells
+ *   mounts them: a shell that does is what renders the panel.
  * - `help` and `inspector` — the open layer that carries the page help and the
  *   inspector side panel to a client that renders them; the open-source client
  *   passes them through to a commercial client. Both are also inside the
@@ -47,7 +48,7 @@ final class PageProps
     {
         return [
             'type' => 'object',
-            'description' => 'The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.',
+            'description' => 'The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.',
             'required' => ['contract'],
             'properties' => [
                 'contract' => ['$ref' => '#/$defs/PageContract'],

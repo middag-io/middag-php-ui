@@ -344,7 +344,7 @@ final class SchemaRegistry
             'PageProps',
             'page-props.json',
             'MIDDAG Page Props',
-            'Wire contract for the props of a page response: contract, overlay, help, inspector and editablePanel. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props. Generated from middag-io/ui PHP value objects (jsonSchema()).',
+            'Wire contract for the props of a page response: contract, overlay, help, inspector and editablePanel. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props. Generated from middag-io/ui PHP value objects (jsonSchema()).',
         );
     }
 

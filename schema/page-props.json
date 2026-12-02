@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://ui-docs.middag.io/schemas/ui/2/page-props.json",
     "title": "MIDDAG Page Props",
-    "description": "Wire contract for the props of a page response: contract, overlay, help, inspector and editablePanel. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props. Generated from middag-io/ui PHP value objects (jsonSchema()).",
+    "description": "Wire contract for the props of a page response: contract, overlay, help, inspector and editablePanel. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props. Generated from middag-io/ui PHP value objects (jsonSchema()).",
     "x-contract-version": "2",
     "$ref": "#/$defs/PageProps",
     "$defs": {
@@ -96,7 +96,7 @@
         },
         "PageProps": {
             "type": "object",
-            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
+            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
             "required": [
                 "contract"
             ],
