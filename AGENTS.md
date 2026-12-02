@@ -84,8 +84,9 @@ Inside each concern:
 - **Commits:** Conventional Commits; **NEVER** `Co-Authored-By`. Single lowercase scope. Branch base: `main`.
   Versioning follows the version family of the `middag-php-*` libs; the one normative copy is
   https://docs.middag.dev/libraries/reference/versioning-and-compatibility/. In short: only the MAJOR
-  is shared, MINOR and PATCH are per library; never `!`, `BREAKING CHANGE:` or `Release-As:` outside
-  an open window (the version family check fails them). Keep a waiting PR current by merging `main`
+  is shared, MINOR and PATCH are per library; a `feat:` needs an open `2.N` (or MAJOR) window, and
+  never `!`, `BREAKING CHANGE:` or `Release-As:` outside an open window (the version family check
+  fails them). Keep a waiting PR current by merging `main`
   (never rebase or force-push). See [`CONTRIBUTING.md`](CONTRIBUTING.md) §Versioning and
   [`API-STABILITY.md`](API-STABILITY.md).
 

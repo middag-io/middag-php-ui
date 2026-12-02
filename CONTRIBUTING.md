@@ -112,19 +112,20 @@ Commit history — there are no manual tags. The family rules are in
 https://docs.middag.dev/libraries/reference/versioning-and-compatibility and
 the public surface of this lib in [`API-STABILITY.md`](API-STABILITY.md).
 
-| Commit | Bump on `1.x` (now) | Bump from `2.0.0` |
-| ------ | ------------------- | ----------------- |
-| `fix:` | PATCH | PATCH |
-| `feat:` | MINOR | MINOR, per library: only the MAJOR is shared across the family; the maintainers open and close each repository's `2.N` release window |
-| `!` or `BREAKING CHANGE:` | not allowed (would cut `2.0.0` in this lib alone) | only in a MAJOR window, announced by a deprecation in an earlier MINOR where possible |
+| Commit | On `2.0.0-rc.N` (now) | From `2.0.0` |
+| ------ | --------------------- | ------------ |
+| `fix:` | next release candidate | PATCH |
+| `feat:` | next release candidate, only while this repository's window is open | MINOR, per library: only the MAJOR is shared across the family; the maintainers open and close each repository's `2.N` release window |
+| `!` or `BREAKING CHANGE:` | not allowed | only in a MAJOR window, announced by a deprecation in an earlier MINOR where possible |
 
 The family policy (lifecycle, release windows, support) has one normative copy:
 <https://docs.middag.dev/libraries/reference/versioning-and-compatibility/>.
 In short: the libraries share only the MAJOR, MINOR and PATCH are per library,
 and the `php-version-family-check / check` job reads the PR title and every
-non-merge commit against the window of this repository. Do not use `!`,
-`BREAKING CHANGE:` or `Release-As:` outside an open window, and give each commit
-the type that matches the change.
+non-merge commit against the window of this repository. A `feat:` needs an open
+`2.N` window (or a MAJOR window), and `!`, `BREAKING CHANGE:` and `Release-As:`
+are refused outside an open window. Give each commit the type that matches the
+change.
 
 A PR that waits on the check stays open and is kept current by merging `main`
 into it, never by rebase or force-push; re-run the check afterwards. A re-run
