@@ -30,15 +30,12 @@ Closes #
 
 <!--
 Does this PR change public API or the wire contract in a backward-incompatible
-way? If so, describe the break below. Rules (https://docs.middag.dev/libraries/reference/versioning-and-compatibility, see CONTRIBUTING.md
-§Versioning):
-
-- On `1.x`: never `!`, a `BREAKING CHANGE:` footer or `Release-As:`.
-  The 1.x line is pre-stable and unsupported: it gets no backports or security fixes, and the move to 2.0.0 is a clean cut.
-- From `2.0.0`: a break needs a MAJOR window (organization variable
-  `PHP_LIBS_OPEN_RELEASE` = `X.0`, set on the order of the product owner) and, where possible, a
-  deprecation in an earlier minor. Until a MAJOR window opens, a PR with a break
-  waits; keep it current by merging `main` (never rebase or force-push).
+way? If so, describe the break below. The rules are in
+https://docs.middag.dev/libraries/reference/versioning-and-compatibility/ (see
+also CONTRIBUTING.md §Versioning): a break (`!` or a `BREAKING CHANGE:` footer)
+needs an open MAJOR window and, where possible, a deprecation in an earlier
+MINOR. Until then the PR waits; keep it current by merging `main` (never rebase
+or force-push).
 -->
 
 - [ ] This PR introduces a breaking change (described above)
