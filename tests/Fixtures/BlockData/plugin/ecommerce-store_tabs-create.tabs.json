@@ -9,7 +9,7 @@
         "tabs": [
             {
                 "id": "details",
-                "label": "Detalhes",
+                "label": "Details",
                 "blocks": [
                     {
                         "type": "form_panel",
@@ -20,25 +20,25 @@
             },
             {
                 "id": "connectors",
-                "label": "Conectores",
+                "label": "Connectors",
                 "blocks": [],
                 "disabled": true
             },
             {
                 "id": "mapping",
-                "label": "Mapeamento",
+                "label": "Mapping",
                 "blocks": [],
                 "disabled": true
             },
             {
                 "id": "sync",
-                "label": "Sincronização",
+                "label": "Sync",
                 "blocks": [],
                 "disabled": true
             },
             {
                 "id": "notify",
-                "label": "Notificação",
+                "label": "Notification",
                 "blocks": [],
                 "disabled": true
             }

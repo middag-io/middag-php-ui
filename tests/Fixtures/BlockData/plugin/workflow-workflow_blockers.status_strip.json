@@ -9,10 +9,10 @@
     "data": {
         "items": [
             {
-                "label": "O gatilho não está configurado."
+                "label": "The trigger is not configured."
             },
             {
-                "label": "O nó \"Enviar e-mail\" não tem destinatário."
+                "label": "The \"Send email\" node has no recipient."
             }
         ],
         "tone": "warning"

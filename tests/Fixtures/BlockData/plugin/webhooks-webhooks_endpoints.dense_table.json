@@ -38,14 +38,14 @@
                 "fullname": "CRM",
                 "url": "https://hooks.example.test/crm",
                 "events": 3,
-                "status": "Ativo"
+                "status": "Active"
             },
             {
                 "id": 5,
                 "fullname": "Data lake",
                 "url": "https://hooks.example.test/lake",
                 "events": 0,
-                "status": "Inativo"
+                "status": "Inactive"
             }
         ],
         "pagination": {
@@ -65,7 +65,7 @@
         "rowActions": [
             {
                 "id": "edit",
-                "label": "Editar",
+                "label": "Edit",
                 "target": {
                     "kind": "link",
                     "href": "/app/admin/webhook/endpoints/{id}/edit"
@@ -88,7 +88,7 @@
                     "message": "Test confirm message",
                     "variant": "default",
                     "confirmLabel": "Action test",
-                    "cancelLabel": "Cancelar"
+                    "cancelLabel": "Cancel"
                 }
             },
             {
@@ -106,7 +106,7 @@
                     "message": "Enable confirm message",
                     "variant": "default",
                     "confirmLabel": "Action enable",
-                    "cancelLabel": "Cancelar"
+                    "cancelLabel": "Cancel"
                 }
             },
             {
@@ -124,7 +124,7 @@
                     "message": "Disable confirm message",
                     "variant": "danger",
                     "confirmLabel": "Action disable",
-                    "cancelLabel": "Cancelar"
+                    "cancelLabel": "Cancel"
                 }
             },
             {
@@ -142,7 +142,7 @@
                     "message": "Delete confirm message",
                     "variant": "danger",
                     "confirmLabel": "Action delete",
-                    "cancelLabel": "Cancelar"
+                    "cancelLabel": "Cancel"
                 }
             }
         ]

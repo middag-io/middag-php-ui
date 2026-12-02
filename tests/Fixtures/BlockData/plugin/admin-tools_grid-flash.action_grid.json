@@ -6,7 +6,7 @@
         "items": [
             {
                 "id": "purge-cache",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/purge-cache",
@@ -24,7 +24,7 @@
             },
             {
                 "id": "clean-logs",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/clean-logs",
@@ -42,7 +42,7 @@
             },
             {
                 "id": "check-db",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/check-db",
@@ -60,7 +60,7 @@
             },
             {
                 "id": "reset-extension-config",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/reset-extension-config",
@@ -78,7 +78,7 @@
             },
             {
                 "id": "reindex",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/reindex",
@@ -96,7 +96,7 @@
             },
             {
                 "id": "check-license",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/check-license",
@@ -114,7 +114,7 @@
             },
             {
                 "id": "seed-test-data",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/seed-test-data",
@@ -132,7 +132,7 @@
             },
             {
                 "id": "clean-test-data",
-                "label": "Executar",
+                "label": "Run",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/admin/tools/clean-test-data",
@@ -151,7 +151,7 @@
         ],
         "flash": {
             "success": true,
-            "message": "Cache purgado."
+            "message": "Cache purged."
         }
     }
 }

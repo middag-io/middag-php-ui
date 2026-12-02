@@ -9,14 +9,14 @@
     "data": {
         "sections": [
             {
-                "title": "Informações gerais",
+                "title": "General information",
                 "fields": [
                     {
-                        "label": "Nome",
-                        "value": "Alunos inativos"
+                        "label": "Name",
+                        "value": "Inactive students"
                     },
                     {
-                        "label": "Tipo",
+                        "label": "Type",
                         "value": "Behavioral",
                         "variant": "badge"
                     },
@@ -26,26 +26,26 @@
                         "variant": "badge"
                     },
                     {
-                        "label": "Membros",
+                        "label": "Members",
                         "value": "0"
                     },
                     {
-                        "label": "Criado em",
+                        "label": "Created at",
                         "value": "2026-10-01",
                         "variant": "datetime"
                     },
                     {
-                        "label": "Atualizado em",
+                        "label": "Updated at",
                         "value": "2026-11-20",
                         "variant": "datetime"
                     }
                 ]
             },
             {
-                "title": "Critérios",
+                "title": "Criteria",
                 "fields": [
                     {
-                        "label": "Regras",
+                        "label": "Rules",
                         "value": "[]",
                         "variant": "code"
                     }

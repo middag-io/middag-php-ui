@@ -4,7 +4,7 @@
     "expect": "valid",
     "data": {
         "value": "0",
-        "label": "Membros ativos",
+        "label": "Active members",
         "icon": "users"
     }
 }

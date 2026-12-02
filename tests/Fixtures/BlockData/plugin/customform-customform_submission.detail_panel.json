@@ -8,14 +8,14 @@
     "data": {
         "sections": [
             {
-                "title": "Respostas",
+                "title": "Responses",
                 "items": [
                     {
-                        "label": "Nome",
-                        "value": "Aluno"
+                        "label": "Name",
+                        "value": "Student"
                     },
                     {
-                        "label": "Cidade",
+                        "label": "City",
                         "value": "—"
                     }
                 ]

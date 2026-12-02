@@ -10,26 +10,26 @@
     "data": {
         "groups": [
             {
-                "label": "Hoje",
+                "label": "Today",
                 "entries": [
                     {
-                        "actor": "Sistema",
-                        "action": "Cache atualizado",
+                        "actor": "System",
+                        "action": "Cache refreshed",
                         "timestamp": "2026-04-17 08:30"
                     },
                     {
                         "actor": "Admin",
-                        "action": "Critérios editados",
+                        "action": "Criteria edited",
                         "timestamp": "2026-04-17 07:15"
                     }
                 ]
             },
             {
-                "label": "Ontem",
+                "label": "Yesterday",
                 "entries": [
                     {
                         "actor": "Admin",
-                        "action": "Segmento criado",
+                        "action": "Segment created",
                         "timestamp": "2026-04-16 14:00"
                     }
                 ]

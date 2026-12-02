@@ -31,7 +31,7 @@
             },
             {
                 "id": "coexistencia",
-                "title": "Coexistencia",
+                "title": "Coexistence",
                 "fields": [
                     {
                         "key": "modo_de_instalacao",
@@ -54,7 +54,7 @@
                     {
                         "key": "colisoes",
                         "label": "colisoes",
-                        "value": "nenhuma",
+                        "value": "none",
                         "kind": "code"
                     }
                 ],

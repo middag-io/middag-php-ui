@@ -10,16 +10,16 @@
                     {
                         "id": "0",
                         "actor": "ecommerce",
-                        "action": "Pedido processado",
-                        "detail": "Pedido 1042 concedeu acesso.",
+                        "action": "Order processed",
+                        "detail": "Order 1042 granted access.",
                         "icon": "activity",
                         "color": "success",
                         "timestamp": 1795600000
                     },
                     {
                         "id": "1",
-                        "actor": "Sistema",
-                        "action": "Falha no conector",
+                        "actor": "System",
+                        "action": "Connector failure",
                         "detail": "",
                         "icon": "activity",
                         "color": "destructive",

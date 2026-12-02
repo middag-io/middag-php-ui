@@ -26,7 +26,7 @@
             },
             {
                 "key": "principal",
-                "label": "Principal"
+                "label": "Main"
             },
             {
                 "key": "updated_at",
@@ -38,7 +38,7 @@
         "rows": [
             {
                 "id": 1,
-                "name": "Trilha Onboarding",
+                "name": "Onboarding Track",
                 "status": "active",
                 "item_count": 3,
                 "principal": "Onboarding Course",
@@ -46,7 +46,7 @@
             },
             {
                 "id": 3,
-                "name": "Grupo Compliance",
+                "name": "Compliance Group",
                 "status": "disabled",
                 "item_count": 2,
                 "principal": "—",

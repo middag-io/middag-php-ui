@@ -4,9 +4,9 @@
     "expect": "valid",
     "data": {
         "variant": "first-use",
-        "description": "Nenhum conector configurado ainda.",
+        "description": "No connectors configured yet.",
         "cta": {
-            "label": "Adicionar conector",
+            "label": "Add connector",
             "href": "/app/admin/connectors/create"
         },
         "icon": "plug"

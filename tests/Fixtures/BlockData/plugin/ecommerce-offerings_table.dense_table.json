@@ -9,7 +9,7 @@
         "columns": [
             {
                 "key": "fullname",
-                "label": "Nome"
+                "label": "Name"
             },
             {
                 "key": "external_product_id",
@@ -40,19 +40,19 @@
         "rows": [
             {
                 "id": 1001,
-                "fullname": "Curso de Excel",
+                "fullname": "Excel Course",
                 "external_product_id": "345",
                 "product_sku": "EXCEL-01",
                 "product_type": "simple",
-                "status": "Mapeado"
+                "status": "Mapped"
             },
             {
                 "id": 1002,
-                "fullname": "Pacote anual",
+                "fullname": "Annual bundle",
                 "external_product_id": "",
                 "product_sku": "",
                 "product_type": "subscription",
-                "status": "Não mapeado"
+                "status": "Not mapped"
             }
         ],
         "pagination": {
@@ -75,11 +75,11 @@
                     "options": [
                         {
                             "value": "1",
-                            "label": "Loja principal"
+                            "label": "Main store"
                         },
                         {
                             "value": "2",
-                            "label": "Loja Acme"
+                            "label": "Acme Store"
                         }
                     ]
                 }

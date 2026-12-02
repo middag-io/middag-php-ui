@@ -6,8 +6,8 @@
         "items": [
             {
                 "key": "limit",
-                "label": "Conector",
-                "value": "Esta loja já tem um conector vinculado.",
+                "label": "Connector",
+                "value": "This store already has a linked connector.",
                 "appearance": "info"
             }
         ]
