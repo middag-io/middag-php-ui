@@ -58,7 +58,7 @@ final class FormPanelBlockData
                     'type' => 'object',
                     'properties' => [
                         'validation' => ['type' => 'string'],
-                        'multiStep' => ['type' => 'boolean'],
+                        'multiStep' => ['type' => 'boolean', 'description' => 'Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.'],
                         'cancelHref' => ['type' => 'string'],
                     ],
                     'additionalProperties' => true,
@@ -66,8 +66,9 @@ final class FormPanelBlockData
                 'steps' => [
                     'type' => 'array',
                     'items' => ['$ref' => '#/$defs/FormStep'],
+                    'description' => 'Wizard steps. Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.',
                 ],
-                'multiStep' => ['type' => 'boolean'],
+                'multiStep' => ['type' => 'boolean', 'description' => 'Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.'],
             ],
             'additionalProperties' => false,
         ];

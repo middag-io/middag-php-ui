@@ -53,7 +53,7 @@ class BlockBuilder
      * @param list<FormSchemaNodeInterface> $schema Form schema nodes: each element is a {@see FormSchemaNodeInterface}
      *                                              value object, serialized here via jsonSerialize. Loose arrays are rejected.
      * @param array<string, mixed>          $values
-     * @param null|array<int, FormStep>     $steps  Wizard steps; when set, the form renders multi-step
+     * @param null|array<int, FormStep>     $steps  Wizard steps, outside the support promise: emitted as `steps` and `multiStep`, but not rendered by the first-party client
      * @param array<string, mixed>          $data   Extra data merged into the block payload
      *
      * @throws InvalidArgumentException when `$method` is not POST, PUT or PATCH (case-insensitive)

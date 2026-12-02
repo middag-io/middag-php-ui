@@ -165,7 +165,7 @@ Removing or renaming a value is a **MAJOR** change in every group.
 
 | Block `type` | Payload `$def` | Nested `$defs` |
 |---|---|---|
-| `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` |
+| `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` (`@internal`, see below) |
 | `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\StatusIntent`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
@@ -180,6 +180,8 @@ Removing or renaming a value is a **MAJOR** change in every group.
 | `action_grid` | `Block\ActionGridBlockData` | `Block\ActionGridItem` |
 
 The `form_panel` block takes its schema nodes as `FormSchemaNodeInterface` value objects; a loose array raises a `TypeError`. `BlockBuilder::formPanel()` accepts POST, PUT or PATCH in any case and emits the method in lowercase; any other method raises an `InvalidArgumentException`. `FormPanelBlockData` lists `action`, `method`, `schema`, `values`, `errors` and `meta` as required, and `steps` and `multiStep` as optional. `values` may be an empty list where PHP encodes an empty map.
+
+Multi-step forms are outside the support promise. `Form\FormStep` is `@internal`, and the `$steps` parameter of `formPanel()` on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface` stays in the signature but is outside the promise: the first-party client does not render it. The `steps`, `multiStep` and `meta.multiStep` keys of `FormPanelBlockData` and the `FormStep` `$def` keep their shape, and their schema descriptions say they are outside the promise.
 
 Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Action\ConditionalAction` (row actions: an `Action` plus `variant` (`Shared\Enum\ConditionalActionVariant`), `visible_when`, `disabled_when`, `loading_when` and `disabled_reason_field`; a plain `Action` is a valid `ConditionalAction`).
 

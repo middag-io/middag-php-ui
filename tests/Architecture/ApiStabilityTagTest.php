@@ -43,6 +43,7 @@ final class ApiStabilityTagTest extends TestCase
         'Shared/Concerns/AssertsStringList.php',
         'Page/Contract/PageMetaInterface.php',
         'Block/Contract/LayoutDescriptorInterface.php',
+        'Form/FormStep.php',
     ];
 
     #[Test]
