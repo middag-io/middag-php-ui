@@ -235,7 +235,11 @@ class PageBuilder implements PageBuilderInterface
     }
 
     /**
-     * Add contextual help data (rendered in the HelpPanel slide-out).
+     * Add contextual help data for the client shell.
+     *
+     * The title, body and optional link travel in the page props as a hint;
+     * what the client does with them (a help panel, a tooltip, nothing) is up
+     * to its shell. The contract does not guarantee any rendering.
      */
     public function help(string $title, string $body, ?string $learnMore = null): static
     {

@@ -150,9 +150,10 @@ interface NavigationRegistryInterface
     /**
      * Mark a node as drill-down.
      *
-     * When the user clicks a drill-down node, the sidebar replaces its content
-     * with the node's children and a back button. This is an exceptional behavior
-     * — the default is the static 3-level tree.
+     * Sets a `drilldown` hint on the node. A client shell may honour it by
+     * replacing its navigation content with the node's children and a back
+     * control; a shell that does not implement it renders the tree flat. The
+     * default is the static 3-level tree.
      */
     public function drilldown(string $nodeKey): static;
 

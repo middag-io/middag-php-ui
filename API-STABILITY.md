@@ -105,6 +105,25 @@ Each value in a `FormErrors` map is a `FieldError`: one message, a list of messa
 
 Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Whether a new value of an enum or discriminator (`kind`, `type`) is a MINOR or a MAJOR depends on its group in [Enum evolution on the wire](#enum-evolution-on-the-wire): a new value of an open vocabulary, such as a custom block `type`, is a MINOR; a new value of a closed control enum or discriminator, such as `ActionTarget.kind`, is a MAJOR. Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/`, ships the TypeScript types and zod schemas generated from it, and versions on its own line.
 
+### Consumer tolerance rules
+
+The schema in `schema/` describes what a producer of that contract version
+emits. Most objects declare `additionalProperties: false` and the enums list
+today's values, so a strict validator that rejects anything the schema does not
+list would reject a valid later MINOR payload. A consumer of the wire contract
+therefore reads it tolerantly, and every MINOR rule above relies on that:
+
+- **Unknown keys.** Ignore a key you do not know, on every object. `BlockDescriptor.meta` and the other open objects carry arbitrary keys by design.
+- **New optional fields.** A MINOR may add an optional field. Never require the absence of a field, and treat a missing optional field as its default.
+- **New values of an open enum.** Group (a) of [Enum evolution on the wire](#enum-evolution-on-the-wire): fall back to the safe default (a plain button, a text cell, a neutral color) or render the block as unsupported. Do not fail the page.
+- **New values of a closed enum or discriminator.** Group (b) changes only in a MAJOR, together with the wire `version`, so a consumer may treat an unknown value there as a contract mismatch.
+- **New `$defs`.** Ignore a definition you do not reference.
+- **Provisional definitions.** The shapes in [Provisional wire shapes](#provisional-wire-shapes) are outside the promise: do not depend on them, and expect them to change in any release.
+- **The wire `version`.** It is the version of the wire contract (`"2"`), independent of the package MAJOR and MINOR. Reject a `version` you do not support; do not reject a payload for a MINOR change inside it.
+
+If you validate against the published schema, treat a failure on an unknown key
+or an unknown value of an open enum as a warning, not as an error.
+
 ### Enum evolution on the wire
 
 This section covers the enums that appear on the wire: the ones a `$def` of the published schema reaches with a `$ref`, and the enums written inline in the schema. Which rule applies depends on what a client does with a value it does not know. There are three groups.
@@ -269,14 +288,27 @@ Fixes go to the latest MINOR of the current MAJOR, as PATCH releases. When the n
 
 Releases are cut by release-please from Conventional Commits. The contributor rules, the version check included, are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## The cross-package seam
+## The cross-package seams
 
-`middag-io/ui` defines the contract and `middag-io/framework` provides the
-runtime implementation of one seam:
+`middag-io/ui` defines contracts; some of them have no implementation in this
+package and are implemented by the host adapters, the framework or a product.
+Every interface listed here is one of those seams. The implementation, its
+registration and its discovery belong to the implementer, not to `ui`.
 
-| Contract | Role |
-|---|---|
-| `Middag\Ui\Form\Contract\FormRendererInterface` | The render seam a host framework implements to turn a `Form` contract into transport output (the framework ships the Inertia renderer). |
+| Contract | Implemented by | Role |
+|---|---|---|
+| `Middag\Ui\Form\Contract\FormRendererInterface` | `middag-io/framework` (the Inertia renderer) and the host adapters | Turns a `Form` contract into transport output for one `RenderTarget`. |
+| `Middag\Ui\Form\Contract\FormInterface` | The form classes of the framework and adapter layers, and of products | The form lifecycle: schema, hydration, validation, submission. The host resolver chain drives it; `ui` ships no implementation. |
+| `Middag\Ui\Form\Contract\FieldInterface` | The field classes of the framework and adapter layers | A field of a form schema. `ui` ships no implementation. |
+| `Middag\Ui\Navigation\Contract\NavigationRegistryInterface` | The host adapter | Registers the navigation tree, filters it by capability and resolves the active node. `ui` ships only the tree value objects. |
+| `Middag\Ui\Action\Contract\ActionInterface` | Any consumer, for example a host-specific action that wraps `Action` | The marker for an action. An implementation must serialize to a valid wire payload. |
+
+`PageInterface` is a marker: a page class implements it by extending
+`AbstractPage`, and how a host finds, registers or routes page classes is up to
+the host. The other interfaces under `Contract/` are implemented by value
+objects of this package (for example `PageBuilderInterface`,
+`BlockDescriptorInterface`, `CrudBuilderInterface`, `RegionBuilderInterface`)
+and are not extension points.
 
 Everything else in `ui` is self-contained: builders produce value objects that
 serialize to the `PageContract` wire JSON; no host or transport is imported.
