@@ -38,7 +38,7 @@ Support covers the `@api` surface only. Anything untagged, or tagged
 `@internal`, is outside the promise. Every type in `src/` carries exactly one
 of the two tags.
 
-`NavigationRegistryInterface` is an implementable contract: its method signatures, including parameter names, are frozen for 2.x. It is not a call surface like the builders, so it gains no method or parameter in a 2.x MINOR. Registration methods take `string|Translatable` labels and the optional `entityType`, `badgeVariant`, `statusColor` (all levels) and `target`, `href` (items) that `NavigationNode` carries. Labels are never translated by the registry; a `Translatable` reaches the client as `{key, domain, params?}`. An item has either a route or an external `href`, never both, and `href` takes no `routeParams`; `href` must be an absolute URL starting with lowercase `http://` or `https://`. Implementations must use the interface's parameter names, so named arguments work against any implementation.
+`NavigationRegistryInterface` is an implementable contract that follows the rule of [Builders are a call surface](#builders-are-a-call-surface): a MINOR may add a method, or an optional parameter to an existing method, and implementations must add it to keep up. Removing or renaming a method or parameter, reordering parameters or making one required is a MAJOR change. A node key has one to three dot-separated segments: one for a group (`group()`), two for a section (`section()`) and three for an item (`item()`). Registration methods take `string|Translatable` labels and the optional `entityType`, `badgeVariant`, `statusColor` (all levels) and `target`, `href` (items) that `NavigationNode` carries. Labels are never translated by the registry; a `Translatable` reaches the client as `{key, domain, params?}`. An item has either a route or an external `href`, never both, and `href` takes no `routeParams`; `href` must be an absolute URL starting with lowercase `http://` or `https://`. Implementations must use the interface's parameter names, so named arguments work against any implementation.
 
 ## The public surface
 
@@ -209,7 +209,7 @@ The next MAJOR (`3.0`) drops the PHP versions that no longer receive security su
 
 ## Deprecation
 
-A removal or incompatible change of an `@api` element ships only in a MAJOR. Where possible it is announced first in a MINOR of the current MAJOR: the element carries `@deprecated` naming its replacement, the changelog lists it, and code that still runs emits an `E_USER_DEPRECATED` notice where PHP can raise one. A change that cannot be deprecated in place, such as a new abstract method on an interface or a changed signature, ships in a MAJOR with an entry in `UPGRADING.md`. This does not apply to the builders in [Builders are a call surface](#builders-are-a-call-surface): there, a new method or a new optional parameter ships in a MINOR.
+A removal or incompatible change of an `@api` element ships only in a MAJOR. Where possible it is announced first in a MINOR of the current MAJOR: the element carries `@deprecated` naming its replacement, the changelog lists it, and code that still runs emits an `E_USER_DEPRECATED` notice where PHP can raise one. A change that cannot be deprecated in place, such as a new abstract method on an interface or a changed signature, ships in a MAJOR with an entry in `UPGRADING.md`. This does not apply to the builders in [Builders are a call surface](#builders-are-a-call-surface) or to `NavigationRegistryInterface`: there, a new method or a new optional parameter ships in a MINOR.
 
 ## Support
 

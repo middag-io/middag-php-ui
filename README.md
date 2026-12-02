@@ -221,7 +221,7 @@ an identical descriptor whichever entry point you use:
 
 ## Navigation
 
-`NavigationNode` is the `@api` value object for nav tree entries. Serializes to the shape consumed by `SidebarNav` in `@middag-io/react`:
+`NavigationNode` is the `@api` value object for nav tree entries. It serializes to the `NavigationNode` shape of the published schema, which a client's navigation component reads from the `navigation` shared prop. Its `key` has one to three dot-separated segments: one for a group, two for a section, three for an item.
 
 ```php
 $node = new NavigationNode(
