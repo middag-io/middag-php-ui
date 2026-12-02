@@ -112,31 +112,20 @@ Commit history — there are no manual tags. The family rules are in
 https://docs.middag.dev/libraries/reference/versioning-and-compatibility and
 the public surface of this lib in [`API-STABILITY.md`](API-STABILITY.md).
 
-| Commit | Bump on `1.x` (now) | Bump from `2.0.0` |
-| ------ | ------------------- | ----------------- |
-| `fix:` | PATCH | PATCH |
-| `feat:` | MINOR | MINOR, per library |
-| `!` or `BREAKING CHANGE:` | not allowed (would cut `2.0.0` in this lib alone) | only in a MAJOR window, announced by a deprecation in an earlier MINOR where possible |
+| Commit | On `2.0.0-rc.N` (now) | From `2.0.0` |
+| ------ | --------------------- | ------------ |
+| `fix:` | next release candidate | PATCH |
+| `feat:` | next release candidate, only while this repository's window is open | MINOR, per library: only the MAJOR is shared across the family; the maintainers open and close each repository's `2.N` release window |
+| `!` or `BREAKING CHANGE:` | not allowed | only in a MAJOR window, announced by a deprecation in an earlier MINOR where possible |
 
-**On `1.x`:** The 1.x line is pre-stable and unsupported: it gets no backports or security fixes, and the move to 2.0.0 is a clean cut.
-
-**From `2.0.0`:** this lib is part of the `middag-php-*` version family. The
-libraries share only the MAJOR; MINOR and PATCH releases are per library. Each
-library requires its siblings with `^2.N`, where `N` is the lowest MINOR it
-needs. A patch carries fixes only, a MINOR carries additive changes, and a
-MAJOR is a coordinated `Release-As: X.0.0` in every library of the family,
-decided by the product owner. No lib cuts a MAJOR on its own.
-
-**The version family check.** The `php-version-family-check / check` job runs
-on every PR and reads the PR title and every non-merge commit. The window is
-the organization variable `PHP_LIBS_OPEN_RELEASE`, set and cleared on the order
-of the product owner. The family no longer has a shared MINOR window; the check
-and its ruleset are being aligned with that policy, so follow the status it
-reports until then. To pass:
-
-- never use `!`, `BREAKING CHANGE:` or `Release-As:` outside a MAJOR window;
-- give each commit the type that matches the change; do not relabel a feature
-  as `fix:` or `refactor:`.
+The family policy (lifecycle, release windows, support) has one normative copy:
+<https://docs.middag.dev/libraries/reference/versioning-and-compatibility/>.
+In short: the libraries share only the MAJOR, MINOR and PATCH are per library,
+and the `php-version-family-check / check` job reads the PR title and every
+non-merge commit against the window of this repository. A `feat:` needs an open
+`2.N` window (or a MAJOR window), and `!`, `BREAKING CHANGE:` and `Release-As:`
+are refused outside an open window. Give each commit the type that matches the
+change.
 
 A PR that waits on the check stays open and is kept current by merging `main`
 into it, never by rebase or force-push; re-run the check afterwards. A re-run

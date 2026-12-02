@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * middag-io/ui — MIDDAG UI contract builders.
  *
- * @author      Michael Meneses <michael@middag.io>
+ * @author      MIDDAG <opensource@middag.io>
  * @copyright   2026 MIDDAG (https://middag.io)
  * @license     Apache-2.0
  */
@@ -138,8 +138,9 @@ interface NavigationRegistryInterface
     /**
      * Mark a group as collapsible.
      *
-     * Collapsible groups render with a toggle to expand/collapse their content.
-     * The collapsed state is persisted client-side (localStorage).
+     * Sets a `collapsible` hint on the group. A client shell may honour it with a
+     * toggle that expands and collapses the content, and may remember the state;
+     * a shell that does not implement it renders the group expanded.
      * Useful for advanced/secondary sections that should not dominate the sidebar.
      *
      * @param string $groupKey    Group to make collapsible
@@ -150,9 +151,10 @@ interface NavigationRegistryInterface
     /**
      * Mark a node as drill-down.
      *
-     * When the user clicks a drill-down node, the sidebar replaces its content
-     * with the node's children and a back button. This is an exceptional behavior
-     * — the default is the static 3-level tree.
+     * Sets a `drilldown` hint on the node. A client shell may honour it by
+     * replacing its navigation content with the node's children and a back
+     * control; a shell that does not implement it renders the tree flat. The
+     * default is the static 3-level tree.
      */
     public function drilldown(string $nodeKey): static;
 

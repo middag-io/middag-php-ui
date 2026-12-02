@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * middag-io/ui — MIDDAG UI contract builders.
  *
- * @author      Michael Meneses <michael@middag.io>
+ * @author      MIDDAG <opensource@middag.io>
  * @copyright   2026 MIDDAG (https://middag.io)
  * @license     Apache-2.0
  */
@@ -235,7 +235,11 @@ class PageBuilder implements PageBuilderInterface
     }
 
     /**
-     * Add contextual help data (rendered in the HelpPanel slide-out).
+     * Add contextual help data for the client shell.
+     *
+     * The title, body and optional link travel in the page props as a hint;
+     * what the client does with them (a help panel, a tooltip, nothing) is up
+     * to its shell. The contract does not guarantee any rendering.
      */
     public function help(string $title, string $body, ?string $learnMore = null): static
     {
