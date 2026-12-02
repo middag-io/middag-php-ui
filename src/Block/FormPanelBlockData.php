@@ -17,7 +17,8 @@ namespace Middag\Ui\Block;
  *
  * `method` is lowercase (`post`, `put` or `patch`). `schema` is the list of form
  * schema nodes, `values` the current field values (an empty set may serialize as
- * `[]`), `errors` the validation errors of the last submission and `steps` the
+ * `[]`), `errors` the validation errors of the last submission (no errors may also
+ * serialize as `[]`) and `steps` the
  * wizard steps when the form is multi-step. `meta` is open: it carries
  * `validation`, `multiStep` and `cancelHref` among other display options.
  *
@@ -53,7 +54,12 @@ final class FormPanelBlockData
                         ['type' => 'array', 'maxItems' => 0],
                     ],
                 ],
-                'errors' => ['$ref' => '#/$defs/FormErrors'],
+                'errors' => [
+                    'oneOf' => [
+                        ['$ref' => '#/$defs/FormErrors'],
+                        ['type' => 'array', 'maxItems' => 0],
+                    ],
+                ],
                 'meta' => [
                     'type' => 'object',
                     'properties' => [

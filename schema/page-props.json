@@ -3781,7 +3781,15 @@
                     ]
                 },
                 "errors": {
-                    "$ref": "#/$defs/FormErrors"
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/FormErrors"
+                        },
+                        {
+                            "type": "array",
+                            "maxItems": 0
+                        }
+                    ]
                 },
                 "meta": {
                     "type": "object",
