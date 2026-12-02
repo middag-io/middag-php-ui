@@ -144,6 +144,17 @@ final class BlockDataSchemaTest extends TestCase
     }
 
     #[Test]
+    public function formPanelAcceptsEmptyErrorsSerializedAsAList(): void
+    {
+        // PHP encodes an empty array as `[]`, so a producer that passes no
+        // errors as a plain array sends a list, as it may for `values`.
+        $data = BlockBuilder::formPanel('f', '/save')->jsonSerialize()['data'];
+
+        self::assertValidAgainst('FormPanelBlockData', [...$data, 'errors' => []]);
+        self::assertInvalidAgainst('FormPanelBlockData', [...$data, 'errors' => ['Too short']]);
+    }
+
+    #[Test]
     public function formPanelRejectsABrokenPayload(): void
     {
         $data = BlockBuilder::formPanel('f', '/save')->jsonSerialize()['data'];
