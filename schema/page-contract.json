@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://ui-docs.middag.io/schemas/page-contract.json",
+    "$id": "https://ui-docs.middag.io/schemas/ui/2/page-contract.json",
     "title": "MIDDAG Page Contract",
     "description": "Wire contract for a full page render. Generated from middag-io/ui PHP value objects (jsonSchema()). Source of truth for the TypeScript types and zod schema in @middag-io/react.",
     "x-contract-version": "2",

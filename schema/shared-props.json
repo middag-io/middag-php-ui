@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://ui-docs.middag.io/schemas/shared-props.json",
+    "$id": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
     "title": "MIDDAG Shared Props",
     "description": "Wire contract for the shared props sent with every page: auth, theme, flash, errors, csrf_token, locale, scope and navigation. The root is open so hosts and products can add their own keys. Generated from middag-io/ui PHP value objects (jsonSchema()).",
     "x-contract-version": "2",

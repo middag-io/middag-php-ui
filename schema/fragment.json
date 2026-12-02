@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://ui-docs.middag.io/schemas/fragment.json",
+    "$id": "https://ui-docs.middag.io/schemas/ui/2/fragment.json",
     "title": "MIDDAG Fragment Contract",
     "description": "Provisional: wire contract for a server-push fragment (partial update), outside the support promise until a first-party client reads it. Generated from middag-io/ui PHP value objects (jsonSchema()).",
     "x-contract-version": "2",

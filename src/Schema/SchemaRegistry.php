@@ -132,7 +132,11 @@ final class SchemaRegistry
 {
     public const string JSON_SCHEMA_DRAFT = 'https://json-schema.org/draft/2020-12/schema';
 
-    public const string ID_BASE = 'https://ui-docs.middag.io/schemas/';
+    /**
+     * Base of every bundle `$id`. The path carries the MAJOR version of the
+     * wire contract, so each MAJOR publishes its schemas at a URL of its own.
+     */
+    public const string ID_BASE = 'https://ui-docs.middag.io/schemas/ui/2/';
 
     /**
      * Every type that contributes a `$def`, keyed by its schema name (the basename
