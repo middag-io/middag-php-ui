@@ -322,7 +322,7 @@ final class SchemaRegistry
             'Fragment',
             'fragment.json',
             'MIDDAG Fragment Contract',
-            'Wire contract for a server-push fragment (partial update). Generated from middag-io/ui PHP value objects (jsonSchema()).',
+            'Provisional: wire contract for a server-push fragment (partial update), outside the support promise until a first-party client reads it. Generated from middag-io/ui PHP value objects (jsonSchema()).',
         );
     }
 

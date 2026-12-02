@@ -25,11 +25,17 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
  *
  * REMOVE reads the keys list; the other modes read the blocks list.
  *
- * @api
+ * Provisional: no first-party client reads this shape yet, so it stays
+ * outside the support promise until one does. The schema keeps publishing it,
+ * marked as provisional (see "Provisional wire shapes" in API-STABILITY.md).
+ *
+ * @internal
  */
 enum RegionUpdateMode: string
 {
-    use ProvidesJsonSchema;
+    use ProvidesJsonSchema {
+        jsonSchema as private caseSchema;
+    }
 
     case Replace = 'replace';
 
@@ -40,4 +46,10 @@ enum RegionUpdateMode: string
     case Remove = 'remove';
 
     case Update = 'update';
+
+    /** @return array<string, mixed> */
+    public static function jsonSchema(): array
+    {
+        return ['description' => 'Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.'] + self::caseSchema();
+    }
 }

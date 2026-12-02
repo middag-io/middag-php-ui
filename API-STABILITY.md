@@ -57,6 +57,8 @@ Schema registry) are `@internal`: they support schema export inside the
 package and are not part of the public surface. So is the `Shared/Concerns/ProvidesJsonSchema`
 trait as a type, but the method it provides is not: see below.
 
+The partial-update types (`Region\Fragment`, `Region\RegionUpdate`, `Action\ActionResult`, `Shared\Enum\FragmentKind` and `Shared\Enum\RegionUpdateMode`) are `@internal` too: see [Provisional wire shapes](#provisional-wire-shapes).
+
 Two interfaces under `Contract/` are `@internal` as well:
 `Page\Contract\PageMetaInterface` and `Block\Contract\LayoutDescriptorInterface`.
 No signature of the library takes them, so type-hint the concrete `Page\PageMeta`
@@ -93,7 +95,7 @@ JSON shape is the real integration boundary with the client. A PHP-level rename
 that leaves the emitted JSON unchanged is not a wire break; a change to the JSON
 shape is, and follows the same rules as a break of the `@api` surface.
 
-The wire contract has two root bundles under `schema/`: `page-contract.json` (the `PageContract` envelope, with `fragment.json` for the `Fragment` envelope) and `shared-props.json`, whose root is `SharedProps`, the props shared with every page. Its slots are `auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope` and `navigation`. The root is open (`additionalProperties: true`), so hosts and products can add their own keys such as `middag.*`; the typed slots stay strict. All bundles carry the same `$defs` and the same `x-contract-version`.
+The wire contract has two root bundles under `schema/`: `page-contract.json` (the `PageContract` envelope) and `shared-props.json`, whose root is `SharedProps`, the props shared with every page. Its slots are `auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope` and `navigation`. The root is open (`additionalProperties: true`), so hosts and products can add their own keys such as `middag.*`; the typed slots stay strict. A third bundle, `fragment.json` (the `Fragment` envelope), is provisional: see [Provisional wire shapes](#provisional-wire-shapes). All bundles carry the same `$defs` and the same `x-contract-version`.
 
 The shared props types are `@api`: `Shared\ValueObject\SharedProps`, `SharedAuth`, `SharedTheme` and `FlashMessages`, and `Navigation\NavigationTree` (the return type of `NavigationRegistryInterface::build()`). Identity, capabilities, theme and locale travel in the shared props only.
 
@@ -101,7 +103,7 @@ The `errors` slot carries the validation errors of the current request: a `FormE
 
 Each value in a `FormErrors` map is a `FieldError`: one message, a list of messages or structured messages, or one structured message. The structured message is `Form\FieldMessage` (`@api`), serialized as `{message, key, domain, params?}`: the server-resolved `message` is the fallback, and `key`, `domain` and `params` let the client translate it. `params` is omitted when empty. A structured message given as its array form (for example rebuilt from the session) is serialized through `FieldMessage` too, so the same rules apply to it. `FormErrors::jsonSerialize()` and `FormErrorBags::jsonSerialize()` return `stdClass`, so a map always encodes as a JSON object, even with numeric field names.
 
-Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Whether a new value of an enum or discriminator (`kind`, `type`) is a MINOR or a MAJOR depends on its group in [Enum evolution on the wire](#enum-evolution-on-the-wire): a new value of an open vocabulary, such as a custom block `type`, is a MINOR; a new value of a closed control enum or discriminator, such as `ActionTarget.kind` or `Fragment.kind`, is a MAJOR. Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/`, ships the TypeScript types and zod schemas generated from it, and versions on its own line.
+Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Whether a new value of an enum or discriminator (`kind`, `type`) is a MINOR or a MAJOR depends on its group in [Enum evolution on the wire](#enum-evolution-on-the-wire): a new value of an open vocabulary, such as a custom block `type`, is a MINOR; a new value of a closed control enum or discriminator, such as `ActionTarget.kind`, is a MAJOR. Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/`, ships the TypeScript types and zod schemas generated from it, and versions on its own line.
 
 ### Enum evolution on the wire
 
@@ -129,8 +131,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 
 - `HttpMethod` (the `method` of an `ActionTarget` of kind `request`)
 - `ActionTarget.kind` (`link`, `route`, `request`, `panel`; one schema branch per kind)
-- `FragmentKind` (`Fragment.kind`)
-- `RegionUpdateMode` (`RegionUpdate.mode`)
+- `FragmentKind` (`Fragment.kind`) and `RegionUpdateMode` (`RegionUpdate.mode`), once they leave [Provisional wire shapes](#provisional-wire-shapes)
 
 **(c) Inline enums of the schema.** These have no `$def` of their own. Each one is named here with its group and its values:
 
@@ -160,6 +161,20 @@ Removing or renaming a value is a **MAJOR** change in every group.
 
 - Control enums, where a new value is a MAJOR change: `RenderTarget`, `ConditionOperator` (the condition `operator`), `documentScope`
 - Open enums, where a new value is a MINOR change: `FormComponent`, `FieldType`
+
+### Provisional wire shapes
+
+Some `$defs` of the published schema have no reader yet: no first-party client consumes them. They are outside the support promise until a reader exists, and may change or be removed in any release, including a MINOR. Their PHP types are `@internal`, and the description of each `$def` starts with `Provisional:`.
+
+| `$def` | PHP type |
+|---|---|
+| `Fragment` (and the root of `fragment.json`) | `Region\Fragment` |
+| `RegionUpdate` | `Region\RegionUpdate` |
+| `ActionResult` | `Action\ActionResult` |
+| `FragmentKind` | `Shared\Enum\FragmentKind` |
+| `RegionUpdateMode` | `Shared\Enum\RegionUpdateMode` |
+
+A shape leaves this list in a MINOR, together with a first-party client that reads it. From then on it follows the rules of [The wire contract](#the-wire-contract), and its enums join group (b) of [Enum evolution on the wire](#enum-evolution-on-the-wire).
 
 ### Block data shapes
 

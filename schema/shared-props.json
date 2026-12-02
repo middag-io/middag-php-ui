@@ -66,6 +66,7 @@
         },
         "Fragment": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "version",
                 "kind"
@@ -2468,6 +2469,7 @@
         },
         "RegionUpdate": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "region",
                 "mode"
@@ -2496,6 +2498,7 @@
         },
         "ActionResult": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "success"
             ],
@@ -3968,6 +3971,7 @@
             ]
         },
         "FragmentKind": {
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "type": "string",
             "enum": [
                 "block",
@@ -4009,6 +4013,7 @@
             ]
         },
         "RegionUpdateMode": {
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "type": "string",
             "enum": [
                 "replace",

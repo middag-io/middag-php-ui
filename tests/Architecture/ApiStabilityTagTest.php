@@ -46,6 +46,11 @@ final class ApiStabilityTagTest extends TestCase
         'Page/Contract/PageMetaInterface.php',
         'Block/Contract/LayoutDescriptorInterface.php',
         'Form/FormStep.php',
+        'Region/Fragment.php',
+        'Region/RegionUpdate.php',
+        'Action/ActionResult.php',
+        'Shared/Enum/FragmentKind.php',
+        'Shared/Enum/RegionUpdateMode.php',
     ];
 
     #[Test]

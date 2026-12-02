@@ -42,7 +42,7 @@ This means PHP never renders HTML for pages — it declares structure, and React
 | **CRUD convention builder** | `index`/`create`/`edit`/`show` pages from an entity class: i18n titles, filters, search, per-action `capability` gating. |
 | **Block types** | `denseTable`, `formPanel`, `detailPanel`, `metricCard`, `emptyState`, `statusStrip`, `activityTimeline`, `markdownPanel`, `cardGrid`, `actionGrid`, `linkList`, `chart`, `tabs` — via `BlockBuilder` or the fluent `RegionBuilder`. |
 | **Typed value objects** | `final readonly` + `JsonSerializable`. camelCase wire keys, omit-empty payloads, immutable witters. |
-| **Partial fragments** | Server-push slices: `Fragment`, `RegionUpdate`, `ActionResult` (push + pull). |
+| **Partial fragments** | Server-push slices: `Fragment`, `RegionUpdate`, `ActionResult` (push + pull). Provisional: `@internal` until a first-party client reads them. |
 | **Navigation tree** | 3-level `NavigationNode` (group / section / item), capability-filtered, drill-down + collapsible, delivered as a `NavigationTree` (`tree`, `activeKey`, `footer`). |
 | **Shared props** | `SharedProps` describes the props shared with every page (`auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope`, `navigation`), published as `schema/shared-props.json`. |
 | **Form system** | Contracts + VOs (`FieldDefinition`, `Condition`, `FormState`, `Section`, `Group`). Renderers live in adapters. |
@@ -155,6 +155,8 @@ return $this->inertia('Page', PageBuilder::page('orders.create')
 ---
 
 ## Partial Fragments (server push)
+
+> **Provisional.** `Fragment`, `RegionUpdate`, `ActionResult`, `FragmentKind` and `RegionUpdateMode` are `@internal` and outside the support promise until a first-party client reads them. The schema keeps publishing their shapes, marked as provisional. See "Provisional wire shapes" in [`API-STABILITY.md`](API-STABILITY.md#provisional-wire-shapes).
 
 A page can be served two ways, and both share one envelope contract (`ContractEnvelopeInterface`, carrying the same `version`):
 
