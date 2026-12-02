@@ -1,5 +1,51 @@
 # Changelog
 
+## [2.0.0-rc.3](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.2...v2.0.0-rc.3) (2026-12-02)
+
+
+### Features
+
+* **action:** add a modal target that carries blocks ([50c25e8](https://github.com/middag-io/middag-php-ui/commit/50c25e8ff83329738d267c3e212be9032e9c465b))
+* **action:** add a modal target that carries blocks ([7a6d31b](https://github.com/middag-io/middag-php-ui/commit/7a6d31b639cd7c6fc53552d007bd20d524a3ace2))
+* bind block data to the typed payloads before 2.0.0 ([1411fdb](https://github.com/middag-io/middag-php-ui/commit/1411fdb90f0c2a7629f8424c00ddc45e3daa30ad))
+* **block:** bind block data to its typed payload and add the form_panel payload ([8358c92](https://github.com/middag-io/middag-php-ui/commit/8358c928d3215bea1c9849e573aed68a0fa7b020))
+* builder interfaces match their classes ([ff48d11](https://github.com/middag-io/middag-php-ui/commit/ff48d1175a9498921442161f4e9289207e143536))
+* make jsonSchema() an explicit public API ([c983e94](https://github.com/middag-io/middag-php-ui/commit/c983e94383ce0fb8404c6b7f5531971c5f1b1995))
+* publish the page props as a schema root ([5112457](https://github.com/middag-io/middag-php-ui/commit/5112457987814a79360bdd4a0041025230f117de))
+* put the major version in the schema id path ([f5e75dd](https://github.com/middag-io/middag-php-ui/commit/f5e75ddcc78ff2f31dde567f4be5fbab97a52983))
+* **table:** CrudBuilder show uses the sidebar layout with main and aside regions ([698d891](https://github.com/middag-io/middag-php-ui/commit/698d8918b2082a5bdd82d426b08bab822f786434))
+
+
+### Bug Fixes
+
+* a form panel accepts no errors serialized as an empty list, as it does for values ([93289cf](https://github.com/middag-io/middag-php-ui/commit/93289cf170b17127609328f2de621792cc89a3fa))
+* reject values the published schema does not allow ([963c36c](https://github.com/middag-io/middag-php-ui/commit/963c36c2878f5330130501f9fb7b297c940aeb59))
+* the published page meta accepts the keys a subclass adds, and the form step schema says it is outside the promise ([ce78a45](https://github.com/middag-io/middag-php-ui/commit/ce78a45f85df5240c3fbdd6563f19860a9ede890))
+
+
+### Refactoring
+
+* keep PageMeta open for subclasses that add keys ([2621d0f](https://github.com/middag-io/middag-php-ui/commit/2621d0f1c0a61cd6d55d2f9f1abeace3798f8ada))
+* make the descriptor value objects final ([a807459](https://github.com/middag-io/middag-php-ui/commit/a807459ad005712b1e05ce5ad69852940ec8c6a4))
+* mark the partial-update wire shapes as provisional ([657ea71](https://github.com/middag-io/middag-php-ui/commit/657ea716bc049e9a12bd9ec5d99b04dd8f068ca0))
+* move multi-step forms outside the support promise ([930759c](https://github.com/middag-io/middag-php-ui/commit/930759cf57364cdf2179bb68711ffa37e42a1b77))
+* move the unused PageMeta and layout marker interfaces out of the public surface ([816b684](https://github.com/middag-io/middag-php-ui/commit/816b68431f6e975e272308727e72c0a70c9253ae))
+* open the card grid variant to any string ([d6f6779](https://github.com/middag-io/middag-php-ui/commit/d6f67799a5b6fe46a94e2271e0a5e1599db201a3))
+
+
+### Documentation
+
+* ActionInterface is the implementable marker interface ([66078d8](https://github.com/middag-io/middag-php-ui/commit/66078d8cbcc67d99dd64e8be9b5f142455e0741e))
+* builders are a call surface for every builder, value objects are final ([9342bf3](https://github.com/middag-io/middag-php-ui/commit/9342bf34b1e47fe0b85d26ced0e5e053d5357900))
+* classify the enums on the wire in three groups ([8b66ad2](https://github.com/middag-io/middag-php-ui/commit/8b66ad258402c318e6c1aa55bfd8e4d55100caf8))
+* classify the PHP-only enums as input catalogues or control enums ([1b2d3b9](https://github.com/middag-io/middag-php-ui/commit/1b2d3b96f0b4d5f39bdd6d1d676fa269405cf2c3))
+* describe the block loading hints by behaviour ([f547913](https://github.com/middag-io/middag-php-ui/commit/f5479138bb9748a01e589df148ad336be4127efb))
+* document product as the default shell ([d4aa31d](https://github.com/middag-io/middag-php-ui/commit/d4aa31d901b960d68872625a98ae73a2204ef585))
+* list the modal action target and classify the modal size as an open vocabulary ([2c1da6f](https://github.com/middag-io/middag-php-ui/commit/2c1da6f220a3a18ee9e8d27d66b410194599db51))
+* parameter names of public methods are part of the contract ([cac2c8c](https://github.com/middag-io/middag-php-ui/commit/cac2c8ca543c8effb85d3868b503e8faf7ebe0ba))
+* the navigation registry follows the builder rule ([5b86137](https://github.com/middag-io/middag-php-ui/commit/5b8613792cdc55ae8bc11387bbc354091f09367a))
+* the stability table points to the builder and value object rules ([0c4e807](https://github.com/middag-io/middag-php-ui/commit/0c4e807e7cd1014c632bb20af3ae340560cd056e))
+
 ## [2.0.0-rc.2](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.1...v2.0.0-rc.2) (2026-11-25)
 
 
