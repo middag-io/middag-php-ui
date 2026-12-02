@@ -63,6 +63,7 @@ final readonly class FormStep implements JsonSerializable
     {
         return [
             'type' => 'object',
+            'description' => 'One step of a multi-step form panel. Outside the promise: the first-party client does not render steps, and the shape may change in any release.',
             'required' => ['id', 'label', 'fields'],
             'properties' => [
                 'id' => ['type' => 'string'],
