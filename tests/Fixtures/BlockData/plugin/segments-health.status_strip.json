@@ -10,12 +10,12 @@
         "items": [
             {
                 "label": "Cache",
-                "value": "Expirado",
+                "value": "Expired",
                 "appearance": "warning"
             },
             {
-                "label": "Última avaliação",
-                "value": "Nunca",
+                "label": "Last evaluation",
+                "value": "Never",
                 "appearance": "danger"
             }
         ]

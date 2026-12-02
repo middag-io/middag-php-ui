@@ -24,7 +24,11 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * field definition is a boundary object that does not serialize to the wire,
  * so it must not be embedded here.
  *
- * @api
+ * Outside the support promise: the first-party client does not render
+ * multi-step forms, so this type and the `steps` it fills may change or be
+ * removed in any release.
+ *
+ * @internal
  */
 final readonly class FormStep implements JsonSerializable
 {
@@ -54,15 +58,12 @@ final readonly class FormStep implements JsonSerializable
         return $payload;
     }
 
-    /**
-     * @api
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function jsonSchema(): array
     {
         return [
             'type' => 'object',
+            'description' => 'One step of a multi-step form panel. Outside the promise: the first-party client does not render steps, and the shape may change in any release.',
             'required' => ['id', 'label', 'fields'],
             'properties' => [
                 'id' => ['type' => 'string'],

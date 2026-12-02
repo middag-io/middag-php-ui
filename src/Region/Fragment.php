@@ -30,7 +30,11 @@ use Middag\Ui\Table\TableConfig;
  * Built via the named constructors. A pure-notifications fragment carries no
  * payload; its content lives in the notifications list.
  *
- * @api
+ * Provisional: no first-party client reads this shape yet, so it stays
+ * outside the support promise until one does. The schema keeps publishing it,
+ * marked as provisional (see "Provisional wire shapes" in API-STABILITY.md).
+ *
+ * @internal
  */
 final readonly class Fragment implements ContractEnvelopeInterface
 {
@@ -118,14 +122,10 @@ final readonly class Fragment implements ContractEnvelopeInterface
         return $payload;
     }
 
-    /**
-     * @api
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function jsonSchema(): array
     {
-        return ['type' => 'object', 'required' => ['version', 'kind'],
+        return ['type' => 'object', 'description' => 'Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.', 'required' => ['version', 'kind'],
             'properties' => ['version' => ['const' => '2'], 'kind' => ['$ref' => '#/$defs/FragmentKind'],
                 'payload' => ['type' => 'object', 'additionalProperties' => true],
                 'notifications' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Notification']],

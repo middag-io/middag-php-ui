@@ -64,18 +64,18 @@
             {
                 "id": 501,
                 "external_order_id": "1042",
-                "customer_email": "<a href=\"/users/31\" style=\"text-decoration:underline\">comprador-exemplo</a>",
-                "status": "Concedido",
-                "store_status": "Concluído",
+                "customer_email": "<a href=\"/users/31\" style=\"text-decoration:underline\">sample-buyer</a>",
+                "status": "Granted",
+                "store_status": "Completed",
                 "source": "webhook",
-                "products": "<div><a href=\"/app/ecommerce/offerings/1001/edit\">EXCEL-01</a> <span style=\"color:var(--success)\">Configurado</span></div>",
+                "products": "<div><a href=\"/app/ecommerce/offerings/1001/edit\">EXCEL-01</a> <span style=\"color:var(--success)\">Configured</span></div>",
                 "timecreated": 1795600000
             },
             {
                 "id": 502,
                 "external_order_id": "",
                 "customer_email": "",
-                "status": "Recebido",
+                "status": "Received",
                 "store_status": "",
                 "source": "",
                 "products": "",
@@ -102,11 +102,11 @@
                     "options": [
                         {
                             "value": "1",
-                            "label": "Loja principal"
+                            "label": "Main store"
                         },
                         {
                             "value": "2",
-                            "label": "Loja Acme"
+                            "label": "Acme Store"
                         }
                     ]
                 }

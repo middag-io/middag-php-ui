@@ -22,20 +22,23 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * A typed UI block: a `type` discriminator plus its `data` payload and
  * optional title, actions, meta, poll config, deferral, and remember flags.
  *
- * `deferred` marks a block whose data the client fetches after the initial
- * render (Inertia v3 deferred props): the React renderer swaps its hand-rolled
- * reload-on-mount for `<Deferred>`. Additive + omitted when false, so it does
- * not change the wire shape of non-deferred blocks.
+ * `deferred` is a hint that the block's data is not part of the first
+ * response: the client renders the block in a loading state and fetches its
+ * data right after the page mounts. Additive and omitted when false, so it
+ * does not change the wire shape of other blocks.
  *
- * `remember` marks a block whose local UI state the client persists in history
- * state (Inertia v3 `useRemember`): on back/forward navigation the React
- * renderer restores the block's transient state instead of resetting it.
- * Additive + omitted when false, so it does not change the wire shape of
- * blocks that opt out.
+ * `remember` is a hint that the client keeps the block's local UI state (for
+ * example a selected tab or an expanded row) across back and forward
+ * navigation instead of resetting it. Additive and omitted when false, so it
+ * does not change the wire shape of blocks that opt out.
+ *
+ * Both are renderer-neutral hints: a client that does not support one renders
+ * the block as usual. The lazy-loading keys the first-party client reads from
+ * `meta` (`lazyProp`, `whenVisible`, `buffer`) are listed in API-STABILITY.md.
  *
  * @api
  */
-readonly class BlockDescriptor implements BlockDescriptorInterface
+final readonly class BlockDescriptor implements BlockDescriptorInterface
 {
     /**
      * The block types that have a typed payload, and the `$def` that validates

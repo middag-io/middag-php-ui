@@ -21,7 +21,7 @@ use Middag\Ui\Region\PollConfig;
  *
  * @api
  */
-readonly class InspectorDescriptor implements InspectorDescriptorInterface
+final readonly class InspectorDescriptor implements InspectorDescriptorInterface
 {
     public function __construct(
         public string $endpoint,

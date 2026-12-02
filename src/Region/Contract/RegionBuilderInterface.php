@@ -12,12 +12,14 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Region\Contract;
 
+use LogicException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Block\ChartSeries;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
+use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Shared\Enum\ChartType;
 
 /**
@@ -62,7 +64,7 @@ interface RegionBuilderInterface
     /**
      * @param list<FormSchemaNodeInterface> $schema Form schema nodes (value objects; see {@see BlockBuilder::formPanel})
      * @param array<string, mixed>          $values
-     * @param null|array<int, FormStep>     $steps  Wizard steps; when set, the form renders multi-step
+     * @param null|array<int, FormStep>     $steps  Wizard steps, outside the support promise: emitted as `steps` and `multiStep`, but not rendered by the first-party client
      * @param array<string, mixed>          $data   Extra data merged into the block payload
      */
     public function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): static;
@@ -106,6 +108,13 @@ interface RegionBuilderInterface
      * @param array<string, mixed> $data Block payload
      */
     public function block(string $type, string $key, array $data = []): static;
+
+    /**
+     * Attach a poll config to the most recently added block.
+     *
+     * @throws LogicException when no block was added yet, or the last block is not a block descriptor
+     */
+    public function poll(PollConfig $poll): static;
 
     /**
      * @return BlockDescriptorInterface[]

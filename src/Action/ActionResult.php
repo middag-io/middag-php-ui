@@ -31,7 +31,11 @@ use Middag\Ui\Shared\ValueObject\Notification;
  *   swaps them in without a round-trip. Use push when the server holds the
  *   fresh data anyway; use pull when re-fetching is cheaper or simpler.
  *
- * @api
+ * Provisional: no first-party client reads this shape yet, so it stays
+ * outside the support promise until one does. The schema keeps publishing it,
+ * marked as provisional (see "Provisional wire shapes" in API-STABILITY.md).
+ *
+ * @internal
  */
 final readonly class ActionResult implements JsonSerializable
 {
@@ -86,14 +90,10 @@ final readonly class ActionResult implements JsonSerializable
         return $payload;
     }
 
-    /**
-     * @api
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function jsonSchema(): array
     {
-        return ['type' => 'object', 'required' => ['success'],
+        return ['type' => 'object', 'description' => 'Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.', 'required' => ['success'],
             'properties' => ['success' => ['type' => 'boolean'],
                 'notifications' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Notification']],
                 'redirect' => ['type' => 'string'],

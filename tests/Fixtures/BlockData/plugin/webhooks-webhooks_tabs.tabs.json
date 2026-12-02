@@ -50,14 +50,14 @@
                                     "fullname": "CRM",
                                     "url": "https://hooks.example.test/crm",
                                     "events": 3,
-                                    "status": "Ativo"
+                                    "status": "Active"
                                 },
                                 {
                                     "id": 5,
                                     "fullname": "Data lake",
                                     "url": "https://hooks.example.test/lake",
                                     "events": 0,
-                                    "status": "Inativo"
+                                    "status": "Inactive"
                                 }
                             ],
                             "pagination": {
@@ -77,7 +77,7 @@
                             "rowActions": [
                                 {
                                     "id": "edit",
-                                    "label": "Editar",
+                                    "label": "Edit",
                                     "target": {
                                         "kind": "link",
                                         "href": "/app/admin/webhook/endpoints/{id}/edit"
@@ -100,7 +100,7 @@
                                         "message": "Test confirm message",
                                         "variant": "default",
                                         "confirmLabel": "Action test",
-                                        "cancelLabel": "Cancelar"
+                                        "cancelLabel": "Cancel"
                                     }
                                 },
                                 {
@@ -118,7 +118,7 @@
                                         "message": "Enable confirm message",
                                         "variant": "default",
                                         "confirmLabel": "Action enable",
-                                        "cancelLabel": "Cancelar"
+                                        "cancelLabel": "Cancel"
                                     }
                                 },
                                 {
@@ -136,7 +136,7 @@
                                         "message": "Disable confirm message",
                                         "variant": "danger",
                                         "confirmLabel": "Action disable",
-                                        "cancelLabel": "Cancelar"
+                                        "cancelLabel": "Cancel"
                                     }
                                 },
                                 {
@@ -154,7 +154,7 @@
                                         "message": "Delete confirm message",
                                         "variant": "danger",
                                         "confirmLabel": "Action delete",
-                                        "cancelLabel": "Cancelar"
+                                        "cancelLabel": "Cancel"
                                     }
                                 }
                             ]
@@ -168,7 +168,7 @@
             },
             {
                 "id": "deliveries",
-                "label": "Entregas",
+                "label": "Deliveries",
                 "blocks": [
                     {
                         "type": "dense_table",
@@ -224,7 +224,7 @@
                                     "id": 900,
                                     "endpoint": "CRM",
                                     "event": "\\core\\event\\user_created",
-                                    "status": "Entregue",
+                                    "status": "Delivered",
                                     "attempts": 1,
                                     "last_http_status": 200,
                                     "timecreated": 1795600000
@@ -233,7 +233,7 @@
                                     "id": 901,
                                     "endpoint": "#12",
                                     "event": "webhook.test",
-                                    "status": "Na fila",
+                                    "status": "Queued",
                                     "attempts": 0,
                                     "last_http_status": "",
                                     "timecreated": 1795600100
@@ -259,23 +259,23 @@
                                         "options": [
                                             {
                                                 "value": "queued",
-                                                "label": "Na fila"
+                                                "label": "Queued"
                                             },
                                             {
                                                 "value": "sending",
-                                                "label": "Enviando"
+                                                "label": "Sending"
                                             },
                                             {
                                                 "value": "success",
-                                                "label": "Entregue"
+                                                "label": "Delivered"
                                             },
                                             {
                                                 "value": "retrying",
-                                                "label": "Tentando novamente"
+                                                "label": "Retrying"
                                             },
                                             {
                                                 "value": "failed",
-                                                "label": "Falhou"
+                                                "label": "Failed"
                                             }
                                         ]
                                     },
@@ -328,7 +328,7 @@
                                         "message": "Resend confirm message",
                                         "variant": "default",
                                         "confirmLabel": "Action resend",
-                                        "cancelLabel": "Cancelar"
+                                        "cancelLabel": "Cancel"
                                     }
                                 }
                             ]

@@ -15,12 +15,12 @@
         "columns": [
             {
                 "key": "name",
-                "label": "Nome",
+                "label": "Name",
                 "sortable": true
             },
             {
                 "key": "type",
-                "label": "Tipo",
+                "label": "Type",
                 "sortable": true,
                 "variant": "badge"
             },
@@ -32,12 +32,12 @@
             },
             {
                 "key": "criteria_count",
-                "label": "Critérios",
+                "label": "Criteria",
                 "align": "right"
             },
             {
                 "key": "member_count",
-                "label": "Membros",
+                "label": "Members",
                 "sortable": true,
                 "align": "right"
             },
@@ -48,7 +48,7 @@
             },
             {
                 "key": "updated_at",
-                "label": "Atualizado",
+                "label": "Updated",
                 "sortable": true,
                 "variant": "datetime"
             }
@@ -56,7 +56,7 @@
         "rows": [
             {
                 "id": 5,
-                "name": "Alunos inativos",
+                "name": "Inactive students",
                 "type": "behavioral",
                 "status": "active",
                 "member_count": 0,
@@ -69,7 +69,7 @@
             },
             {
                 "id": 6,
-                "name": "Gestores",
+                "name": "Managers",
                 "type": "",
                 "status": "draft",
                 "member_count": 0,
@@ -94,32 +94,32 @@
         "filters": [
             {
                 "key": "type",
-                "label": "Tipo",
+                "label": "Type",
                 "type": "select",
                 "options": [
                     {
                         "value": "behavioral",
-                        "label": "Comportamental"
+                        "label": "Behavioral"
                     },
                     {
                         "value": "role_based",
-                        "label": "Baseado em papel"
+                        "label": "Role-based"
                     },
                     {
                         "value": "compliance",
-                        "label": "Conformidade"
+                        "label": "Compliance"
                     },
                     {
                         "value": "lifecycle",
-                        "label": "Ciclo de vida"
+                        "label": "Lifecycle"
                     },
                     {
                         "value": "demographic",
-                        "label": "Demográfico"
+                        "label": "Demographic"
                     },
                     {
                         "value": "subscription",
-                        "label": "Assinatura"
+                        "label": "Signature"
                     }
                 ]
             },
@@ -130,15 +130,15 @@
                 "options": [
                     {
                         "value": "active",
-                        "label": "Ativo"
+                        "label": "Active"
                     },
                     {
                         "value": "draft",
-                        "label": "Rascunho"
+                        "label": "Draft"
                     },
                     {
                         "value": "paused",
-                        "label": "Pausado"
+                        "label": "Paused"
                     }
                 ]
             }
@@ -147,17 +147,17 @@
         "actions": [
             {
                 "key": "edit",
-                "label": "Editar",
+                "label": "Edit",
                 "icon": "pencil"
             },
             {
                 "key": "duplicate",
-                "label": "Duplicar",
+                "label": "Duplicate",
                 "icon": "copy"
             },
             {
                 "key": "delete",
-                "label": "Excluir",
+                "label": "Delete",
                 "icon": "trash",
                 "intent": "danger",
                 "requiresConfirmation": true
@@ -166,11 +166,11 @@
         "bulkActions": [
             {
                 "key": "activate",
-                "label": "Ativar selecionados"
+                "label": "Enable selected"
             },
             {
                 "key": "delete",
-                "label": "Excluir selecionados",
+                "label": "Delete selected",
                 "intent": "danger",
                 "requiresConfirmation": true
             }

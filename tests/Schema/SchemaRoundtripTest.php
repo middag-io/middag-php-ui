@@ -391,7 +391,7 @@ final class SchemaRoundtripTest extends TestCase
      */
     public static function emittedBundleProvider(): array
     {
-        return ['page-contract.json' => ['pageContract'], 'fragment.json' => ['fragment'], 'shared-props.json' => ['sharedProps']];
+        return ['page-contract.json' => ['pageContract'], 'page-props.json' => ['pageProps'], 'fragment.json' => ['fragment'], 'shared-props.json' => ['sharedProps']];
     }
 
     /**

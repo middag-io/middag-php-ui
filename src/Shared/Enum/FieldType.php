@@ -15,10 +15,11 @@ namespace Middag\Ui\Shared\Enum;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Closed catalog of MVP form field types.
+ * Input catalogue of form field types.
  *
- * Adding a value requires: ADR amendment + matching field class +
- * a renderer-mapper case per host adapter + a client component.
+ * A new case ships in a MINOR release, so code that matches on this enum
+ * keeps a default arm. Adding one also needs a matching field class, a
+ * renderer-mapper case per host adapter and a client component.
  *
  * @api
  */

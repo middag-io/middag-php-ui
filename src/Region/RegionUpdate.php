@@ -25,7 +25,11 @@ use Middag\Ui\Shared\Enum\RegionUpdateMode;
  * `keys`. UPDATE matches each given block against the existing block sharing
  * its key.
  *
- * @api
+ * Provisional: no first-party client reads this shape yet, so it stays
+ * outside the support promise until one does. The schema keeps publishing it,
+ * marked as provisional (see "Provisional wire shapes" in API-STABILITY.md).
+ *
+ * @internal
  */
 final readonly class RegionUpdate implements JsonSerializable
 {
@@ -87,14 +91,10 @@ final readonly class RegionUpdate implements JsonSerializable
         return $payload;
     }
 
-    /**
-     * @api
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function jsonSchema(): array
     {
-        return ['type' => 'object', 'required' => ['region', 'mode'],
+        return ['type' => 'object', 'description' => 'Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.', 'required' => ['region', 'mode'],
             'properties' => ['region' => ['type' => 'string'], 'mode' => ['$ref' => '#/$defs/RegionUpdateMode'],
                 'blocks' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/BlockDescriptor']],
                 'keys' => ['type' => 'array', 'items' => ['type' => 'string']]],

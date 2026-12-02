@@ -17,7 +17,8 @@ namespace Middag\Ui\Block;
  *
  * `method` is lowercase (`post`, `put` or `patch`). `schema` is the list of form
  * schema nodes, `values` the current field values (an empty set may serialize as
- * `[]`), `errors` the validation errors of the last submission and `steps` the
+ * `[]`), `errors` the validation errors of the last submission (no errors may also
+ * serialize as `[]`) and `steps` the
  * wizard steps when the form is multi-step. `meta` is open: it carries
  * `validation`, `multiStep` and `cancelHref` among other display options.
  *
@@ -53,12 +54,17 @@ final class FormPanelBlockData
                         ['type' => 'array', 'maxItems' => 0],
                     ],
                 ],
-                'errors' => ['$ref' => '#/$defs/FormErrors'],
+                'errors' => [
+                    'oneOf' => [
+                        ['$ref' => '#/$defs/FormErrors'],
+                        ['type' => 'array', 'maxItems' => 0],
+                    ],
+                ],
                 'meta' => [
                     'type' => 'object',
                     'properties' => [
                         'validation' => ['type' => 'string'],
-                        'multiStep' => ['type' => 'boolean'],
+                        'multiStep' => ['type' => 'boolean', 'description' => 'Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.'],
                         'cancelHref' => ['type' => 'string'],
                     ],
                     'additionalProperties' => true,
@@ -66,8 +72,9 @@ final class FormPanelBlockData
                 'steps' => [
                     'type' => 'array',
                     'items' => ['$ref' => '#/$defs/FormStep'],
+                    'description' => 'Wizard steps. Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.',
                 ],
-                'multiStep' => ['type' => 'boolean'],
+                'multiStep' => ['type' => 'boolean', 'description' => 'Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.'],
             ],
             'additionalProperties' => false,
         ];

@@ -34,22 +34,22 @@
             {
                 "nodeCode": "formulario_enviado",
                 "status": {
-                    "label": "Concluída",
+                    "label": "Completed",
                     "appearance": "success"
                 },
                 "input": "",
-                "output": "{\n    \"nome\": \"Aluno\"\n}",
+                "output": "{\n    \"name\": \"Student\"\n}",
                 "error": ""
             },
             {
                 "nodeCode": "enviar_email",
                 "status": {
-                    "label": "Falhou",
+                    "label": "Failed",
                     "appearance": "danger"
                 },
                 "input": "{\n    \"to\": \"\"\n}",
                 "output": "",
-                "error": "Destinatário inválido"
+                "error": "Invalid recipient"
             }
         ]
     }

@@ -6,7 +6,7 @@
         "items": [
             {
                 "id": "ecommerce",
-                "label": "Desativar",
+                "label": "Disable",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/extensions/ecommerce/toggle",
@@ -14,16 +14,16 @@
                 },
                 "intent": "danger",
                 "confirmation": {
-                    "title": "Desativar extensão",
-                    "message": "Desativar \"E-commerce\"?",
+                    "title": "Disable extension",
+                    "message": "Disable \"E-commerce\"?",
                     "variant": "danger"
                 },
                 "title": "E-commerce",
-                "description": "Ativo — Vende cursos."
+                "description": "Active — Sells courses."
             },
             {
                 "id": "webhooks",
-                "label": "Ativar",
+                "label": "Enable",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/extensions/webhooks/toggle",
@@ -31,12 +31,12 @@
                 },
                 "intent": "primary",
                 "confirmation": {
-                    "title": "Ativar extensão",
-                    "message": "Ativar \"Webhooks\"?",
+                    "title": "Enable extension",
+                    "message": "Enable \"Webhooks\"?",
                     "variant": "default"
                 },
                 "title": "Webhooks",
-                "description": "Inativo — Envia eventos."
+                "description": "Inactive — Sends events."
             }
         ]
     }

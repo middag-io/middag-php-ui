@@ -30,7 +30,7 @@
         "rows": [
             {
                 "id": 9,
-                "connector_fullname": "Loja principal",
+                "connector_fullname": "Main store",
                 "connector_type": "woocommerce",
                 "provider_type": "woocommerce",
                 "status": "active",

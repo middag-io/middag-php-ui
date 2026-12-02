@@ -12,16 +12,15 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Page\Contract;
 
+use Middag\Ui\Page\AbstractPage;
+
 /**
- * Marker interface for page classes resolved by the container.
+ * Marker for page classes.
  *
- * Any class implementing PageInterface is discoverable as a routable page.
- * Implementations typically
- * produce a PageContractInterface via a PageBuilder, but the marker carries
- * no methods — it exists solely for service discovery and type-tagging.
- *
- * Modules register page classes during boot(); controllers and the
- * router resolve them by slug → FQN via the container.
+ * The interface declares no methods. Implement it by extending
+ * {@see AbstractPage}. How a host finds, registers or
+ * routes page classes is up to the host; this library does not discover
+ * pages.
  *
  * @api
  */

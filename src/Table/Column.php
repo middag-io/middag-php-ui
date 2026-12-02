@@ -25,7 +25,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * @api
  */
-readonly class Column implements JsonSerializable
+final readonly class Column implements JsonSerializable
 {
     /**
      * @param string               $key           Unique identifier for the column

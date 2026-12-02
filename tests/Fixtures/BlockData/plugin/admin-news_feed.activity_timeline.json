@@ -13,15 +13,15 @@
                 "entries": [
                     {
                         "actor": "Release",
-                        "action": "MIDDAG 10.0 disponível",
-                        "detail": "Resumo da versão.",
+                        "action": "MIDDAG 10.0 available",
+                        "detail": "Release summary.",
                         "timestamp": "2026-11-20",
                         "icon": "newspaper",
                         "color": "info"
                     },
                     {
                         "actor": "MIDDAG",
-                        "action": "Nova extensão de e-commerce",
+                        "action": "New e-commerce extension",
                         "detail": "",
                         "timestamp": "2026-11-02",
                         "icon": "newspaper",

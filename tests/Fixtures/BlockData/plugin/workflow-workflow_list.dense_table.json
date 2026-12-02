@@ -26,19 +26,19 @@
         "rows": [
             {
                 "id": 7,
-                "fullname": "Boas-vindas",
+                "fullname": "Welcome",
                 "status": {
-                    "label": "Ativa",
+                    "label": "Active",
                     "appearance": "success"
                 },
-                "trigger": "Formulário enviado",
+                "trigger": "Form submitted",
                 "href": "/app/workflow/7/edit"
             },
             {
                 "id": 8,
-                "fullname": "Rascunho",
+                "fullname": "Draft",
                 "status": {
-                    "label": "Rascunho",
+                    "label": "Draft",
                     "appearance": "neutral"
                 },
                 "trigger": "—",

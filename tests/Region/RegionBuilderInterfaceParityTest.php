@@ -34,12 +34,6 @@ use ReflectionParameter;
 #[CoversClass(BlockBuilder::class)]
 final class RegionBuilderInterfaceParityTest extends TestCase
 {
-    /**
-     * Public RegionBuilder methods that are deliberately not on the interface:
-     * adding a method to the interface breaks its implementors.
-     */
-    private const array NOT_ON_INTERFACE = ['poll'];
-
     #[Test]
     public function testEveryInterfaceMethodMatchesRegionBuilder(): void
     {
@@ -63,10 +57,6 @@ final class RegionBuilderInterfaceParityTest extends TestCase
 
         foreach ($this->ownPublicMethods(RegionBuilder::class) as $method) {
             $name = $method->getName();
-            if (in_array($name, self::NOT_ON_INTERFACE, true)) {
-                continue;
-            }
-
             self::assertTrue($interface->hasMethod($name), sprintf('RegionBuilder::%s() is not on RegionBuilderInterface.', $name));
         }
     }

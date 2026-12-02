@@ -29,7 +29,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * @api
  */
-readonly class NavigationNode implements JsonSerializable
+final readonly class NavigationNode implements JsonSerializable
 {
     /** Schemes that run code or embed content in the client; refused in `href`. */
     private const array UNSAFE_SCHEMES = ['javascript:', 'data:', 'vbscript:'];

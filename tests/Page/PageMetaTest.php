@@ -19,6 +19,7 @@ use Middag\Ui\Page\PageMeta;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * @internal
@@ -123,6 +124,33 @@ final class PageMetaTest extends TestCase
 
         self::assertSame('object', $schema['type']);
         self::assertSame(['key', 'title'], $schema['required']);
-        self::assertFalse($schema['additionalProperties']);
+        // A subclass adds keys in the same envelope; the typed keys stay strict.
+        self::assertTrue($schema['additionalProperties']);
+    }
+
+    #[Test]
+    public function testStaysOpenForExtension(): void
+    {
+        $class = new ReflectionClass(PageMeta::class);
+
+        self::assertFalse($class->isFinal());
+        self::assertTrue($class->isReadOnly());
+    }
+
+    #[Test]
+    public function testSubclassAddsKeysOnTopOfTheParentPayload(): void
+    {
+        $meta = new readonly class('users.index', 'Users') extends PageMeta {
+            /** @return array<string, mixed> */
+            public function jsonSerialize(): array
+            {
+                return parent::jsonSerialize() + ['icon' => 'user'];
+            }
+        };
+
+        self::assertSame(
+            ['key' => 'users.index', 'title' => 'Users', 'icon' => 'user'],
+            $meta->jsonSerialize(),
+        );
     }
 }

@@ -17,6 +17,7 @@ use Middag\Ui\Action\Action;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
+use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 
 /**
@@ -53,7 +54,7 @@ class BlockBuilder
      * @param list<FormSchemaNodeInterface> $schema Form schema nodes: each element is a {@see FormSchemaNodeInterface}
      *                                              value object, serialized here via jsonSerialize. Loose arrays are rejected.
      * @param array<string, mixed>          $values
-     * @param null|array<int, FormStep>     $steps  Wizard steps; when set, the form renders multi-step
+     * @param null|array<int, FormStep>     $steps  Wizard steps, outside the support promise: emitted as `steps` and `multiStep`, but not rendered by the first-party client
      * @param array<string, mixed>          $data   Extra data merged into the block payload
      *
      * @throws InvalidArgumentException when `$method` is not POST, PUT or PATCH (case-insensitive)
@@ -198,7 +199,9 @@ class BlockBuilder
     }
 
     /**
-     * @param array<string, mixed> $data Extra data merged into the block payload
+     * @param null|string          $variant A {@see CardGridVariant} value or any other
+     *                                      string; a client renders an unknown variant as the default card
+     * @param array<string, mixed> $data    Extra data merged into the block payload
      */
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = []): BlockDescriptor
     {

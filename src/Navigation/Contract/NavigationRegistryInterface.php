@@ -25,8 +25,13 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * The registry builds the full tree, filters by capability, resolves the active
  * state from the current route, and serializes for the client navigation component.
  *
- * An implementable contract: implementations must use these parameter names,
- * so named arguments work against any implementation (see API-STABILITY.md).
+ * A node key has one to three dot-separated segments: '{group}' for a group,
+ * '{group}.{section}' for a section and '{group}.{section}.{item}' for an item.
+ *
+ * Callers and implementations follow the builder rule (see API-STABILITY.md):
+ * a MINOR may add a method, or an optional parameter to an existing method, and
+ * implementations must add it to keep up. Implementations must use these
+ * parameter names, so named arguments work against any implementation.
  *
  * @api
  */

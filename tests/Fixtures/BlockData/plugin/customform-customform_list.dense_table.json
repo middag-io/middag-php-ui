@@ -32,26 +32,26 @@
         "rows": [
             {
                 "id": 3,
-                "fullname": "Inscrição",
+                "fullname": "Enrolment",
                 "idnumber": "inscricao",
                 "status": {
-                    "label": "Publicado",
+                    "label": "Published",
                     "appearance": "success"
                 },
                 "submissions": 12,
-                "access": "Anônimo",
+                "access": "Anonymous",
                 "href": "/app/customform/3/edit"
             },
             {
                 "id": 4,
-                "fullname": "Pesquisa",
+                "fullname": "Survey",
                 "idnumber": "pesquisa",
                 "status": {
-                    "label": "Rascunho",
+                    "label": "Draft",
                     "appearance": "neutral"
                 },
                 "submissions": 0,
-                "access": "Autenticado",
+                "access": "Authenticated",
                 "href": "/app/customform/4/edit"
             }
         ],
@@ -97,11 +97,11 @@
                 "intent": "danger",
                 "icon": "delete",
                 "confirmation": {
-                    "title": "Excluir formulário",
-                    "message": "Esta ação não pode ser desfeita. As respostas já enviadas também deixam de ficar acessíveis.",
+                    "title": "Delete form",
+                    "message": "This action cannot be undone. Responses already submitted will no longer be accessible.",
                     "variant": "danger",
-                    "confirmLabel": "Excluir",
-                    "cancelLabel": "Cancelar"
+                    "confirmLabel": "Delete",
+                    "cancelLabel": "Cancel"
                 }
             }
         ],
@@ -114,15 +114,15 @@
                     "options": [
                         {
                             "value": "draft",
-                            "label": "Rascunho"
+                            "label": "Draft"
                         },
                         {
                             "value": "published",
-                            "label": "Publicado"
+                            "label": "Published"
                         },
                         {
                             "value": "archived",
-                            "label": "Arquivado"
+                            "label": "Archived"
                         }
                     ]
                 },
@@ -132,16 +132,16 @@
                     "type": "select",
                     "options": [
                         {
-                            "value": "Anônimo",
-                            "label": "Anônimo"
+                            "value": "Anonymous",
+                            "label": "Anonymous"
                         },
                         {
-                            "value": "Autenticado",
-                            "label": "Autenticado"
+                            "value": "Authenticated",
+                            "label": "Authenticated"
                         },
                         {
-                            "value": "Autenticado com permissão",
-                            "label": "Autenticado com permissão"
+                            "value": "Authenticated with permission",
+                            "label": "Authenticated with permission"
                         }
                     ]
                 }

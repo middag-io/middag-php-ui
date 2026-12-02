@@ -4,9 +4,9 @@
     "expect": "valid",
     "data": {
         "variant": "first-use",
-        "description": "Crie segmentos para agrupar seu público por critérios dinâmicos. Direcione automações, mensagens e relatórios para públicos específicos.",
+        "description": "Create segments to group your audience by dynamic criteria. Target automations, messages and reports at specific audiences.",
         "cta": {
-            "label": "Criar primeiro segmento",
+            "label": "Create first segment",
             "href": "/app/segments/create"
         },
         "icon": "target"

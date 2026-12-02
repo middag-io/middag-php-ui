@@ -17,8 +17,10 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 /**
  * Presentation variant of a `card_grid` block (`data.variant`).
  *
- * An open enum: the client renderer falls back to the default card for a value
- * it does not know, so a new value ships in a MINOR.
+ * The library names only the `default` card. `data.variant` is open: it takes
+ * this value or any other string, which a client may render as its own card
+ * variant and otherwise renders as the default card. A new value ships in a
+ * MINOR.
  *
  * @api
  */
@@ -27,8 +29,4 @@ enum CardGridVariant: string
     use ProvidesJsonSchema;
 
     case Default = 'default';
-
-    case Store = 'store';
-
-    case Connector = 'connector';
 }

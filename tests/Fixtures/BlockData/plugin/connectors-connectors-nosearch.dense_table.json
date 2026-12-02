@@ -11,17 +11,17 @@
         "columns": [
             {
                 "key": "fullname",
-                "label": "Nome",
+                "label": "Name",
                 "sortable": true
             },
             {
                 "key": "connector_type",
-                "label": "Tipo",
+                "label": "Type",
                 "sortable": true
             },
             {
                 "key": "extension",
-                "label": "Extensão",
+                "label": "Extension",
                 "sortable": true
             },
             {
@@ -44,11 +44,11 @@
             },
             {
                 "key": "latency_ms",
-                "label": "Latência (ms)"
+                "label": "Latency (ms)"
             },
             {
                 "key": "last_check_at",
-                "label": "Última verificação",
+                "label": "Last check",
                 "variant": "timestamp",
                 "sortable": true
             }
@@ -56,10 +56,10 @@
         "rows": [
             {
                 "id": 3,
-                "fullname": "Loja principal",
+                "fullname": "Main store",
                 "connector_type": "woocommerce",
                 "extension": "ecommerce",
-                "status": "Conectado",
+                "status": "Connected",
                 "enabled": true,
                 "last_check_at": 1795600000,
                 "latency_ms": 182
@@ -69,7 +69,7 @@
                 "fullname": "Acme",
                 "connector_type": "acme",
                 "extension": "ecommerce",
-                "status": "Não configurado",
+                "status": "Not configured",
                 "enabled": false,
                 "last_check_at": null,
                 "latency_ms": null
@@ -93,29 +93,29 @@
                 "options": [
                     {
                         "value": "unconfigured",
-                        "label": "Não configurado"
+                        "label": "Not configured"
                     },
                     {
                         "value": "configured",
-                        "label": "Configurado"
+                        "label": "Configured"
                     },
                     {
                         "value": "connected",
-                        "label": "Conectado"
+                        "label": "Connected"
                     },
                     {
                         "value": "degraded",
-                        "label": "Degradado"
+                        "label": "Degraded"
                     },
                     {
                         "value": "disconnected",
-                        "label": "Desconectado"
+                        "label": "Disconnected"
                     }
                 ]
             },
             {
                 "key": "connector_type",
-                "label": "Tipo",
+                "label": "Type",
                 "type": "select",
                 "options": [
                     {
@@ -147,7 +147,7 @@
         "rowActions": [
             {
                 "id": "edit",
-                "label": "Editar",
+                "label": "Edit",
                 "target": {
                     "kind": "link",
                     "href": "/app/admin/connectors/{id}/edit"

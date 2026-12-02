@@ -27,7 +27,7 @@ use Middag\Ui\Shared\ValueObject\Notification;
  *
  * @api
  */
-readonly class PageContract implements PageContractInterface
+final readonly class PageContract implements PageContractInterface
 {
     /**
      * @param Notification[]                                                   $notifications

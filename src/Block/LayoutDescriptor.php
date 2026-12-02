@@ -20,7 +20,7 @@ use Middag\Ui\Block\Contract\LayoutDescriptorInterface;
  *
  * @api
  */
-readonly class LayoutDescriptor implements LayoutDescriptorInterface
+final readonly class LayoutDescriptor implements LayoutDescriptorInterface
 {
     /**
      * @param array<string, array<BlockDescriptorInterface>> $regions

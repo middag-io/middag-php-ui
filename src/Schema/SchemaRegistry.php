@@ -75,6 +75,7 @@ use Middag\Ui\Navigation\NavigationNode;
 use Middag\Ui\Navigation\NavigationTree;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Page\PageMeta;
+use Middag\Ui\Page\PageProps;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Region\Fragment;
 use Middag\Ui\Region\PollConfig;
@@ -132,7 +133,11 @@ final class SchemaRegistry
 {
     public const string JSON_SCHEMA_DRAFT = 'https://json-schema.org/draft/2020-12/schema';
 
-    public const string ID_BASE = 'https://ui-docs.middag.io/schemas/';
+    /**
+     * Base of every bundle `$id`. The path carries the MAJOR version of the
+     * wire contract, so each MAJOR publishes its schemas at a URL of its own.
+     */
+    public const string ID_BASE = 'https://ui-docs.middag.io/schemas/ui/2/';
 
     /**
      * Every type that contributes a `$def`, keyed by its schema name (the basename
@@ -144,6 +149,7 @@ final class SchemaRegistry
         // Envelope roots.
         'PageContract' => PageContract::class,
         'Fragment' => Fragment::class,
+        'PageProps' => PageProps::class,
         // Shared label primitives.
         'Label' => Label::class,
         'Translatable' => Translatable::class,
@@ -322,7 +328,23 @@ final class SchemaRegistry
             'Fragment',
             'fragment.json',
             'MIDDAG Fragment Contract',
-            'Wire contract for a server-push fragment (partial update). Generated from middag-io/ui PHP value objects (jsonSchema()).',
+            'Provisional: wire contract for a server-push fragment (partial update), outside the support promise until a first-party client reads it. Generated from middag-io/ui PHP value objects (jsonSchema()).',
+        );
+    }
+
+    /**
+     * The page props wire contract (PageProps as root): the contract plus the
+     * page-level settings that travel next to it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function pageProps(): array
+    {
+        return self::bundle(
+            'PageProps',
+            'page-props.json',
+            'MIDDAG Page Props',
+            'Wire contract for the props of a page response: contract, overlay, help, inspector and editablePanel. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props. Generated from middag-io/ui PHP value objects (jsonSchema()).',
         );
     }
 
@@ -350,6 +372,7 @@ final class SchemaRegistry
     {
         return [
             'page-contract.json' => self::pageContract(),
+            'page-props.json' => self::pageProps(),
             'fragment.json' => self::fragment(),
             'shared-props.json' => self::sharedProps(),
         ];

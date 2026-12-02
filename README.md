@@ -42,7 +42,7 @@ This means PHP never renders HTML for pages — it declares structure, and React
 | **CRUD convention builder** | `index`/`create`/`edit`/`show` pages from an entity class: i18n titles, filters, search, per-action `capability` gating. |
 | **Block types** | `denseTable`, `formPanel`, `detailPanel`, `metricCard`, `emptyState`, `statusStrip`, `activityTimeline`, `markdownPanel`, `cardGrid`, `actionGrid`, `linkList`, `chart`, `tabs` — via `BlockBuilder` or the fluent `RegionBuilder`. |
 | **Typed value objects** | `final readonly` + `JsonSerializable`. camelCase wire keys, omit-empty payloads, immutable witters. |
-| **Partial fragments** | Server-push slices: `Fragment`, `RegionUpdate`, `ActionResult` (push + pull). |
+| **Partial fragments** | Server-push slices: `Fragment`, `RegionUpdate`, `ActionResult` (push + pull). Provisional: `@internal` until a first-party client reads them. |
 | **Navigation tree** | 3-level `NavigationNode` (group / section / item), capability-filtered, drill-down + collapsible, delivered as a `NavigationTree` (`tree`, `activeKey`, `footer`). |
 | **Shared props** | `SharedProps` describes the props shared with every page (`auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope`, `navigation`), published as `schema/shared-props.json`. |
 | **Form system** | Contracts + VOs (`FieldDefinition`, `Condition`, `FormState`, `Section`, `Group`). Renderers live in adapters. |
@@ -109,6 +109,10 @@ overrides it for a plural URL. Titles resolve via `->label()` (explicit) →
 `<key>_plural` i18n convention → singular fallback; create/edit verbs are
 emitted as `crud_create`/`crud_edit` intents in a shared UI domain.
 
+### Shells
+
+A shell is the application frame around the page. `PageBuilder` defaults to `product`, the default application frame every client registers, so a page that never calls `shell()` gets it. Call `shell()` to pick another frame, such as `immersive`.
+
 ### Layouts
 
 A layout is a `template` plus named regions. The client renders four templates: `stack` (the default), `sidebar` (regions `main` and `aside`), `dashboard` (a `metrics` region above `content`) and `wizard`. Every builder in this library emits one of them.
@@ -138,9 +142,9 @@ $contract = PageBuilder::page('invoices.show')
 
 ---
 
-## Inertia Props
+## Page Props
 
-When you need overlay or help panel metadata alongside the contract:
+A page response carries the contract plus the page-level settings that travel next to it: `contract`, `overlay`, `help`, `inspector` and `editablePanel`. `toProps()` builds them, and `schema/page-props.json` publishes their shape (root `PageProps`). `overlay` and `editablePanel` are rendered by the open-source client; `help` and `inspector` are the open layer that carries data to a commercial client (both also travel inside the contract). The root is open, so a host can merge its own props into the same object.
 
 ```php
 return $this->inertia('Page', PageBuilder::page('orders.create')
@@ -155,6 +159,8 @@ return $this->inertia('Page', PageBuilder::page('orders.create')
 ---
 
 ## Partial Fragments (server push)
+
+> **Provisional.** `Fragment`, `RegionUpdate`, `ActionResult`, `FragmentKind` and `RegionUpdateMode` are `@internal` and outside the support promise until a first-party client reads them. The schema keeps publishing their shapes, marked as provisional. See "Provisional wire shapes" in [`API-STABILITY.md`](API-STABILITY.md#provisional-wire-shapes).
 
 A page can be served two ways, and both share one envelope contract (`ContractEnvelopeInterface`, carrying the same `version`):
 
@@ -221,7 +227,7 @@ an identical descriptor whichever entry point you use:
 
 ## Navigation
 
-`NavigationNode` is the `@api` value object for nav tree entries. Serializes to the shape consumed by `SidebarNav` in `@middag-io/react`:
+`NavigationNode` is the `@api` value object for nav tree entries. It serializes to the `NavigationNode` shape of the published schema, which a client's navigation component reads from the `navigation` shared prop. Its `key` has one to three dot-separated segments: one for a group, two for a section, three for an item.
 
 ```php
 $node = new NavigationNode(

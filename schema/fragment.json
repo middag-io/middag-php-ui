@@ -1,8 +1,8 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://ui-docs.middag.io/schemas/fragment.json",
+    "$id": "https://ui-docs.middag.io/schemas/ui/2/fragment.json",
     "title": "MIDDAG Fragment Contract",
-    "description": "Wire contract for a server-push fragment (partial update). Generated from middag-io/ui PHP value objects (jsonSchema()).",
+    "description": "Provisional: wire contract for a server-push fragment (partial update), outside the support promise until a first-party client reads it. Generated from middag-io/ui PHP value objects (jsonSchema()).",
     "x-contract-version": "2",
     "$ref": "#/$defs/Fragment",
     "$defs": {
@@ -66,6 +66,7 @@
         },
         "Fragment": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "version",
                 "kind"
@@ -92,6 +93,50 @@
                 }
             },
             "additionalProperties": false
+        },
+        "PageProps": {
+            "type": "object",
+            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
+            "required": [
+                "contract"
+            ],
+            "properties": {
+                "contract": {
+                    "$ref": "#/$defs/PageContract"
+                },
+                "overlay": {
+                    "type": "boolean"
+                },
+                "help": {
+                    "type": "object",
+                    "required": [
+                        "title",
+                        "body"
+                    ],
+                    "properties": {
+                        "title": {
+                            "type": "string"
+                        },
+                        "body": {
+                            "type": "string"
+                        },
+                        "learnMore": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "inspector": {
+                    "$ref": "#/$defs/InspectorDescriptor"
+                },
+                "editablePanel": {
+                    "$ref": "#/$defs/EditablePanelDescriptor"
+                }
+            },
+            "additionalProperties": true
         },
         "Label": {
             "oneOf": [
@@ -152,7 +197,7 @@
                     }
                 }
             },
-            "additionalProperties": false
+            "additionalProperties": true
         },
         "LayoutDescriptor": {
             "type": "object",
@@ -1209,6 +1254,7 @@
         },
         "FormStep": {
             "type": "object",
+            "description": "One step of a multi-step form panel. Outside the promise: the first-party client does not render steps, and the shape may change in any release.",
             "required": [
                 "id",
                 "label",
@@ -2468,6 +2514,7 @@
         },
         "RegionUpdate": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "region",
                 "mode"
@@ -2496,6 +2543,7 @@
         },
         "ActionResult": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "success"
             ],
@@ -2644,7 +2692,14 @@
                     }
                 },
                 "variant": {
-                    "$ref": "#/$defs/CardGridVariant"
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/CardGridVariant"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
                 },
                 "emptyState": {
                     "$ref": "#/$defs/EmptyStateDef"
@@ -3726,7 +3781,15 @@
                     ]
                 },
                 "errors": {
-                    "$ref": "#/$defs/FormErrors"
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/FormErrors"
+                        },
+                        {
+                            "type": "array",
+                            "maxItems": 0
+                        }
+                    ]
                 },
                 "meta": {
                     "type": "object",
@@ -3735,7 +3798,8 @@
                             "type": "string"
                         },
                         "multiStep": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms."
                         },
                         "cancelHref": {
                             "type": "string"
@@ -3747,10 +3811,12 @@
                     "type": "array",
                     "items": {
                         "$ref": "#/$defs/FormStep"
-                    }
+                    },
+                    "description": "Wizard steps. Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms."
                 },
                 "multiStep": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms."
                 }
             },
             "additionalProperties": false
@@ -3781,9 +3847,7 @@
         "CardGridVariant": {
             "type": "string",
             "enum": [
-                "default",
-                "store",
-                "connector"
+                "default"
             ]
         },
         "ConditionalActionVariant": {
@@ -3965,6 +4029,7 @@
             ]
         },
         "FragmentKind": {
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "type": "string",
             "enum": [
                 "block",
@@ -4006,6 +4071,7 @@
             ]
         },
         "RegionUpdateMode": {
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "type": "string",
             "enum": [
                 "replace",

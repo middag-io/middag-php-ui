@@ -21,14 +21,14 @@
         "rows": [
             {
                 "id": 1,
-                "fullname": "Loja principal",
+                "fullname": "Main store",
                 "idnumber": "loja-principal",
                 "status": "active",
                 "provider_type": "woocommerce"
             },
             {
                 "id": 2,
-                "fullname": "Loja Acme",
+                "fullname": "Acme Store",
                 "idnumber": "",
                 "status": "error",
                 "provider_type": ""
@@ -39,7 +39,7 @@
         "rowActions": [
             {
                 "id": "delete",
-                "label": "Excluir",
+                "label": "Delete",
                 "target": {
                     "kind": "request",
                     "endpoint": "/app/ecommerce/stores/{id}/delete",
