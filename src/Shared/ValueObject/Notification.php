@@ -19,6 +19,10 @@ use Middag\Ui\Shared\Enum\NotificationLevel;
 /**
  * User-facing feedback message (flash / toast).
  *
+ * `$timeout` is the auto-dismiss delay in milliseconds; 0 keeps the
+ * notification until the user dismisses it, and null leaves the delay to the
+ * client. The value is not negative.
+ *
  * @api
  */
 final readonly class Notification implements JsonSerializable
@@ -64,7 +68,7 @@ final readonly class Notification implements JsonSerializable
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['level', 'message', 'dismissible'],
-            'properties' => ['level' => ['$ref' => '#/$defs/NotificationLevel'], 'message' => ['$ref' => '#/$defs/Label'], 'dismissible' => ['type' => 'boolean'], 'title' => ['$ref' => '#/$defs/Label'], 'timeout' => ['type' => 'integer'], 'action' => ['$ref' => '#/$defs/Action']],
+            'properties' => ['level' => ['$ref' => '#/$defs/NotificationLevel'], 'message' => ['$ref' => '#/$defs/Label'], 'dismissible' => ['type' => 'boolean'], 'title' => ['$ref' => '#/$defs/Label'], 'timeout' => ['type' => 'integer', 'minimum' => 0, 'description' => 'Auto-dismiss delay in milliseconds; 0 keeps the notification until dismissed.'], 'action' => ['$ref' => '#/$defs/Action']],
             'additionalProperties' => false];
     }
 }

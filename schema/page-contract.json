@@ -789,7 +789,9 @@
                     "$ref": "#/$defs/Label"
                 },
                 "timeout": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Auto-dismiss delay in milliseconds; 0 keeps the notification until dismissed."
                 },
                 "action": {
                     "$ref": "#/$defs/Action"
