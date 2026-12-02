@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Shared\ValueObject;
 
+use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Shared\Enum\NotificationLevel;
@@ -86,5 +87,24 @@ final class NotificationTest extends TestCase
         self::assertSame('object', $schema['type']);
         self::assertSame(['level', 'message', 'dismissible'], $schema['required']);
         self::assertFalse($schema['additionalProperties']);
+    }
+
+    #[Test]
+    public function testRefusesANegativeTimeout(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('must not be negative');
+
+        new Notification(NotificationLevel::Info, 'Saved', timeout: -1);
+    }
+
+    #[Test]
+    public function testAcceptsZeroAndNullTimeouts(): void
+    {
+        $forever = new Notification(NotificationLevel::Info, 'Saved', timeout: 0);
+        $default = new Notification(NotificationLevel::Info, 'Saved');
+
+        self::assertSame(0, $forever->jsonSerialize()['timeout']);
+        self::assertArrayNotHasKey('timeout', $default->jsonSerialize());
     }
 }

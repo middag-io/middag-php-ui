@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Shared\ValueObject;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Shared\Enum\NotificationLevel;
@@ -21,12 +22,15 @@ use Middag\Ui\Shared\Enum\NotificationLevel;
  *
  * `$timeout` is the auto-dismiss delay in milliseconds; 0 keeps the
  * notification until the user dismisses it, and null leaves the delay to the
- * client. The value is not negative.
+ * client. A negative value is refused.
  *
  * @api
  */
 final readonly class Notification implements JsonSerializable
 {
+    /**
+     * @throws InvalidArgumentException when `$timeout` is negative
+     */
     public function __construct(
         public NotificationLevel $level,
         public string|Translatable $message,
@@ -34,7 +38,11 @@ final readonly class Notification implements JsonSerializable
         public bool $dismissible = true,
         public ?int $timeout = null,
         public ?Action $action = null,
-    ) {}
+    ) {
+        if ($timeout !== null && $timeout < 0) {
+            throw new InvalidArgumentException(sprintf('Notification::$timeout must not be negative, %d given.', $timeout));
+        }
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
