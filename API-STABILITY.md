@@ -31,7 +31,7 @@ Every type carries a class-level annotation that states its stability:
 
 | Annotation | Meaning |
 |---|---|
-| `@api` | **Public, supported surface.** You may implement, extend, type-hint, instantiate and catch these. Changes follow [Versioning](#versioning-from-200): a patch carries fixes only, a minor is additive, and a break ships only in a MAJOR, following [Deprecation](#deprecation). The builders are the exception, and `@api` interfaces without methods are type markers: see [Builders are a call surface](#builders-are-a-call-surface). |
+| `@api` | **Public, supported surface.** You may implement, extend, type-hint, instantiate and catch these. Changes follow [Versioning](#versioning-from-200): a patch carries fixes only, a minor is additive, and a break ships only in a MAJOR, following [Deprecation](#deprecation). What you may do with each kind of type is narrower in two places: the builders and their interfaces are a call surface, where a MINOR may add a method or an optional parameter (see [Builders are a call surface](#builders-are-a-call-surface)), and value objects are `final` while `@api` interfaces without methods are type markers (see [Value objects](#value-objects)). |
 | `@internal` | **Implementation detail.** Outside the support promise. May change or be removed in any release, including patches. Do not depend on these from outside the package. |
 
 Support covers the `@api` surface only. Anything untagged, or tagged
