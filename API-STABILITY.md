@@ -119,7 +119,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 - `ColumnVariant` (`DenseTableColumnDef.variant` also takes any other string)
 - `FilterType`
 - `ChartType`
-- `CardGridVariant` (the `card_grid` `data.variant`)
+- `CardGridVariant` (the `card_grid` `data.variant` also takes any other string)
 - `DeltaDirection` (the `metric_card` `data.deltaDirection`)
 - `StatusStripTone` (the `status_strip` `data.tone`)
 - `EmptyStateVariant` (the `empty_state` `data.variant`)
@@ -202,7 +202,7 @@ Multi-step forms are outside the support promise. `Form\FormStep` is `@internal`
 
 Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Action\ConditionalAction` (row actions: an `Action` plus `variant` (`Shared\Enum\ConditionalActionVariant`), `visible_when`, `disabled_when`, `loading_when` and `disabled_reason_field`; a plain `Action` is a valid `ConditionalAction`).
 
-These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (appearances, colors, kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
+These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (appearances, colors, kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
 
 The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`.
 

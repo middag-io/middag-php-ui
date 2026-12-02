@@ -15,7 +15,9 @@ namespace Middag\Ui\Block;
 /**
  * The `data` of a `card_grid` block: the `columns` each card shows, the
  * `rows` (one card each; a row may be an empty list, the JSON form of an empty
- * PHP array), and the optional `variant`, `emptyState`,
+ * PHP array), and the optional `variant` (a {@see
+ * \Middag\Ui\Shared\Enum\CardGridVariant} value or any other string the
+ * client renders as the default card when it does not know it), `emptyState`,
  * `editHref` (a per-card edit link pattern, interpolated per row) and
  * `rowActions`.
  *
@@ -43,7 +45,12 @@ final class CardGridBlockData
             'properties' => [
                 'columns' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/CardGridColumnDef']],
                 'rows' => ['type' => 'array', 'items' => ['anyOf' => [['type' => 'object', 'additionalProperties' => true], ['type' => 'array', 'maxItems' => 0]]]],
-                'variant' => ['$ref' => '#/$defs/CardGridVariant'],
+                'variant' => [
+                    'anyOf' => [
+                        ['$ref' => '#/$defs/CardGridVariant'],
+                        ['type' => 'string'],
+                    ],
+                ],
                 'emptyState' => ['$ref' => '#/$defs/EmptyStateDef'],
                 'editHref' => ['type' => 'string'],
                 'rowActions' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/ConditionalAction']],

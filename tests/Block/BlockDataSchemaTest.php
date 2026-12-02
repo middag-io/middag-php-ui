@@ -60,7 +60,7 @@ final class BlockDataSchemaTest extends TestCase
             'grid',
             [['key' => 'name', 'label' => 'Name'], ['key' => 'status', 'label' => 'Status', 'kind' => 'status']],
             [['id' => 1, 'name' => 'A', 'status' => 'active']],
-            CardGridVariant::Connector->value,
+            CardGridVariant::Default->value,
             [
                 'emptyState' => ['icon' => 'box', 'title' => 'Nothing yet', 'cta' => ['label' => 'Create', 'href' => '/new']],
                 'editHref' => '/items/{id}/edit',
@@ -83,7 +83,17 @@ final class BlockDataSchemaTest extends TestCase
     #[Test]
     public function cardGridVariantListsTheKnownValues(): void
     {
-        self::assertSame(['type' => 'string', 'enum' => ['default', 'store', 'connector']], CardGridVariant::jsonSchema());
+        self::assertSame(['type' => 'string', 'enum' => ['default']], CardGridVariant::jsonSchema());
+    }
+
+    #[Test]
+    public function cardGridVariantTakesTheEnumValueOrAnyOtherString(): void
+    {
+        foreach (['default', 'store', 'connector', 'my-product-card'] as $variant) {
+            self::assertValidAgainst('CardGridBlockData', ['columns' => [], 'rows' => [], 'variant' => $variant]);
+        }
+
+        self::assertInvalidAgainst('CardGridBlockData', ['columns' => [], 'rows' => [], 'variant' => 1]);
     }
 
     #[Test]
@@ -285,7 +295,7 @@ final class BlockDataSchemaTest extends TestCase
             'TimestampFormat' => ['relative', 'datetime', 'date', 'time', 'iso'],
             'StatusIntent' => ['success', 'warning', 'destructive', 'secondary', 'info', 'default'],
             'ConditionalActionVariant' => ['icon', 'button'],
-            'CardGridVariant' => ['default', 'store', 'connector'],
+            'CardGridVariant' => ['default'],
         ];
         $defs = SchemaRegistry::defs();
 

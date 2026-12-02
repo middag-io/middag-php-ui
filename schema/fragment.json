@@ -2647,7 +2647,14 @@
                     }
                 },
                 "variant": {
-                    "$ref": "#/$defs/CardGridVariant"
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/CardGridVariant"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
                 },
                 "emptyState": {
                     "$ref": "#/$defs/EmptyStateDef"
@@ -3787,9 +3794,7 @@
         "CardGridVariant": {
             "type": "string",
             "enum": [
-                "default",
-                "store",
-                "connector"
+                "default"
             ]
         },
         "ConditionalActionVariant": {
