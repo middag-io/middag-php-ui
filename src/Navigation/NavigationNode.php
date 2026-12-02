@@ -39,10 +39,10 @@ final readonly class NavigationNode implements JsonSerializable
      * @param string|Translatable $label        Display label (i18n intent or raw literal)
      * @param null|string         $icon         Client icon-set name
      * @param null|string         $href         URL (leaf nodes only); a javascript:, data: or vbscript: URL is rejected
-     * @param null|string         $badge        Badge value (lazy-resolved before serialization)
+     * @param null|string         $badge        Badge value, a hint the client shell may show (lazy-resolved before serialization)
      * @param bool                $active       Whether this node is active (server-resolved)
-     * @param bool                $drilldown    Whether clicking replaces sidebar with children + back
-     * @param bool                $collapsible  Whether the group renders with a toggle to expand/collapse
+     * @param bool                $drilldown    Drill-down hint: a client shell may replace its navigation with the children and a back control
+     * @param bool                $collapsible  Collapsible hint: a client shell may render the group with an expand/collapse toggle
      * @param bool                $defaultOpen  Whether a collapsible group starts expanded (default: false)
      * @param self[]              $children     Child nodes
      * @param int                 $weight       Sort order (lower = higher)

@@ -138,8 +138,9 @@ interface NavigationRegistryInterface
     /**
      * Mark a group as collapsible.
      *
-     * Collapsible groups render with a toggle to expand/collapse their content.
-     * The collapsed state is persisted client-side (localStorage).
+     * Sets a `collapsible` hint on the group. A client shell may honour it with a
+     * toggle that expands and collapses the content, and may remember the state;
+     * a shell that does not implement it renders the group expanded.
      * Useful for advanced/secondary sections that should not dominate the sidebar.
      *
      * @param string $groupKey    Group to make collapsible
