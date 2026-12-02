@@ -371,7 +371,8 @@ class PageBuilder implements PageBuilderInterface
      *
      * Use this when you need overlay/help metadata alongside the contract.
      * `help` and `inspector` are also inside the contract (see {@see build()});
-     * the sibling props stay for clients that read them there.
+     * the sibling props stay for clients that read them there. The shape is
+     * published as `schema/page-props.json` (see {@see PageProps}).
      *
      * @return array{contract: PageContract, overlay?: bool, help?: array, inspector?: InspectorDescriptor, editablePanel?: EditablePanelDescriptor}
      */

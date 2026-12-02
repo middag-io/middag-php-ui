@@ -95,7 +95,7 @@ JSON shape is the real integration boundary with the client. A PHP-level rename
 that leaves the emitted JSON unchanged is not a wire break; a change to the JSON
 shape is, and follows the same rules as a break of the `@api` surface.
 
-The wire contract has two root bundles under `schema/`: `page-contract.json` (the `PageContract` envelope) and `shared-props.json`, whose root is `SharedProps`, the props shared with every page. Its slots are `auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope` and `navigation`. The root is open (`additionalProperties: true`), so hosts and products can add their own keys such as `middag.*`; the typed slots stay strict. A third bundle, `fragment.json` (the `Fragment` envelope), is provisional: see [Provisional wire shapes](#provisional-wire-shapes). All bundles carry the same `$defs` and the same `x-contract-version`. The `$id` of each bundle carries the MAJOR version in its path, `https://ui-docs.middag.io/schemas/ui/<MAJOR>/<file>.json` (for 2.x, `https://ui-docs.middag.io/schemas/ui/2/page-contract.json`), so a MAJOR never reuses the URL of an earlier one.
+The wire contract has three root bundles under `schema/`: `page-contract.json` (the `PageContract` envelope), `page-props.json` (the page props, see [Page props](#page-props)) and `shared-props.json`, whose root is `SharedProps`, the props shared with every page. Its slots are `auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope` and `navigation`. The root is open (`additionalProperties: true`), so hosts and products can add their own keys such as `middag.*`; the typed slots stay strict. A third bundle, `fragment.json` (the `Fragment` envelope), is provisional: see [Provisional wire shapes](#provisional-wire-shapes). All bundles carry the same `$defs` and the same `x-contract-version`. The `$id` of each bundle carries the MAJOR version in its path, `https://ui-docs.middag.io/schemas/ui/<MAJOR>/<file>.json` (for 2.x, `https://ui-docs.middag.io/schemas/ui/2/page-contract.json`), so a MAJOR never reuses the URL of an earlier one.
 
 The shared props types are `@api`: `Shared\ValueObject\SharedProps`, `SharedAuth`, `SharedTheme` and `FlashMessages`, and `Navigation\NavigationTree` (the return type of `NavigationRegistryInterface::build()`). Identity, capabilities, theme and locale travel in the shared props only.
 
@@ -209,6 +209,10 @@ The builders take the optional keys of these payloads as trailing optional param
 ### Default shell
 
 `PageBuilder` emits `shell: "product"` unless `shell()` sets another value. `product` is the default application frame every client registers, so a client that renders `PageContract` registers a shell under that name. The default is part of the wire contract: changing it is a MAJOR change.
+
+### Page props
+
+`schema/page-props.json` publishes the props of a page response, root `PageProps`: `contract` (required), `overlay`, `help`, `inspector` and `editablePanel`, as `PageBuilder::toProps()` and `CrudBuilder::toProps()` return them. `Page\PageProps` is the schema-only type behind it (no instances; `toProps()` keeps returning an array). `overlay` and `editablePanel` are rendered by the open-source client; `help` and `inspector` are the open layer that carries data to a commercial client. The root is open (`additionalProperties: true`), so a host can merge its own props into the same object; the typed slots stay strict. `help.learnMore` is `null` when no link was given.
 
 ### Page help and inspector
 

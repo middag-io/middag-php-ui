@@ -75,6 +75,7 @@ use Middag\Ui\Navigation\NavigationNode;
 use Middag\Ui\Navigation\NavigationTree;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Page\PageMeta;
+use Middag\Ui\Page\PageProps;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Region\Fragment;
 use Middag\Ui\Region\PollConfig;
@@ -148,6 +149,7 @@ final class SchemaRegistry
         // Envelope roots.
         'PageContract' => PageContract::class,
         'Fragment' => Fragment::class,
+        'PageProps' => PageProps::class,
         // Shared label primitives.
         'Label' => Label::class,
         'Translatable' => Translatable::class,
@@ -331,6 +333,22 @@ final class SchemaRegistry
     }
 
     /**
+     * The page props wire contract (PageProps as root): the contract plus the
+     * page-level settings that travel next to it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function pageProps(): array
+    {
+        return self::bundle(
+            'PageProps',
+            'page-props.json',
+            'MIDDAG Page Props',
+            'Wire contract for the props of a page response: contract, overlay, help, inspector and editablePanel. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props. Generated from middag-io/ui PHP value objects (jsonSchema()).',
+        );
+    }
+
+    /**
      * The shared props wire contract (SharedProps as root).
      *
      * @return array<string, mixed>
@@ -354,6 +372,7 @@ final class SchemaRegistry
     {
         return [
             'page-contract.json' => self::pageContract(),
+            'page-props.json' => self::pageProps(),
             'fragment.json' => self::fragment(),
             'shared-props.json' => self::sharedProps(),
         ];

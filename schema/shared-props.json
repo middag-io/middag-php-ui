@@ -94,6 +94,50 @@
             },
             "additionalProperties": false
         },
+        "PageProps": {
+            "type": "object",
+            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
+            "required": [
+                "contract"
+            ],
+            "properties": {
+                "contract": {
+                    "$ref": "#/$defs/PageContract"
+                },
+                "overlay": {
+                    "type": "boolean"
+                },
+                "help": {
+                    "type": "object",
+                    "required": [
+                        "title",
+                        "body"
+                    ],
+                    "properties": {
+                        "title": {
+                            "type": "string"
+                        },
+                        "body": {
+                            "type": "string"
+                        },
+                        "learnMore": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "inspector": {
+                    "$ref": "#/$defs/InspectorDescriptor"
+                },
+                "editablePanel": {
+                    "$ref": "#/$defs/EditablePanelDescriptor"
+                }
+            },
+            "additionalProperties": true
+        },
         "Label": {
             "oneOf": [
                 {
