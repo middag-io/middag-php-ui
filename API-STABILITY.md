@@ -162,6 +162,23 @@ Removing or renaming a value is a **MAJOR** change in every group.
 - Control enums, where a new value is a MAJOR change: `RenderTarget`, `ConditionOperator` (the condition `operator`), `documentScope`
 - Open enums, where a new value is a MINOR change: `FormComponent`, `FieldType`
 
+### Block loading hints
+
+`BlockDescriptor` carries two optional flags, both omitted when false. They are renderer-neutral hints described by behaviour, not tied to a transport, and a client that does not support one renders the block as usual:
+
+- `deferred`: the block's data is not part of the first response; the client renders the block in a loading state and fetches its data right after the page mounts.
+- `remember`: the client keeps the block's local UI state (such as a selected tab or an expanded row) across back and forward navigation instead of resetting it.
+
+`BlockDescriptor.meta` is an open object, but the first-party client reads three keys from it to load a block's data separately from the page:
+
+| Key | Type | What the first-party client does |
+|---|---|---|
+| `meta.lazyProp` | string | Names the page prop that carries the block's `data`. When it is set, the client renders the block from that prop instead of the embedded `data`, and fetches the prop if the first response did not carry it. |
+| `meta.whenVisible` | boolean | With `lazyProp`, fetches the prop when the block scrolls into view instead of right after the page mounts. |
+| `meta.buffer` | number | With `whenVisible`, how many pixels before the block enters the viewport the fetch starts. |
+
+These keys are part of the wire contract: renaming one or changing what the first-party client does with it is a MAJOR change. A new key the first-party client reads is a MINOR change.
+
 ### Provisional wire shapes
 
 Some `$defs` of the published schema have no reader yet: no first-party client consumes them. They are outside the support promise until a reader exists, and may change or be removed in any release, including a MINOR. Their PHP types are `@internal`, and the description of each `$def` starts with `Provisional:`.
