@@ -69,7 +69,9 @@ You may extend a builder class only without declaring or overriding members; a s
 
 ### Value objects
 
-Value objects are `final`: construct them and read them, do not extend them. The descriptors (`Page\PageMeta`, `Page\PageContract`, `Block\BlockDescriptor`, `Block\LayoutDescriptor`, `Navigation\Breadcrumb`, `Navigation\NavigationNode`, `Table\Column`, `Table\TableConfig`, `Inspector\InspectorDescriptor`, `EditablePanel\EditablePanelDescriptor`) follow the same rule.
+Value objects are `final`: construct them and read them, do not extend them. The descriptors (`Page\PageContract`, `Block\BlockDescriptor`, `Block\LayoutDescriptor`, `Navigation\Breadcrumb`, `Navigation\NavigationNode`, `Table\Column`, `Table\TableConfig`, `Inspector\InspectorDescriptor`, `EditablePanel\EditablePanelDescriptor`) follow the same rule.
+
+`Page\PageMeta` is the exception: it stays open (`readonly class`, not `final`) so a product can carry extra page-header keys in the same envelope. A subclass only adds keys and calls `parent::jsonSerialize()`; it never removes or changes a key the parent emits.
 
 The `*Interface` types that declare no methods of their own (`PageMetaInterface`, `PageContractInterface`, `BlockDescriptorInterface`, `LayoutDescriptorInterface`, `BreadcrumbInterface`, `InspectorDescriptorInterface`, `EditablePanelDescriptorInterface`, `ActionInterface`, `FormSchemaNodeInterface`) are type markers for what the library produces and consumes: type-hint them, but implementing them in your own classes is not covered. `PageInterface` is the exception: a page extends `Page\AbstractPage`, which implements it.
 

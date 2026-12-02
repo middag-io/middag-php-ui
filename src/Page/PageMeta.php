@@ -21,9 +21,15 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 /**
  * Page identity: key, title, subtitle, breadcrumbs, and page-level actions.
  *
+ * Unlike the other value objects, this class stays open for extension, so a
+ * product can carry extra page-header keys in the same envelope. The rule for
+ * a subclass: a subclass only adds keys and calls `parent::jsonSerialize()`.
+ * It keeps every key and value the parent emits, and never removes or changes
+ * one.
+ *
  * @api
  */
-final readonly class PageMeta implements PageMetaInterface
+readonly class PageMeta implements PageMetaInterface
 {
     /**
      * @param array<BreadcrumbInterface> $breadcrumbs
