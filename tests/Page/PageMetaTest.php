@@ -124,7 +124,8 @@ final class PageMetaTest extends TestCase
 
         self::assertSame('object', $schema['type']);
         self::assertSame(['key', 'title'], $schema['required']);
-        self::assertFalse($schema['additionalProperties']);
+        // A subclass adds keys in the same envelope; the typed keys stay strict.
+        self::assertTrue($schema['additionalProperties']);
     }
 
     #[Test]

@@ -103,6 +103,20 @@ final class PagePropsSchemaTest extends TestCase
     }
 
     #[Test]
+    public function aPageMetaSubclassMayAddKeysToTheMeta(): void
+    {
+        $contract = json_decode((string) json_encode(PageBuilder::page('p')->title('Users')->build()), true);
+        self::assertIsArray($contract);
+        self::assertIsArray($contract['page']);
+        $contract['page'] += ['icon' => 'user', 'badge' => ['label' => 'New'], 'favoritable' => true];
+
+        $this->assertValid(['contract' => $contract]);
+
+        $contract['page']['title'] = ['not' => 'a label'];
+        $this->assertInvalid(['contract' => $contract]);
+    }
+
+    #[Test]
     public function theTypedSlotsStayStrict(): void
     {
         $contract = json_decode((string) json_encode(PageBuilder::page('p')->build()), true);
