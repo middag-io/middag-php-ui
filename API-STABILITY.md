@@ -126,11 +126,12 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 - `TimestampFormat` (a `dense_table` column `timestampFormat`)
 - `StatusIntent` (the values of a `dense_table` column `statusMap`)
 - `ConditionalActionVariant` (a row action `variant`)
+- `ModalSize` (the `size` of an `ActionTarget` of kind `modal`: a request the renderer may round to its nearest width)
 
 **(b) Closed control enums and discriminators.** The client matches these exhaustively, or the value decides what the client does with a request. The schema rejects an unknown value instead of guessing, so adding a value is a **MAJOR** change:
 
 - `HttpMethod` (the `method` of an `ActionTarget` of kind `request`)
-- `ActionTarget.kind` (`link`, `route`, `request`, `panel`; one schema branch per kind)
+- `ActionTarget.kind` (`link`, `route`, `request`, `panel`, `modal`; one schema branch per kind)
 - `FragmentKind` (`Fragment.kind`) and `RegionUpdateMode` (`RegionUpdate.mode`), once they leave [Provisional wire shapes](#provisional-wire-shapes)
 
 **(c) Inline enums of the schema.** These have no `$def` of their own. Each one is named here with its group and its values:
