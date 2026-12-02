@@ -49,6 +49,9 @@ use Middag\Ui\Table\CrudBuilder;
  * `page()` instantiates the called class, so a subclass gets an instance of
  * itself.
  *
+ * The shell defaults to `product`, the default application frame every client
+ * registers. Call `shell()` to pick another frame, such as `immersive`.
+ *
  * @api
  *
  * @phpstan-consistent-constructor
@@ -142,6 +145,11 @@ class PageBuilder implements PageBuilderInterface
         return $this;
     }
 
+    /**
+     * Sets the shell (the application frame) the client renders the page in.
+     * The default is `product`, the default application frame every client
+     * registers.
+     */
     public function shell(string $shell): static
     {
         $this->shell = $shell;

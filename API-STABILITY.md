@@ -206,6 +206,10 @@ These `$defs` follow the wire rules above: adding an optional key or a `$def` is
 
 The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`.
 
+### Default shell
+
+`PageBuilder` emits `shell: "product"` unless `shell()` sets another value. `product` is the default application frame every client registers, so a client that renders `PageContract` registers a shell under that name. The default is part of the wire contract: changing it is a MAJOR change.
+
 ### Page help and inspector
 
 `PageContract` has two optional slots: `help` (`{title, body, learnMore?}`) and `inspector` (an `InspectorDescriptor`). `PageBuilder::build()` fills them from `help()` and `inspector()`, so a page built with `build()` alone keeps them. `PageBuilder::toProps()` still returns them as sibling props next to `contract`, unchanged.

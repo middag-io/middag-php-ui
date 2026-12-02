@@ -109,6 +109,10 @@ overrides it for a plural URL. Titles resolve via `->label()` (explicit) →
 `<key>_plural` i18n convention → singular fallback; create/edit verbs are
 emitted as `crud_create`/`crud_edit` intents in a shared UI domain.
 
+### Shells
+
+A shell is the application frame around the page. `PageBuilder` defaults to `product`, the default application frame every client registers, so a page that never calls `shell()` gets it. Call `shell()` to pick another frame, such as `immersive`.
+
 ### Layouts
 
 A layout is a `template` plus named regions. The client renders four templates: `stack` (the default), `sidebar` (regions `main` and `aside`), `dashboard` (a `metrics` region above `content`) and `wizard`. Every builder in this library emits one of them.
