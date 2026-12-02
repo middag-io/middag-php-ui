@@ -73,7 +73,10 @@ Value objects are `final`: construct them and read them, do not extend them. The
 
 `Page\PageMeta` is the exception: it stays open (`readonly class`, not `final`) so a product can carry extra page-header keys in the same envelope. A subclass only adds keys and calls `parent::jsonSerialize()`; it never removes or changes a key the parent emits.
 
-The `*Interface` types that declare no methods of their own (`PageMetaInterface`, `PageContractInterface`, `BlockDescriptorInterface`, `LayoutDescriptorInterface`, `BreadcrumbInterface`, `InspectorDescriptorInterface`, `EditablePanelDescriptorInterface`, `ActionInterface`, `FormSchemaNodeInterface`) are type markers for what the library produces and consumes: type-hint them, but implementing them in your own classes is not covered. `PageInterface` is the exception: a page extends `Page\AbstractPage`, which implements it.
+The `*Interface` types that declare no methods of their own (`PageMetaInterface`, `PageContractInterface`, `BlockDescriptorInterface`, `LayoutDescriptorInterface`, `BreadcrumbInterface`, `InspectorDescriptorInterface`, `EditablePanelDescriptorInterface`, `FormSchemaNodeInterface`) are type markers for what the library produces and consumes: type-hint them, but implementing them in your own classes is not covered. There are two exceptions:
+
+- `Action\Contract\ActionInterface` is implementable. A host may provide its own action class, for example one that wraps `Action\Action`. Its `jsonSerialize()` must return a payload valid against the `Action` shape of the published schema.
+- `Page\Contract\PageInterface` is implemented through `Page\AbstractPage`: a page extends `AbstractPage`, which stays open.
 
 ## The wire contract
 
