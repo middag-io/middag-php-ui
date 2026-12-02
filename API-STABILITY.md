@@ -38,6 +38,8 @@ Support covers the `@api` surface only. Anything untagged, or tagged
 `@internal`, is outside the promise. Every type in `src/` carries exactly one
 of the two tags.
 
+Parameter names of `@api` methods are part of the contract: callers may pass named arguments, so renaming a parameter is a breaking change.
+
 `NavigationRegistryInterface` is an implementable contract that follows the rule of [Builders are a call surface](#builders-are-a-call-surface): a MINOR may add a method, or an optional parameter to an existing method, and implementations must add it to keep up. Removing or renaming a method or parameter, reordering parameters or making one required is a MAJOR change. A node key has one to three dot-separated segments: one for a group (`group()`), two for a section (`section()`) and three for an item (`item()`). Registration methods take `string|Translatable` labels and the optional `entityType`, `badgeVariant`, `statusColor` (all levels) and `target`, `href` (items) that `NavigationNode` carries. Labels are never translated by the registry; a `Translatable` reaches the client as `{key, domain, params?}`. An item has either a route or an external `href`, never both, and `href` takes no `routeParams`; `href` must be an absolute URL starting with lowercase `http://` or `https://`. Implementations must use the interface's parameter names, so named arguments work against any implementation.
 
 ## The public surface

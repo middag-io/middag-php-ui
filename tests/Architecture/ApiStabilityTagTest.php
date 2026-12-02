@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
+use ReflectionMethod;
 use SplFileInfo;
 
 /**
@@ -27,7 +28,8 @@ use SplFileInfo;
  * `Schema/` and `Shared/Concerns/ProvidesJsonSchema`) are `@internal`. A type with both tags, with neither, or an excluded type
  * tagged `@api` fails here. It also promises that `jsonSchema()` is part of the
  * `@api` surface, so the method itself carries `@api` on every `@api` type
- * that has one.
+ * that has one. Parameter names of `@api` methods are part of the contract,
+ * and they are camelCase: none carries an underscore.
  *
  * @internal
  */
@@ -105,6 +107,36 @@ final class ApiStabilityTagTest extends TestCase
 
         self::assertGreaterThan(50, $checked, 'the scan found too few jsonSchema() methods: it is broken');
         self::assertSame([], $violations, 'jsonSchema() of an @api type must carry a method-level @api tag');
+    }
+
+    #[Test]
+    public function parameterNamesOfApiMethodsHaveNoUnderscore(): void
+    {
+        $checked = 0;
+        $violations = [];
+
+        foreach ($this->typesInSrc() as $type) {
+            if (1 !== preg_match('/@api\b/', $type['doc'])) {
+                continue;
+            }
+
+            $class = new ReflectionClass($type['name']);
+            foreach ($class->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->getDeclaringClass()->getName() !== $class->getName()) {
+                    continue;
+                }
+
+                foreach ($method->getParameters() as $parameter) {
+                    ++$checked;
+                    if (str_contains($parameter->getName(), '_')) {
+                        $violations[] = sprintf('%s::%s($%s)', $class->getName(), $method->getName(), $parameter->getName());
+                    }
+                }
+            }
+        }
+
+        self::assertGreaterThan(100, $checked, 'the scan found too few parameters: it is broken');
+        self::assertSame([], $violations, 'parameter names of @api methods are part of the contract and use camelCase');
     }
 
     /**
