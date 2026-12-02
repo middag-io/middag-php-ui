@@ -27,6 +27,14 @@ use ReflectionEnum;
 #[CoversNothing]
 final class ReadmeEnumCasesTest extends TestCase
 {
+    /**
+     * Classes whose `Class::CONSTANT` references in the README are not enum
+     * cases. Every other `Name::Case` must resolve to an enum under src/.
+     *
+     * @var list<string>
+     */
+    private const array NON_ENUM_CLASSES = [];
+
     #[Test]
     public function readmeReferencesAtLeastOneEnumCase(): void
     {
@@ -67,12 +75,13 @@ final class ReadmeEnumCasesTest extends TestCase
         foreach ($blocks[1] as $block) {
             preg_match_all('/\b([A-Z]\w*)::([A-Z]\w*)\b(?!\s*\()/', $block, $m, PREG_SET_ORDER);
             foreach ($m as [, $short, $case]) {
-                if (!isset($enums[$short]) || isset($seen[$short . '::' . $case])) {
+                if (\in_array($short, self::NON_ENUM_CLASSES, true) || isset($seen[$short . '::' . $case])) {
                     continue;
                 }
                 $seen[$short . '::' . $case] = true;
 
-                yield $short . '::' . $case => [$enums[$short], $case];
+                // An unresolved name is yielded as is, so a typo fails the test.
+                yield $short . '::' . $case => [$enums[$short] ?? $short, $case];
             }
         }
     }
