@@ -5,7 +5,6 @@
 
 ### Features
 
-* **action:** add a modal target that carries blocks ([50c25e8](https://github.com/middag-io/middag-php-ui/commit/50c25e8ff83329738d267c3e212be9032e9c465b))
 * **action:** add a modal target that carries blocks ([7a6d31b](https://github.com/middag-io/middag-php-ui/commit/7a6d31b639cd7c6fc53552d007bd20d524a3ace2))
 * bind block data to the typed payloads before 2.0.0 ([1411fdb](https://github.com/middag-io/middag-php-ui/commit/1411fdb90f0c2a7629f8424c00ddc45e3daa30ad))
 * **block:** bind block data to its typed payload and add the form_panel payload ([8358c92](https://github.com/middag-io/middag-php-ui/commit/8358c928d3215bea1c9849e573aed68a0fa7b020))
