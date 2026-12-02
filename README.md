@@ -41,13 +41,13 @@ This means PHP never renders HTML for pages — it declares structure, and React
 | **3 levels of composition** | Convention (`CrudBuilder`) → convention + overrides → free composition (`PageBuilder`). |
 | **CRUD convention builder** | `index`/`create`/`edit`/`show` pages from an entity class: i18n titles, filters, search, per-action `capability` gating. |
 | **Block types** | `denseTable`, `formPanel`, `detailPanel`, `metricCard`, `emptyState`, `statusStrip`, `activityTimeline`, `markdownPanel`, `cardGrid`, `actionGrid`, `linkList`, `chart`, `tabs` — via `BlockBuilder` or the fluent `RegionBuilder`. |
-| **Typed value objects** | `final readonly` + `JsonSerializable`. camelCase wire keys, omit-empty payloads, immutable witters. |
+| **Typed value objects** | `final readonly` + `JsonSerializable`. camelCase wire keys (the exceptions are `csrf_token` and the snake_case condition keys `visible_when`, `hidden_when`, `disabled_when`, `required_when` and `loading_when`, plus `disabled_reason_field`), omit-empty payloads, immutable witters. |
 | **Partial fragments** | Server-push slices: `Fragment`, `RegionUpdate`, `ActionResult` (push + pull). Provisional: `@internal` until a first-party client reads them. |
-| **Navigation tree** | 3-level `NavigationNode` (group / section / item), capability-filtered, drill-down + collapsible, delivered as a `NavigationTree` (`tree`, `activeKey`, `footer`). |
+| **Navigation tree** | 3-level `NavigationNode` (group / section / item), capability-filtered, drill-down, collapsible and badge are data hints a client shell may honour (a shell that does not implement them renders the tree flat), delivered as a `NavigationTree` (`tree`, `activeKey`, `footer`). |
 | **Shared props** | `SharedProps` describes the props shared with every page (`auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope`, `navigation`), published as `schema/shared-props.json`. |
 | **Form system** | Contracts + VOs (`FieldDefinition`, `Condition`, `FormState`, `Section`, `Group`). Renderers live in adapters. |
 | **i18n intents** | `Translatable` `{key, domain, params}`. The library never resolves translations — the client does. |
-| **Quality gates** | Full test suite, high coverage, PHPStan L6, php-cs-fixer, Rector — enforced per commit. |
+| **Quality gates** | CI runs the test suite, PHPStan level 6, php-cs-fixer and Rector (dry run) on every pull request. No coverage threshold is enforced. |
 
 ---
 
@@ -129,7 +129,7 @@ $contract = PageBuilder::page('invoices.show')
     ->layout('sidebar')
     ->breadcrumbs(fn ($bc) => $bc->item('Invoices', '/invoices')->current('#1234'))
     ->actions([
-        PageBuilder::action('pay', 'Mark Paid', ActionTarget::request('/invoices/1234/pay'), ActionIntent::PRIMARY),
+        PageBuilder::action('pay', 'Mark Paid', ActionTarget::request('/invoices/1234/pay'), ActionIntent::Primary),
     ])
     ->region('main', [
         BlockBuilder::detailPanel('invoice.detail', $sections),
@@ -219,7 +219,7 @@ an identical descriptor whichever entry point you use:
 ->region('content', function ($r) {
     $r->metricCard('revenue', 42000, 'Revenue', delta: '+8%')
       ->denseTable('orders', ['id', 'total'], $rows)
-      ->emptyState('no-results', variant: 'filtered');
+      ->emptyState('no-results', variant: 'no-results');
 })
 ```
 
@@ -334,8 +334,8 @@ an intent, a raw string for a literal).
 
 ### Field Types (FieldType enum)
 
-A closed backed enum of field types (`TEXT`, `TEXTAREA`, `SELECT`, `DATE`,
-`RICHTEXT`, `TIME`, `AUTOCOMPLETE`, `TAGS`, …) — see `src/Shared/Enum/FieldType.php`
+A backed enum of field types (`Text`, `Textarea`, `Select`, `Date`,
+`Richtext`, `Time`, `Autocomplete`, `Tags`, …; a new case ships in a MINOR release) — see `src/Shared/Enum/FieldType.php`
 for the full catalogue.
 
 Adding a type requires a new field class, matching renderer-side mappers, and the client component — most of which live downstream.
@@ -349,13 +349,13 @@ Fluent API for producing `TableConfig` consumed by dense table blocks:
 ```php
 $config = TableBuilder::make()
     ->column('name', 'Name', ['sortable' => true, 'searchable' => true])
-    ->column('amount', 'Amount', ['sortable' => true, 'format' => ValueFormat::CURRENCY, 'formatOptions' => ['currency' => 'BRL']])
-    ->filter('status', 'Status', FilterType::SELECT, [
+    ->column('amount', 'Amount', ['sortable' => true, 'format' => ValueFormat::Currency, 'formatOptions' => ['currency' => 'BRL']])
+    ->filter('status', 'Status', FilterType::Select, [
         ['value' => 'active', 'label' => 'Active'],
         ['value' => 'inactive', 'label' => 'Inactive'],
     ])
     ->rowAction(PageBuilder::action('edit', 'Edit', ActionTarget::link('/invoices/{id}/edit')))
-    ->bulkAction(PageBuilder::action('delete', 'Delete', ActionTarget::request('/invoices/bulk/delete'), ActionIntent::DANGER))
+    ->bulkAction(PageBuilder::action('delete', 'Delete', ActionTarget::request('/invoices/bulk/delete'), ActionIntent::Danger))
     ->options(new TableDisplayOptions(perPage: 25, sortColumn: 'name', selectable: true))
     ->build();
 ```
@@ -418,6 +418,10 @@ Support starts at `2.0.0`; the 1.x line is pre-stable and unsupported, and the c
 - **Questions and bugs:** https://github.com/middag-io/middag-php-ui/issues
 - **Changes:** see [`CHANGELOG.md`](CHANGELOG.md).
 - **Security reports:** see [`SECURITY.md`](SECURITY.md) (do not open a public issue).
+
+## Maintenance
+
+These libraries are maintained by MIDDAG for its own products. External issues and pull requests are handled on a best-effort basis. Security reports follow [`SECURITY.md`](SECURITY.md) (contact security@middag.io). For anything else, write to opensource@middag.io. The family versioning policy is at https://docs.middag.dev/libraries/reference/versioning-and-compatibility/
 
 ## License
 
