@@ -13,6 +13,14 @@ declare(strict_types=1);
 namespace Middag\Ui\Page\Contract;
 
 use JsonSerializable;
+use Middag\Ui\Page\PageMeta;
 
-/** @api */
+/**
+ * Marker implemented by {@see PageMeta}.
+ *
+ * No signature of the library takes this type: `PageContract` takes the
+ * concrete `PageMeta`. Type-hint or extend `PageMeta` instead.
+ *
+ * @internal
+ */
 interface PageMetaInterface extends JsonSerializable {}

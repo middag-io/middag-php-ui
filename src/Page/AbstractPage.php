@@ -17,19 +17,20 @@ use Middag\Ui\Page\Contract\PageContractInterface;
 use Middag\Ui\Page\Contract\PageInterface;
 
 /**
- * Base class for pages composed via the page contract pipeline.
+ * Base class for pages that produce a page contract.
  *
- * Modules extend AbstractPage to declare a routable page. Subclasses set
- * the SLUG constant for container discovery and implement build() to compose
- * blocks/regions via a PageBuilder (or any PageContractInterface producer).
+ * A subclass sets the SLUG constant, which slug() returns, and may override
+ * build() to return its contract, usually composed with a PageBuilder. The
+ * library does not read SLUG or call build() itself; how a host uses them is
+ * up to the host.
  *
  * @api
  */
 abstract class AbstractPage implements PageInterface
 {
     /**
-     * Unique page slug used for service discovery and route binding.
-     * Subclasses MUST override (empty string is rejected at runtime).
+     * The page slug returned by slug(). Subclasses set it; the default is an
+     * empty string.
      */
     public const SLUG = '';
 

@@ -13,6 +13,14 @@ declare(strict_types=1);
 namespace Middag\Ui\Block\Contract;
 
 use JsonSerializable;
+use Middag\Ui\Block\LayoutDescriptor;
 
-/** @api */
+/**
+ * Marker implemented by {@see LayoutDescriptor}.
+ *
+ * No signature of the library takes this type: `PageContract` takes the
+ * concrete `LayoutDescriptor`. Type-hint `LayoutDescriptor` instead.
+ *
+ * @internal
+ */
 interface LayoutDescriptorInterface extends JsonSerializable {}

@@ -55,6 +55,11 @@ Schema registry) are `@internal`: they support schema export inside the
 package and are not part of the public surface. So is the `Shared/Concerns/ProvidesJsonSchema`
 trait as a type, but the method it provides is not: see below.
 
+Two interfaces under `Contract/` are `@internal` as well:
+`Page\Contract\PageMetaInterface` and `Block\Contract\LayoutDescriptorInterface`.
+No signature of the library takes them, so type-hint the concrete `Page\PageMeta`
+and `Block\LayoutDescriptor` instead.
+
 ### `jsonSchema()` is public API
 
 Every `@api` type that is part of the wire contract has a public static `jsonSchema()` method, defined on the type or provided by the `ProvidesJsonSchema` trait, and the method carries its own `@api` tag. It returns the same array as the `$def` of that type published in `schema/*.json`, and it is covered by SemVer: a change to what it returns follows the rules of [The wire contract](#the-wire-contract). Callers may use it to validate payloads or to build their own schema bundle. The registry that bundles these definitions (`Schema\SchemaRegistry`) stays `@internal`. A test checks that `jsonSchema()` carries the method-level tag on every `@api` type that has one.
@@ -73,7 +78,7 @@ Value objects are `final`: construct them and read them, do not extend them. The
 
 `Page\PageMeta` is the exception: it stays open (`readonly class`, not `final`) so a product can carry extra page-header keys in the same envelope. A subclass only adds keys and calls `parent::jsonSerialize()`; it never removes or changes a key the parent emits.
 
-The `*Interface` types that declare no methods of their own (`PageMetaInterface`, `PageContractInterface`, `BlockDescriptorInterface`, `LayoutDescriptorInterface`, `BreadcrumbInterface`, `InspectorDescriptorInterface`, `EditablePanelDescriptorInterface`, `FormSchemaNodeInterface`) are type markers for what the library produces and consumes: type-hint them, but implementing them in your own classes is not covered. There are two exceptions:
+The `*Interface` types that declare no methods of their own (`PageContractInterface`, `BlockDescriptorInterface`, `BreadcrumbInterface`, `InspectorDescriptorInterface`, `EditablePanelDescriptorInterface`, `FormSchemaNodeInterface`) are type markers for what the library produces and consumes: type-hint them, but implementing them in your own classes is not covered. There are two exceptions:
 
 - `Action\Contract\ActionInterface` is implementable. A host may provide its own action class, for example one that wraps `Action\Action`. Its `jsonSerialize()` must return a payload valid against the `Action` shape of the published schema.
 - `Page\Contract\PageInterface` is implemented through `Page\AbstractPage`: a page extends `AbstractPage`, which stays open.
