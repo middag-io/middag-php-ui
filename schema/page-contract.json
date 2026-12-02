@@ -96,7 +96,7 @@
         },
         "PageProps": {
             "type": "object",
-            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
+            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
             "required": [
                 "contract"
             ],
