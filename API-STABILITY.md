@@ -157,10 +157,17 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 
 Removing or renaming a value is a **MAJOR** change in every group.
 
-`ConditionOperator`, `RenderTarget`, `FieldType` and `FormComponent` are PHP enums that no `$def` of the schema references. They are not part of this policy. Their previous classification stays as it was:
+### PHP enums outside the wire policy
 
-- Control enums, where a new value is a MAJOR change: `RenderTarget`, `ConditionOperator` (the condition `operator`), `documentScope`
-- Open enums, where a new value is a MINOR change: `FormComponent`, `FieldType`
+The `@api` enums below are not reached by any `$ref` of the published schema, so the groups above do not cover them. Each one is either an **input catalogue** (a new case is a MINOR change; code that matches on it keeps a `default` arm) or a **control** enum (a new case is a MAJOR change). Removing or renaming a case is a MAJOR change in both.
+
+| Enum | Kind | Why |
+|---|---|---|
+| `Shared\Enum\FieldType` | input catalogue | The field types a `FieldDefinition` is built from. A new type adds a choice for callers and does not change what existing values mean. |
+| `Shared\Enum\FormComponent` | input catalogue | The component names a `FormFieldNode` emits. On the wire it is `FormFieldNode.component`, group (a) of the inline enums. |
+| `Shared\Enum\ConditionOperator` | control | The operator of a server-side `Condition`. The code that evaluates a condition matches every operator, so a new one changes the result of rules it cannot read. |
+| `Shared\Enum\RenderTarget` | control | Selects the output medium of a `FormRendererInterface` adapter (`html` or `props`). A new medium needs a new kind of adapter and a new branch in every caller that picks one. |
+| `Shared\Enum\ActionTargetKind` | control | The PHP side of `ActionTarget.kind`, group (b) above: one schema branch per kind. |
 
 ### Block loading hints
 
