@@ -244,6 +244,15 @@ final class RegionBuilderTest extends TestCase
     }
 
     #[Test]
+    public function testEmptyStatePassesTheTitle(): void
+    {
+        $builder = new RegionBuilder();
+        $builder->emptyState('e', title: 'No segments yet');
+
+        self::assertSame('No segments yet', $builder->all()[0]->jsonSerialize()['title']);
+    }
+
+    #[Test]
     public function testEmptyStatePassesTheCtaHref(): void
     {
         $builder = new RegionBuilder();

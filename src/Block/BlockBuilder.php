@@ -20,6 +20,7 @@ use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * Static factory for creating BlockDescriptor instances.
@@ -132,9 +133,12 @@ class BlockBuilder
      * `$ctaSecondary` adds a second, secondary link next to the button:
      * `['label' => string, 'href' => string]`.
      *
+     * `$title` is the heading of the block (`BlockDescriptor::$title`). Without
+     * it the client shows its own default heading for the variant.
+     *
      * @param null|array{label: string, href: string} $ctaSecondary
      */
-    public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): BlockDescriptor
+    public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
     {
         $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (?string $v): bool => $v !== null);
 
@@ -142,6 +146,7 @@ class BlockBuilder
             type: 'empty_state',
             key: $key,
             data: array_filter(['variant' => $variant, 'description' => $description, 'cta' => $button, 'ctaSecondary' => $ctaSecondary, 'icon' => $icon], static fn (array|string|null $v): bool => $v !== null),
+            title: $title,
         );
     }
 

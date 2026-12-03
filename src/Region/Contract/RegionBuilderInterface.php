@@ -22,6 +22,7 @@ use Middag\Ui\Page\Tab;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * Fluent region builder: one method per block type.
@@ -57,10 +58,12 @@ interface RegionBuilderInterface
      * Add an empty state block. `$cta` is the button label and `$ctaHref`
      * where it leads. `$ctaHref` without `$cta` is dropped: the wire button
      * needs a label. `$ctaSecondary` is a second link, `['label' => .., 'href' => ..]`.
+     * `$title` is the block heading; without it the client shows its default
+     * heading for the variant.
      *
      * @param null|array{label: string, href: string} $ctaSecondary
      */
-    public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): static;
+    public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): static;
 
     /**
      * @param list<FormSchemaNodeInterface> $schema Form schema nodes (value objects; see {@see BlockBuilder::formPanel})
