@@ -20,7 +20,7 @@ use JsonSerializable;
  * Both the full page envelope (PageContract) and the partial envelope
  * (Fragment) implement this. The single VERSION constant lives here so full
  * and partial payloads can never drift apart; each serialized envelope carries
- * it as `version` for the client to route on.
+ * it as `version` for the client to reject or route on.
  *
  * @api
  */
