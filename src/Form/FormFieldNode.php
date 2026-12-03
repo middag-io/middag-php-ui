@@ -102,8 +102,11 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 self::branch(['checkbox', 'switch'], self::base()),
                 // date | datetime — base props only.
                 self::branch(['date', 'datetime'], self::base()),
-                // duration — base props only.
-                self::branch('duration', self::base()),
+                // duration — base + unit sizes in seconds.
+                self::branch('duration', self::baseWith([
+                    'units' => ['type' => 'array', 'items' => ['type' => 'integer', 'minimum' => 1], 'minItems' => 1],
+                    'defaultUnit' => ['type' => 'integer', 'minimum' => 1],
+                ])),
                 // file — base + upload constraints.
                 self::branch('file', self::baseWith([
                     'accept' => $str,

@@ -1779,7 +1779,28 @@
                             "const": "duration"
                         },
                         "props": {
-                            "$ref": "#/$defs/FieldPropsBase"
+                            "allOf": [
+                                {
+                                    "$ref": "#/$defs/FieldPropsBase"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "units": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            "minItems": 1
+                                        },
+                                        "defaultUnit": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "additionalProperties": false

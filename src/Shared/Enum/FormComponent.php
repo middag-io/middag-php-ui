@@ -65,6 +65,10 @@ enum FormComponent: string
 
     case Datetime = 'datetime';
 
+    /**
+     * Whole seconds (integer >= 0), or `null` when empty; `props.units` and
+     * `props.defaultUnit` are unit sizes in seconds.
+     */
     case Duration = 'duration';
 
     case File = 'file';
