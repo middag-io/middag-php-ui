@@ -165,7 +165,7 @@ final class PageContractTest extends TestCase
             page: new PageMeta(key: 'home', title: 'Home'),
             layout: new LayoutDescriptor(template: 'stack', regions: ['main' => []]),
             notifications: [new Notification(NotificationLevel::Success, 'Saved')],
-            entities: ['user' => '/users/:id'],
+            entities: ['user' => '/users/{id}'],
         );
 
         $this->assertValidAgainst('PageContract', $contract);

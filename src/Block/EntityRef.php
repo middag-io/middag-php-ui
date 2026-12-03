@@ -15,7 +15,8 @@ namespace Middag\Ui\Block;
 /**
  * A reference to a navigable entity, resolved by the client through the page
  * `entities` map: the entity `type` key and the row field (`id`) that holds
- * its id.
+ * its id. The id replaces the `{id}` placeholder in the route pattern of that
+ * type.
  *
  * A schema-only value shape (no instances): it types block data for schema
  * consumers. {@see BlockBuilder} keeps taking plain arrays.
