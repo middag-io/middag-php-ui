@@ -55,7 +55,7 @@
                 "status": "new",
                 "priority": {
                     "label": "Urgent",
-                    "appearance": "danger",
+                    "tone": "danger",
                     "icon": "flame"
                 },
                 "channel": "phone",
@@ -82,7 +82,7 @@
                 "status": "new",
                 "priority": {
                     "label": "High",
-                    "appearance": "warning",
+                    "tone": "warning",
                     "icon": "flame"
                 },
                 "channel": "web",
@@ -109,7 +109,7 @@
                 "status": "open",
                 "priority": {
                     "label": "High",
-                    "appearance": "warning",
+                    "tone": "warning",
                     "icon": "flame"
                 },
                 "channel": "email",

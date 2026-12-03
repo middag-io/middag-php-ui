@@ -12,13 +12,16 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Shared\Enum;
 
+use Middag\Ui\Form\FormCondition;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Closed catalog of condition operators for form field visibility rules.
+ * Catalog of condition operators for form field visibility rules.
  *
- * Used to declare reactive conditions between form fields. Host renderer
- * adapters decide which operators they can natively express.
+ * Used to declare reactive conditions between form fields. Every value of
+ * this catalogue is a valid {@see FormCondition} `operator` on the wire. The
+ * enum has no `$def` of its own in the published schema: `FormCondition`
+ * carries its values as an inline enum.
  *
  * @api
  */
@@ -27,9 +30,9 @@ enum ConditionOperator: string
     use ProvidesJsonSchema;
 
     // ── Equality ──────────────────────────────
-    case Eq = 'eq';
+    case Eq = 'equals';
 
-    case Neq = 'neq';
+    case Neq = 'not_equals';
 
     // ── Set membership ────────────────────────
     case In = 'in';
@@ -46,14 +49,28 @@ enum ConditionOperator: string
     case Lte = 'lte';
 
     // ── Boolean / presence ────────────────────
+    /**
+     * The field value is not falsy (see {@see self::Falsy}).
+     */
     case Truthy = 'truthy';
 
+    /**
+     * PHP casts the field value to `false`: `null`, `false`, `0`, `0.0`,
+     * `'0'`, `''` or `[]`.
+     */
     case Falsy = 'falsy';
 
     case Exists = 'exists';
 
+    /**
+     * The field value is `null`, `''` or `[]`.
+     */
     case Empty = 'empty';
 
     // ── Pattern ───────────────────────────────
+    /**
+     * The value is an ECMAScript-compatible regular expression pattern,
+     * without delimiters or flags.
+     */
     case Matches = 'matches';
 }

@@ -61,7 +61,7 @@ enum FieldType: string
 
     case Date = 'date';
 
-    case Datetime = 'datetime';
+    case DateTime = 'datetime';
 
     case Time = 'time';
 

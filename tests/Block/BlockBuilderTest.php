@@ -251,7 +251,7 @@ final class BlockBuilderTest extends TestCase
 
         self::assertSame('empty_state', $payload['type']);
         self::assertSame('e', $payload['key']);
-        self::assertSame('first-use', $payload['data']['variant']);
+        self::assertSame('first_use', $payload['data']['variant']);
         self::assertArrayNotHasKey('cta', $payload['data']);
     }
 
@@ -314,7 +314,7 @@ final class BlockBuilderTest extends TestCase
                 'actor' => 'System',
                 'action' => 'Sync completed',
                 'icon' => 'plug',
-                'color' => 'success',
+                'tone' => 'success',
                 'timestamp' => 1714646400,
                 'markReadHref' => '/notifications/n1/read',
                 'read' => false,

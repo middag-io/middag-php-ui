@@ -101,7 +101,7 @@
                                             "actor": "Person 7",
                                             "action": "Opening this ticket. Refund processed for duplicate charge.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1793937262
                                         },
                                         {
@@ -109,7 +109,7 @@
                                             "actor": "Person 8",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1793940802
                                         },
                                         {
@@ -117,7 +117,7 @@
                                             "actor": "Person 9",
                                             "action": "Opening this ticket. Update billing address.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794027262
                                         },
                                         {
@@ -125,7 +125,7 @@
                                             "actor": "Person 3",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794030802
                                         },
                                         {
@@ -133,7 +133,7 @@
                                             "actor": "Person 10",
                                             "action": "Opening this ticket. How to invite a teammate.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794117262
                                         },
                                         {
@@ -141,7 +141,7 @@
                                             "actor": "Person 2",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794120802
                                         },
                                         {
@@ -149,7 +149,7 @@
                                             "actor": "Person 6",
                                             "action": "Opening this ticket. CSV upload encoding fixed.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794293662
                                         },
                                         {
@@ -157,7 +157,7 @@
                                             "actor": "Person 1",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794297202
                                         },
                                         {
@@ -165,7 +165,7 @@
                                             "actor": "Person 5",
                                             "action": "Opening this ticket. Typo on settings page.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794383662
                                         },
                                         {
@@ -173,7 +173,7 @@
                                             "actor": "Person 8",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794387202
                                         },
                                         {
@@ -181,7 +181,7 @@
                                             "actor": "Person 4",
                                             "action": "Opening this ticket. Clarify pricing tiers.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794473662
                                         },
                                         {
@@ -189,7 +189,7 @@
                                             "actor": "Person 3",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794477202
                                         },
                                         {
@@ -197,7 +197,7 @@
                                             "actor": "Person 7",
                                             "action": "Opening this ticket. Awaiting customer logs for sync issue.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794563662
                                         },
                                         {
@@ -205,7 +205,7 @@
                                             "actor": "Person 2",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794567202
                                         },
                                         {
@@ -213,7 +213,7 @@
                                             "actor": "Person 10",
                                             "action": "Opening this ticket. Feature request: dark mode.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794657262
                                         },
                                         {
@@ -221,7 +221,7 @@
                                             "actor": "Person 8",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794660802
                                         },
                                         {
@@ -229,7 +229,7 @@
                                             "actor": "Person 9",
                                             "action": "Opening this ticket. Production dashboard not loading.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794740062
                                         },
                                         {
@@ -237,7 +237,7 @@
                                             "actor": "Person 1",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794743602
                                         },
                                         {
@@ -245,7 +245,7 @@
                                             "actor": "Person 6",
                                             "action": "Opening this ticket. API returns 500 on bulk import.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794747262
                                         },
                                         {
@@ -253,7 +253,7 @@
                                             "actor": "Person 3",
                                             "action": "🔒 Picked this up — investigating now.",
                                             "icon": "lock",
-                                            "color": "warning",
+                                            "tone": "warning",
                                             "timestamp": 1794750802
                                         },
                                         {
@@ -261,7 +261,7 @@
                                             "actor": "Person 5",
                                             "action": "Opening this ticket. Invoice PDF export is blank.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794837262
                                         },
                                         {
@@ -269,7 +269,7 @@
                                             "actor": "Person 4",
                                             "action": "Opening this ticket. Cannot log in after password reset.",
                                             "icon": "message-circle",
-                                            "color": "info",
+                                            "tone": "info",
                                             "timestamp": 1794840862
                                         }
                                     ]

@@ -219,7 +219,7 @@ an identical descriptor whichever entry point you use:
 ->region('content', function ($r) {
     $r->metricCard('revenue', 42000, 'Revenue', delta: '+8%')
       ->denseTable('orders', ['id', 'total'], $rows)
-      ->emptyState('no-results', variant: 'no-results');
+      ->emptyState('no_results', variant: 'no_results');
 })
 ```
 
@@ -240,14 +240,15 @@ $node = new NavigationNode(
 );
 ```
 
-`NavigationNode` also takes the optional `entityType`, `badgeVariant`, `statusColor` and `target` (an HTML link target such as `_blank`). They are open strings the client interprets, omitted when unset. The constructor rejects an `href` with a `javascript:`, `data:` or `vbscript:` scheme.
+`NavigationNode` also takes the optional `entityType` (an open string the client interprets), `badgeEmphasis` (an `Emphasis`: `subtle` or `strong`), `tone` (a `Tone`: `neutral`, `info`, `success`, `warning` or `danger`) and `target` (an HTML link target such as `_blank`), each omitted when unset. `Emphasis` and `Tone` are open vocabularies: a client shows an unknown value as `subtle` or `neutral`, and a colour outside them comes from the theme, never from a free string. The constructor rejects an `href` with a `javascript:`, `data:` or `vbscript:` scheme.
 
-Hosts build nodes through their implementation of `NavigationRegistryInterface`. Labels are a string or a `Translatable`, stored as given; the client resolves a `Translatable`. The three styling strings work on every level; `target` and `href` are for items. An item has either a route or an external `href` (an absolute `http://` or `https://` URL), never both:
+Hosts build nodes through their implementation of `NavigationRegistryInterface`. Labels are a string or a `Translatable`, stored as given; the client resolves a `Translatable`. `entityType`, `badgeEmphasis` and `tone` work on every level; `target` and `href` are for items. An item has either a route or an external `href` (an absolute `http://` or `https://` URL), never both:
 
 ```php
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
-$registry->group('audience', Translatable::of('nav.audience', 'app'), icon: 'users', statusColor: 'blue')
+$registry->group('audience', Translatable::of('nav.audience', 'app'), icon: 'users', tone: Tone::Info)
     ->section('audience.segments', 'Segments')
     ->item('audience.segments.index', 'All segments', 'segments.index')
     ->item('audience.segments.docs', 'Docs', null, href: 'https://docs.example', target: '_blank');

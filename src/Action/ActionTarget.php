@@ -16,7 +16,7 @@ use JsonSerializable;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
-use Middag\Ui\Shared\Enum\ModalSize;
+use Middag\Ui\Shared\Enum\Size;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -55,7 +55,7 @@ final readonly class ActionTarget implements JsonSerializable
         public ?HttpMethod $method = null,
         public array $blocks = [],
         public string|Translatable|null $title = null,
-        public ?ModalSize $size = null,
+        public ?Size $size = null,
     ) {}
 
     public static function link(string $href, bool $external = false): self
@@ -77,13 +77,17 @@ final readonly class ActionTarget implements JsonSerializable
     }
 
     /**
-     * Open the editable side panel for the acting row. Carries no fields — the
-     * panel's data source is the page-level `editablePanel` config, keyed by the
-     * row id.
+     * Open the editable side panel for the acting row. The panel's data source
+     * is the page-level `editablePanel` config, keyed by the row id.
+     *
+     * `$size`, when present, prevails over the page `editablePanel` width for
+     * this action; without it the drawer uses that width.
+     *
+     * @param null|Size $size a size request the renderer may round to its nearest step
      */
-    public static function panel(): self
+    public static function panel(?Size $size = null): self
     {
-        return new self(kind: ActionTargetKind::Panel);
+        return new self(kind: ActionTargetKind::Panel, size: $size);
     }
 
     /**
@@ -95,9 +99,9 @@ final readonly class ActionTarget implements JsonSerializable
      *
      * @param list<BlockDescriptorInterface> $blocks body of the modal, in order
      * @param null|string|Translatable       $title  heading; the renderer picks one when omitted
-     * @param null|ModalSize                 $size   width hint; the renderer decides what it means
+     * @param null|Size                      $size   a size request the renderer may round to its nearest step
      */
-    public static function modal(array $blocks, string|Translatable|null $title = null, ?ModalSize $size = null): self
+    public static function modal(array $blocks, string|Translatable|null $title = null, ?Size $size = null): self
     {
         return new self(kind: ActionTargetKind::Modal, blocks: $blocks, title: $title, size: $size);
     }
@@ -122,11 +126,14 @@ final readonly class ActionTarget implements JsonSerializable
                 // HttpMethod (defaulting to POST). Hence `->`, not `?->`.
                 'method' => $this->method->value,
             ],
-            ActionTargetKind::Panel => ['kind' => 'panel'],
+            ActionTargetKind::Panel => array_merge(
+                ['kind' => 'panel'],
+                $this->size instanceof Size ? ['size' => $this->size->value] : [],
+            ),
             ActionTargetKind::Modal => array_merge(
                 ['kind' => 'modal', 'blocks' => $this->blocks],
                 $this->title !== null ? ['title' => Label::serializeNullable($this->title)] : [],
-                $this->size instanceof ModalSize ? ['size' => $this->size->value] : [],
+                $this->size instanceof Size ? ['size' => $this->size->value] : [],
             ),
         };
     }
@@ -177,12 +184,13 @@ final readonly class ActionTarget implements JsonSerializable
                     ],
                     'additionalProperties' => false,
                 ],
-                // panel: {kind:'panel'} — no other fields.
+                // panel: {kind:'panel'} (+ size, omit-empty).
                 [
                     'type' => 'object',
                     'required' => ['kind'],
                     'properties' => [
                         'kind' => ['const' => 'panel'],
+                        'size' => ['$ref' => '#/$defs/Size'],
                     ],
                     'additionalProperties' => false,
                 ],
@@ -194,7 +202,7 @@ final readonly class ActionTarget implements JsonSerializable
                         'kind' => ['const' => 'modal'],
                         'blocks' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/BlockDescriptor']],
                         'title' => ['$ref' => '#/$defs/Label'],
-                        'size' => ['$ref' => '#/$defs/ModalSize'],
+                        'size' => ['$ref' => '#/$defs/Size'],
                     ],
                     'additionalProperties' => false,
                 ],

@@ -34,7 +34,7 @@
                                     "key": "limit",
                                     "label": "Connector",
                                     "value": "This store already has a linked connector.",
-                                    "appearance": "info"
+                                    "tone": "info"
                                 }
                             ]
                         }
@@ -115,8 +115,7 @@
                                     "icon": "delete",
                                     "confirmation": {
                                         "title": "Remove binding confirm title",
-                                        "message": "Remove binding confirm message",
-                                        "variant": "default"
+                                        "message": "Remove binding confirm message"
                                     }
                                 }
                             ]

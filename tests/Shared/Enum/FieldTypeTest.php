@@ -80,7 +80,7 @@ final class FieldTypeTest extends TestCase
         $this->assertSame('checkbox', FieldType::Checkbox->value);
         $this->assertSame('switch', FieldType::Switch->value);
         $this->assertSame('date', FieldType::Date->value);
-        $this->assertSame('datetime', FieldType::Datetime->value);
+        $this->assertSame('datetime', FieldType::DateTime->value);
         $this->assertSame('time', FieldType::Time->value);
         $this->assertSame('duration', FieldType::Duration->value);
         $this->assertSame('file', FieldType::File->value);

@@ -729,7 +729,7 @@ class CrudBuilder implements CrudBuilderInterface
                 label: $label,
                 target: ActionTarget::request(sprintf('/%s/{id}', $this->slug), HttpMethod::Delete),
                 intent: ActionIntent::Danger,
-                confirmation: new Confirmation(title: 'Delete', message: 'Are you sure?', variant: 'danger'),
+                confirmation: new Confirmation(title: 'Delete', message: 'Are you sure?', intent: ActionIntent::Danger),
                 capability: $this->capability,
             ),
             'show' => new Action(
@@ -760,7 +760,7 @@ class CrudBuilder implements CrudBuilderInterface
             target: ActionTarget::request(sprintf('/%s/bulk/%s', $this->slug, $action)),
             intent: $action === 'delete' ? ActionIntent::Danger : ActionIntent::Secondary,
             confirmation: $action === 'delete'
-                ? new Confirmation(title: 'Delete', message: 'Are you sure?', variant: 'danger')
+                ? new Confirmation(title: 'Delete', message: 'Are you sure?', intent: ActionIntent::Danger)
                 : null,
             capability: $this->capability,
         );

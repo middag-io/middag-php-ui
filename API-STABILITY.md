@@ -40,7 +40,7 @@ of the two tags.
 
 Parameter names of `@api` methods are part of the contract: callers may pass named arguments, so renaming a parameter is a breaking change.
 
-`NavigationRegistryInterface` is an implementable contract that follows the rule of [Builders are a call surface](#builders-are-a-call-surface): a MINOR may add a method, or an optional parameter to an existing method, and implementations must add it to keep up. Removing or renaming a method or parameter, reordering parameters or making one required is a MAJOR change. A node key has one to three dot-separated segments: one for a group (`group()`), two for a section (`section()`) and three for an item (`item()`). Registration methods take `string|Translatable` labels and the optional `entityType`, `badgeVariant`, `statusColor` (all levels) and `target`, `href` (items) that `NavigationNode` carries. Labels are never translated by the registry; a `Translatable` reaches the client as `{key, domain, params?}`. An item has either a route or an external `href`, never both, and `href` takes no `routeParams`; `href` must be an absolute URL starting with lowercase `http://` or `https://`. Implementations must use the interface's parameter names, so named arguments work against any implementation.
+`NavigationRegistryInterface` is an implementable contract that follows the rule of [Builders are a call surface](#builders-are-a-call-surface): a MINOR may add a method, or an optional parameter to an existing method, and implementations must add it to keep up. Removing or renaming a method or parameter, reordering parameters or making one required is a MAJOR change. A node key has one to three dot-separated segments: one for a group (`group()`), two for a section (`section()`) and three for an item (`item()`). Registration methods take `string|Translatable` labels and the optional `entityType`, `badgeEmphasis` (`?Emphasis`), `tone` (`?Tone`) (all levels) and `target`, `href` (items) that `NavigationNode` carries. Labels are never translated by the registry; a `Translatable` reaches the client as `{key, domain, params?}`. An item has either a route or an external `href`, never both, and `href` takes no `routeParams`; `href` must be an absolute URL starting with lowercase `http://` or `https://`. Implementations must use the interface's parameter names, so named arguments work against any implementation.
 
 ## The public surface
 
@@ -140,12 +140,12 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 - `ChartType`
 - `CardGridVariant` (the `card_grid` `data.variant` also takes any other string)
 - `DeltaDirection` (the `metric_card` `data.deltaDirection`)
-- `StatusStripTone` (the `status_strip` `data.tone`)
+- `Tone` (every semantic colour: status strip items and the `status_strip` `data.tone` accent, cell values, timeline entries, `statusMap` values, the `tone` of a `NavigationNode`)
+- `Emphasis` (the `badgeEmphasis` of a `NavigationNode`)
 - `EmptyStateVariant` (the `empty_state` `data.variant`)
 - `TimestampFormat` (a `dense_table` column `timestampFormat`)
-- `StatusIntent` (the values of a `dense_table` column `statusMap`)
 - `ConditionalActionVariant` (a row action `variant`)
-- `ModalSize` (the `size` of an `ActionTarget` of kind `modal`: a request the renderer may round to its nearest width)
+- `Size` (the `size` of an `ActionTarget` of kind `modal` or `panel`: a request the renderer may round to its nearest step)
 
 **(b) Closed control enums and discriminators.** The client matches these exhaustively, or the value decides what the client does with a request. The schema rejects an unknown value instead of guessing, so adding a value is a **MAJOR** change:
 
@@ -157,7 +157,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 
 | Where | Values | Group |
 |---|---|---|
-| `FormCondition.operator` | `equals`, `not_equals`, `in`, `not_in` | (b) closed to this set |
+| `FormCondition.operator` | every value of `ConditionOperator`: `equals`, `not_equals`, `in`, `not_in`, `gt`, `gte`, `lt`, `lte`, `truthy`, `falsy`, `exists`, `empty`, `matches` | (b) |
 | `FormPanelBlockData.method` | `post`, `put`, `patch` | (b) |
 | `EditablePanelDescriptor.submitMethod` | `post`, `put`, `patch` | (b) |
 | `EmptyStateBlockData` `cta.method` | `get`, `post` | (b) |
@@ -170,12 +170,14 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `DenseTableFilterDef.type` | `select`, `multiselect`, `date_range` | (a) |
 | `CardGridColumnDef.kind` | `text`, `status`, `badge`, `boolean`, `timestamp`, `number` | (a) |
 | `DetailPanelFieldDef.kind` | `text`, `status`, `timestamp`, `boolean`, `link`, `code`, `email` | (a) |
-| `StatusStripItem.appearance`, `RichStatusValue.appearance`, `AnnotatedValue.appearance`, `ProgressValue.appearance` | `success`, `warning`, `danger`, `info`, `neutral` | (a) |
-| `ActivityTimelineEntry.color` | `success`, `info`, `warning`, `destructive`, `neutral` | (a) |
 
-`FormCondition.operator` is the narrow set a client evaluates in the browser. It does not grow in a MINOR, and it is not the server-side `ConditionOperator`, which never reaches the wire.
+`FormCondition.operator` takes every value of the server-side `ConditionOperator` catalogue, so a condition built on the server keeps its operator on the client. The set grows only with `ConditionOperator`, in a MAJOR. `FormCondition.value` is a string or a list of strings, so a server value of another type is sent as a string. Its meaning depends on the operator: `equals` and `not_equals` take the string to compare with; `in` and `not_in` take a list of strings; `gt`, `gte`, `lt` and `lte` take a numeric string, and the client compares both sides as numbers; `truthy`, `falsy`, `exists` and `empty` take no operand, so the client ignores `value` and the server sends `""`; `matches` takes an ECMAScript-compatible regular expression pattern, without delimiters or flags. As on the PHP server, a field value is falsy when PHP casts it to `false` (`null`, `false`, `0`, `0.0`, `'0'`, `''` or `[]`) and truthy otherwise, and it is empty when it is `null`, `''` or `[]`.
 
 Removing or renaming a value is a **MAJOR** change in every group.
+
+### Naming of visual vocabularies
+
+Each word names one concept, with one shared `$def`: `intent` is the emphasis or risk of a control the user acts on (`ActionIntent`: action buttons, confirmation dialogs); `tone` is the semantic colour of a state shown to the user (`Tone`); `level` is the severity of feedback (`NotificationLevel`, which keeps `error`); `variant` is which component or shape renders the data (`ColumnVariant`, `CardGridVariant`, `EmptyStateVariant`, `ConditionalActionVariant`); `size` is a dimension request the renderer rounds (`Size`), except the `size` of a `FileValue`, which is a byte count (an integer); `badgeEmphasis` is how strongly a navigation badge stands out (`Emphasis`). A new key carrying one of these concepts uses that word and the shared `$def`; the schema has no inline colour enum. Composite wire values are snake_case. `ChartSeries.color` is a CSS token for a series, not a tone. The `width` of `EditablePanelDescriptor` and `InspectorDescriptor` is an exact width in pixels, not a size request; for a drawer opened by an `ActionTarget` of kind `panel`, that action's `size`, when present, prevails over `EditablePanelDescriptor.width`. A test checks these rules.
 
 ### PHP enums outside the wire policy
 
@@ -185,7 +187,7 @@ The `@api` enums below are not reached by any `$ref` of the published schema, so
 |---|---|---|
 | `Shared\Enum\FieldType` | input catalogue | The field types a `FieldDefinition` is built from. A new type adds a choice for callers and does not change what existing values mean. |
 | `Shared\Enum\FormComponent` | input catalogue | The component names a `FormFieldNode` emits. On the wire it is `FormFieldNode.component`, group (a) of the inline enums. |
-| `Shared\Enum\ConditionOperator` | control | The operator of a server-side `Condition`. The code that evaluates a condition matches every operator, so a new one changes the result of rules it cannot read. |
+| `Shared\Enum\ConditionOperator` | control | The operator of a server-side `Condition`. The code that evaluates a condition matches every operator, so a new one changes the result of rules it cannot read. It has no `$def` in the published schema; its values reach the wire only as the inline enum of `FormCondition.operator`. |
 | `Shared\Enum\RenderTarget` | control | Selects the output medium of a `FormRendererInterface` adapter (`html` or `props`). A new medium needs a new kind of adapter and a new branch in every caller that picks one. |
 | `Shared\Enum\ActionTargetKind` | control | The PHP side of `ActionTarget.kind`, group (b) above: one schema branch per kind. |
 
@@ -227,12 +229,12 @@ A shape leaves this list in a MINOR, together with a first-party client that rea
 | Block `type` | Payload `$def` | Nested `$defs` |
 |---|---|---|
 | `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` (`@internal`, see below) |
-| `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\StatusIntent`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
+| `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\Tone`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
-| `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\StatusStripTone` |
+| `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\Tone` (the items and the strip `tone`) |
 | `detail_panel` | `Block\DetailPanelBlockData` | `Block\DetailPanelSectionDef`, `Block\DetailPanelFieldDef` |
-| `activity_timeline` | `Block\ActivityTimelineBlockData` | `Block\ActivityTimelineEntry` |
+| `activity_timeline` | `Block\ActivityTimelineBlockData` | `Block\ActivityTimelineEntry`, `Shared\Enum\Tone` |
 | `markdown_panel` | `Block\MarkdownPanelBlockData` | |
 | `card_grid` | `Block\CardGridBlockData` | `Block\CardGridColumnDef`, `Shared\Enum\CardGridVariant` |
 | `link_list` | `Block\LinkListBlockData` | `Block\LinkListItem` |
@@ -246,7 +248,7 @@ Multi-step forms are outside the support promise. `Form\FormStep` is `@internal`
 
 Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Action\ConditionalAction` (row actions: an `Action` plus `variant` (`Shared\Enum\ConditionalActionVariant`), `visible_when`, `disabled_when`, `loading_when` and `disabled_reason_field`; a plain `Action` is a valid `ConditionalAction`).
 
-These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (appearances, colors, kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
+These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
 
 The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`.
 

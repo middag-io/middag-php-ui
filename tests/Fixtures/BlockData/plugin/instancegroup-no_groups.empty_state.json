@@ -3,7 +3,7 @@
     "source": "host plugin, instancegroup area, block no_groups.empty_state (reconstructed from the producer code; sample values)",
     "expect": "valid",
     "data": {
-        "variant": "first-use",
+        "variant": "first_use",
         "description": "Create instance groups to organize courses and activities.",
         "cta": {
             "label": "Create first group",

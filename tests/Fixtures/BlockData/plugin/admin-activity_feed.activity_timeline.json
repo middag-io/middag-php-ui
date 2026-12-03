@@ -13,7 +13,7 @@
                         "action": "Order processed",
                         "detail": "Order 1042 granted access.",
                         "icon": "activity",
-                        "color": "success",
+                        "tone": "success",
                         "timestamp": 1795600000
                     },
                     {
@@ -22,7 +22,7 @@
                         "action": "Connector failure",
                         "detail": "",
                         "icon": "activity",
-                        "color": "destructive",
+                        "tone": "danger",
                         "timestamp": 1795590000
                     }
                 ]

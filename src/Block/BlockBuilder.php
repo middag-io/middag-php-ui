@@ -19,6 +19,7 @@ use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\Tone;
 
 /**
  * Static factory for creating BlockDescriptor instances.
@@ -133,7 +134,7 @@ class BlockBuilder
      *
      * @param null|array{label: string, href: string} $ctaSecondary
      */
-    public static function emptyState(string $key, string $variant = 'first-use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): BlockDescriptor
+    public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): BlockDescriptor
     {
         $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (?string $v): bool => $v !== null);
 
@@ -147,14 +148,15 @@ class BlockBuilder
     /**
      * Build a status-strip block.
      *
-     * `$score` is the optional overall score the strip shows next to its items.
+     * `$tone` is the optional accent of the whole strip. `$score` is the
+     * optional overall score the strip shows next to its items.
      */
-    public static function statusStrip(string $key, array $items, ?string $tone = null, float|int|null $score = null): BlockDescriptor
+    public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'status_strip',
             key: $key,
-            data: array_filter(['items' => $items, 'tone' => $tone, 'score' => $score], static fn (array|float|int|string|null $v): bool => $v !== null),
+            data: array_filter(['items' => $items, 'tone' => $tone?->value, 'score' => $score], static fn (array|float|int|string|null $v): bool => $v !== null),
         );
     }
 
@@ -164,7 +166,7 @@ class BlockBuilder
      * `$groups` is a list of `['label' => string, 'entries' => Entry[]]`. Each
      * entry is a loose array (not modelled by a VO — FREE block-data stays loose
      * on the wire) with the shape:
-     *   `id, actor, action, icon, color, timestamp` (required) and the optional
+     *   `id, actor, action, icon, tone, timestamp` (required) and the optional
      *   `actorHref, detail`. To surface a per-entry read/acknowledge affordance
      *   (the client renders a "mark as read" action), add the optional pair:
      *   `markReadHref` (string — the endpoint the client POSTs to) and `read`

@@ -15,22 +15,26 @@ namespace Middag\Ui\Shared\Enum;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Overall tone of a `status_strip` block (`data.tone`).
+ * Semantic colour of a status item, the accent of a status strip, a cell
+ * value, a timeline entry, a `statusMap` value or a navigation node.
  *
- * An open enum: the client renderer falls back to a safe default for a value
- * it does not know, so a new value ships in a MINOR.
+ * An open enum: the client renderer falls back to `neutral` for a value it
+ * does not know, so a new value ships in a MINOR. A colour outside this
+ * vocabulary comes from the theme, never from a free string on the wire.
  *
  * @api
  */
-enum StatusStripTone: string
+enum Tone: string
 {
     use ProvidesJsonSchema;
+
+    case Neutral = 'neutral';
+
+    case Info = 'info';
 
     case Success = 'success';
 
     case Warning = 'warning';
 
     case Danger = 'danger';
-
-    case Neutral = 'neutral';
 }

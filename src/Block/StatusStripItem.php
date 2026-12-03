@@ -33,14 +33,12 @@ final class StatusStripItem
     {
         return [
             'type' => 'object',
-            'required' => ['key', 'label', 'value', 'appearance'],
+            'required' => ['key', 'label', 'value', 'tone'],
             'properties' => [
                 'key' => ['type' => 'string'],
                 'label' => ['type' => 'string'],
                 'value' => ['type' => 'string'],
-                'appearance' => [
-                    'enum' => ['success', 'warning', 'danger', 'info', 'neutral'],
-                ],
+                'tone' => ['$ref' => '#/$defs/Tone'],
                 'tooltip' => ['type' => 'string'],
                 'href' => ['type' => 'string'],
             ],

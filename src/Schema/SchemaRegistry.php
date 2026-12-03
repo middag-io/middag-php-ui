@@ -86,22 +86,21 @@ use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\ConditionalActionVariant;
-use Middag\Ui\Shared\Enum\ConditionOperator;
 use Middag\Ui\Shared\Enum\DeltaDirection;
+use Middag\Ui\Shared\Enum\Emphasis;
 use Middag\Ui\Shared\Enum\EmptyStateVariant;
 use Middag\Ui\Shared\Enum\FieldType;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\FragmentKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
-use Middag\Ui\Shared\Enum\ModalSize;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\Enum\RegionUpdateMode;
 use Middag\Ui\Shared\Enum\RenderTarget;
-use Middag\Ui\Shared\Enum\StatusIntent;
-use Middag\Ui\Shared\Enum\StatusStripTone;
+use Middag\Ui\Shared\Enum\Size;
 use Middag\Ui\Shared\Enum\ThemeMode;
 use Middag\Ui\Shared\Enum\TimestampFormat;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\Enum\ValueFormat;
 use Middag\Ui\Shared\ValueObject\FlashMessages;
 use Middag\Ui\Shared\ValueObject\Identity;
@@ -247,22 +246,21 @@ final class SchemaRegistry
         'CardGridVariant' => CardGridVariant::class,
         'ConditionalActionVariant' => ConditionalActionVariant::class,
         'DeltaDirection' => DeltaDirection::class,
+        'Emphasis' => Emphasis::class,
         'EmptyStateVariant' => EmptyStateVariant::class,
-        'StatusIntent' => StatusIntent::class,
-        'StatusStripTone' => StatusStripTone::class,
+        'Tone' => Tone::class,
         'TimestampFormat' => TimestampFormat::class,
         'ChartType' => ChartType::class,
         'ColumnVariant' => ColumnVariant::class,
-        'ConditionOperator' => ConditionOperator::class,
         'FieldType' => FieldType::class,
         'FilterType' => FilterType::class,
         'FormComponent' => FormComponent::class,
         'FragmentKind' => FragmentKind::class,
         'HttpMethod' => HttpMethod::class,
-        'ModalSize' => ModalSize::class,
         'NotificationLevel' => NotificationLevel::class,
         'RegionUpdateMode' => RegionUpdateMode::class,
         'RenderTarget' => RenderTarget::class,
+        'Size' => Size::class,
         'ThemeMode' => ThemeMode::class,
         'ValueFormat' => ValueFormat::class,
     ];

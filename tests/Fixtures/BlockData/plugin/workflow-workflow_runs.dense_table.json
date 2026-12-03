@@ -27,7 +27,7 @@
                 "guid": "6b0f3c2a-1d2e-4f3a-8b9c-0d1e2f3a4b5c",
                 "status": {
                     "label": "Completed",
-                    "appearance": "success"
+                    "tone": "success"
                 },
                 "trigger": "Form submitted",
                 "error": "",
@@ -38,7 +38,7 @@
                 "guid": "7c1a4d3b-2e3f-4a5b-9c0d-1e2f3a4b5c6d",
                 "status": {
                     "label": "Failed",
-                    "appearance": "danger"
+                    "tone": "danger"
                 },
                 "trigger": "—",
                 "error": "Invalid recipient",

@@ -282,7 +282,7 @@ class PageBuilder implements PageBuilderInterface
      * @param string      $endpoint       GET endpoint with `{id}` placeholder
      * @param null|string $submitEndpoint Save endpoint with `{id}`; defaults to $endpoint
      * @param HttpMethod  $submitMethod   Save method (post | put | patch)
-     * @param int         $width          Panel width in pixels (default 440)
+     * @param int         $width          Panel width in pixels (default 440); a row action's `ActionTarget::panel()` size, when present, prevails over it
      *
      * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
      */

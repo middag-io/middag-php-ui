@@ -14,7 +14,7 @@ namespace Middag\Ui\Block;
 
 /**
  * Cell value of an `annotated` column: primary text with an optional prefix
- * badge, muted sublabel and appearance.
+ * badge, muted sublabel and tone.
  *
  * A schema-only value shape (no instances): it types block data for schema
  * consumers. {@see BlockBuilder} keeps taking plain arrays.
@@ -39,17 +39,15 @@ final class AnnotatedValue
                 'text' => ['type' => 'string'],
                 'badge' => [
                     'type' => 'object',
-                    'required' => ['label', 'color'],
+                    'required' => ['label', 'tone'],
                     'properties' => [
                         'label' => ['type' => 'string'],
-                        'color' => ['type' => 'string'],
+                        'tone' => ['$ref' => '#/$defs/Tone'],
                     ],
                     'additionalProperties' => false,
                 ],
                 'sublabel' => ['type' => 'string'],
-                'appearance' => [
-                    'enum' => ['success', 'warning', 'danger', 'info', 'neutral'],
-                ],
+                'tone' => ['$ref' => '#/$defs/Tone'],
             ],
             'additionalProperties' => false,
         ];

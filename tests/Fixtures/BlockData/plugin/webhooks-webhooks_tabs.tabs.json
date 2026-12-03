@@ -39,8 +39,8 @@
                                     "statusMap": {
                                         "active": "success",
                                         "ativo": "success",
-                                        "inactive": "secondary",
-                                        "inativo": "secondary"
+                                        "inactive": "neutral",
+                                        "inativo": "neutral"
                                     }
                                 }
                             ],
@@ -98,7 +98,6 @@
                                     "confirmation": {
                                         "title": "Test confirm title",
                                         "message": "Test confirm message",
-                                        "variant": "default",
                                         "confirmLabel": "Action test",
                                         "cancelLabel": "Cancel"
                                     }
@@ -116,7 +115,6 @@
                                     "confirmation": {
                                         "title": "Enable confirm title",
                                         "message": "Enable confirm message",
-                                        "variant": "default",
                                         "confirmLabel": "Action enable",
                                         "cancelLabel": "Cancel"
                                     }
@@ -134,7 +132,7 @@
                                     "confirmation": {
                                         "title": "Disable confirm title",
                                         "message": "Disable confirm message",
-                                        "variant": "danger",
+                                        "intent": "danger",
                                         "confirmLabel": "Action disable",
                                         "cancelLabel": "Cancel"
                                     }
@@ -152,7 +150,7 @@
                                     "confirmation": {
                                         "title": "Delete confirm title",
                                         "message": "Delete confirm message",
-                                        "variant": "danger",
+                                        "intent": "danger",
                                         "confirmLabel": "Action delete",
                                         "cancelLabel": "Cancel"
                                     }
@@ -192,16 +190,16 @@
                                     "label": "Column status",
                                     "variant": "status",
                                     "statusMap": {
-                                        "na fila": "secondary",
+                                        "na fila": "neutral",
                                         "enviando": "warning",
                                         "entregue": "success",
                                         "tentando novamente": "warning",
-                                        "falhou": "destructive",
-                                        "queued": "secondary",
+                                        "falhou": "danger",
+                                        "queued": "neutral",
                                         "sending": "warning",
                                         "success": "success",
                                         "retrying": "warning",
-                                        "failed": "destructive",
+                                        "failed": "danger",
                                         "delivered": "success"
                                     }
                                 },
@@ -326,7 +324,6 @@
                                     "confirmation": {
                                         "title": "Resend confirm title",
                                         "message": "Resend confirm message",
-                                        "variant": "default",
                                         "confirmLabel": "Action resend",
                                         "cancelLabel": "Cancel"
                                     }

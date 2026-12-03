@@ -3,8 +3,7 @@
     "source": "host plugin, workflow area, block workflow_unpublished.status_strip (reconstructed from the producer code; sample values)",
     "expect": "divergent",
     "divergence": [
-        "/tone [enum] The data should match one item from enum",
-        "/items/0 [required] The required properties (key, value, appearance) are missing"
+        "/items/0 [required] The required properties (key, value, tone) are missing"
     ],
     "data": {
         "items": [

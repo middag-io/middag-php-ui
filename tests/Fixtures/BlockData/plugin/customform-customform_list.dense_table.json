@@ -36,7 +36,7 @@
                 "idnumber": "inscricao",
                 "status": {
                     "label": "Published",
-                    "appearance": "success"
+                    "tone": "success"
                 },
                 "submissions": 12,
                 "access": "Anonymous",
@@ -48,7 +48,7 @@
                 "idnumber": "pesquisa",
                 "status": {
                     "label": "Draft",
-                    "appearance": "neutral"
+                    "tone": "neutral"
                 },
                 "submissions": 0,
                 "access": "Authenticated",
@@ -99,7 +99,7 @@
                 "confirmation": {
                     "title": "Delete form",
                     "message": "This action cannot be undone. Responses already submitted will no longer be accessible.",
-                    "variant": "danger",
+                    "intent": "danger",
                     "confirmLabel": "Delete",
                     "cancelLabel": "Cancel"
                 }

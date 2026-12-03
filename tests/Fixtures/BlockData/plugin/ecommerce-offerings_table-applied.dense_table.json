@@ -30,10 +30,10 @@
                 "statusMap": {
                     "mapped": "success",
                     "mapeado": "success",
-                    "unmapped": "secondary",
-                    "não mapeado": "secondary",
-                    "disabled": "destructive",
-                    "desativado": "destructive"
+                    "unmapped": "neutral",
+                    "não mapeado": "neutral",
+                    "disabled": "danger",
+                    "desativado": "danger"
                 }
             }
         ],

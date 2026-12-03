@@ -8,31 +8,31 @@
                 "key": "new",
                 "label": "New",
                 "value": "Current",
-                "appearance": "info"
+                "tone": "info"
             },
             {
                 "key": "open",
                 "label": "Open",
                 "value": "Pending",
-                "appearance": "neutral"
+                "tone": "neutral"
             },
             {
                 "key": "pending",
                 "label": "Pending",
                 "value": "Pending",
-                "appearance": "neutral"
+                "tone": "neutral"
             },
             {
                 "key": "resolved",
                 "label": "Resolved",
                 "value": "Pending",
-                "appearance": "neutral"
+                "tone": "neutral"
             },
             {
                 "key": "closed",
                 "label": "Closed",
                 "value": "Pending",
-                "appearance": "neutral"
+                "tone": "neutral"
             }
         ]
     }

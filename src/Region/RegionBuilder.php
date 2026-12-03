@@ -23,6 +23,7 @@ use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Region\Contract\RegionBuilderInterface;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\Tone;
 
 /**
  * Fluent builder for composing blocks within a layout region.
@@ -52,9 +53,11 @@ class RegionBuilder implements RegionBuilderInterface
     /**
      * Add a status strip block.
      *
+     * `$tone` is the optional accent of the whole strip, a `Tone` value.
+     *
      * @param array<int, mixed> $items
      */
-    public function statusStrip(string $key, array $items, ?string $tone = null, float|int|null $score = null): static
+    public function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): static
     {
         $this->blocks[] = BlockBuilder::statusStrip($key, $items, $tone, $score);
 
@@ -105,7 +108,7 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @param null|array{label: string, href: string} $ctaSecondary
      */
-    public function emptyState(string $key, string $variant = 'first-use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): static
+    public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): static
     {
         $this->blocks[] = BlockBuilder::emptyState($key, $variant, $description, $cta, $icon, $ctaHref, $ctaSecondary);
 

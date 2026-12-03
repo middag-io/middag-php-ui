@@ -14,6 +14,8 @@ namespace Middag\Ui\Navigation;
 
 use InvalidArgumentException;
 use JsonSerializable;
+use Middag\Ui\Shared\Enum\Emphasis;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -35,23 +37,23 @@ final readonly class NavigationNode implements JsonSerializable
     private const array UNSAFE_SCHEMES = ['javascript:', 'data:', 'vbscript:'];
 
     /**
-     * @param string              $key          Unique dot-notation key (e.g. 'audience.segments.index')
-     * @param string|Translatable $label        Display label (i18n intent or raw literal)
-     * @param null|string         $icon         Client icon-set name
-     * @param null|string         $href         URL (leaf nodes only); a javascript:, data: or vbscript: URL is rejected
-     * @param null|string         $badge        Badge value, a hint the client shell may show (lazy-resolved before serialization)
-     * @param bool                $active       Whether this node is active (server-resolved)
-     * @param bool                $drilldown    Drill-down hint: a client shell may replace its navigation with the children and a back control
-     * @param bool                $collapsible  Collapsible hint: a client shell may render the group with an expand/collapse toggle
-     * @param bool                $defaultOpen  Whether a collapsible group starts expanded (default: false)
-     * @param self[]              $children     Child nodes
-     * @param int                 $weight       Sort order (lower = higher)
-     * @param null|string         $capability   Opaque authorization token mapped by the adapter (not a host
-     *                                          API call); node hidden if the current user lacks it
-     * @param null|string         $entityType   Client-defined entity type hint (open string)
-     * @param null|string         $badgeVariant Client-defined badge variant (open string)
-     * @param null|string         $statusColor  Client-defined status color (open string)
-     * @param null|string         $target       HTML link target (for example '_blank')
+     * @param string              $key           Unique dot-notation key (e.g. 'audience.segments.index')
+     * @param string|Translatable $label         Display label (i18n intent or raw literal)
+     * @param null|string         $icon          Client icon-set name
+     * @param null|string         $href          URL (leaf nodes only); a javascript:, data: or vbscript: URL is rejected
+     * @param null|string         $badge         Badge value, a hint the client shell may show (lazy-resolved before serialization)
+     * @param bool                $active        Whether this node is active (server-resolved)
+     * @param bool                $drilldown     Drill-down hint: a client shell may replace its navigation with the children and a back control
+     * @param bool                $collapsible   Collapsible hint: a client shell may render the group with an expand/collapse toggle
+     * @param bool                $defaultOpen   Whether a collapsible group starts expanded (default: false)
+     * @param self[]              $children      Child nodes
+     * @param int                 $weight        Sort order (lower = higher)
+     * @param null|string         $capability    Opaque authorization token mapped by the adapter (not a host
+     *                                           API call); node hidden if the current user lacks it
+     * @param null|string         $entityType    Client-defined entity type hint (open string)
+     * @param null|Emphasis       $badgeEmphasis How much the badge stands out (open vocabulary)
+     * @param null|Tone           $tone          Semantic colour of the node status (open vocabulary)
+     * @param null|string         $target        HTML link target (for example '_blank')
      *
      * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
@@ -69,8 +71,8 @@ final readonly class NavigationNode implements JsonSerializable
         public int $weight = 50,
         public ?string $capability = null,
         public ?string $entityType = null,
-        public ?string $badgeVariant = null,
-        public ?string $statusColor = null,
+        public ?Emphasis $badgeEmphasis = null,
+        public ?Tone $tone = null,
         public ?string $target = null,
     ) {
         $this->assertSafeHref($href);
@@ -102,12 +104,12 @@ final readonly class NavigationNode implements JsonSerializable
             $payload['entityType'] = $this->entityType;
         }
 
-        if ($this->badgeVariant !== null) {
-            $payload['badgeVariant'] = $this->badgeVariant;
+        if ($this->badgeEmphasis instanceof Emphasis) {
+            $payload['badgeEmphasis'] = $this->badgeEmphasis->value;
         }
 
-        if ($this->statusColor !== null) {
-            $payload['statusColor'] = $this->statusColor;
+        if ($this->tone instanceof Tone) {
+            $payload['tone'] = $this->tone->value;
         }
 
         if ($this->target !== null) {
@@ -148,7 +150,7 @@ final readonly class NavigationNode implements JsonSerializable
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['key', 'label'],
-            'properties' => ['key' => ['type' => 'string'], 'label' => ['$ref' => '#/$defs/Label'], 'icon' => ['type' => 'string'], 'href' => ['type' => 'string'], 'badge' => ['type' => 'string'], 'entityType' => ['type' => 'string'], 'badgeVariant' => ['type' => 'string'], 'statusColor' => ['type' => 'string'], 'target' => ['type' => 'string'], 'active' => ['const' => true], 'drilldown' => ['const' => true], 'collapsible' => ['const' => true], 'defaultOpen' => ['const' => true], 'children' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/NavigationNode']]],
+            'properties' => ['key' => ['type' => 'string'], 'label' => ['$ref' => '#/$defs/Label'], 'icon' => ['type' => 'string'], 'href' => ['type' => 'string'], 'badge' => ['type' => 'string'], 'entityType' => ['type' => 'string'], 'badgeEmphasis' => ['$ref' => '#/$defs/Emphasis'], 'tone' => ['$ref' => '#/$defs/Tone'], 'target' => ['type' => 'string'], 'active' => ['const' => true], 'drilldown' => ['const' => true], 'collapsible' => ['const' => true], 'defaultOpen' => ['const' => true], 'children' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/NavigationNode']]],
             'additionalProperties' => false];
     }
 

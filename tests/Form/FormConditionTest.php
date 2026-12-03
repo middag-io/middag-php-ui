@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Form;
 
 use Middag\Ui\Form\FormCondition;
+use Middag\Ui\Shared\Enum\ConditionOperator;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -56,10 +57,56 @@ final class FormConditionTest extends TestCase
     }
 
     #[Test]
-    public function testRejectsAnOperatorOutsideTheClientVocabulary(): void
+    public function testAcceptsEveryConditionOperatorValue(): void
     {
-        // `contains` belongs to the richer server-side ConditionOperator catalog,
-        // not the narrow client-evaluated set this wire condition allows.
+        foreach (ConditionOperator::cases() as $operator) {
+            $this->assertValidAgainst('FormCondition', ['field' => 'x', 'operator' => $operator->value, 'value' => 'y']);
+        }
+    }
+
+    #[Test]
+    public function testAcceptsTheDocumentedValueOfEachOperatorFamily(): void
+    {
+        // Comparison: a numeric string.
+        foreach (['gt', 'gte', 'lt', 'lte'] as $operator) {
+            $this->assertValidAgainst('FormCondition', ['field' => 'age', 'operator' => $operator, 'value' => '5']);
+        }
+
+        // Presence / boolean: no operand, `value` is sent as "".
+        foreach (['truthy', 'falsy', 'exists', 'empty'] as $operator) {
+            $this->assertValidAgainst('FormCondition', ['field' => 'x', 'operator' => $operator, 'value' => '']);
+        }
+
+        // Pattern: an ECMAScript-compatible regular expression pattern without delimiters or flags.
+        $this->assertValidAgainst('FormCondition', ['field' => 'code', 'operator' => 'matches', 'value' => '^[A-Z]{3}$']);
+    }
+
+    #[Test]
+    public function testRejectsANonStringValue(): void
+    {
+        // A number is sent as a numeric string, never as a JSON number.
+        $this->assertInvalidAgainst('FormCondition', ['field' => 'age', 'operator' => 'gt', 'value' => 5]);
+        // A presence operator still sends `value` ("").
+        $this->assertInvalidAgainst('FormCondition', ['field' => 'x', 'operator' => 'truthy']);
+    }
+
+    #[Test]
+    public function testDocblockStatesTheValueOfEachOperatorFamily(): void
+    {
+        $doc = (string) (new ReflectionClass(FormCondition::class))->getDocComment();
+
+        self::assertStringContainsString('`gt`, `gte`, `lt`, `lte`: a numeric string', $doc);
+        self::assertStringContainsString('`truthy`, `falsy`, `exists`, `empty`: no operand', $doc);
+        self::assertStringContainsString('`matches`: an ECMAScript-compatible regular expression pattern, without', $doc);
+        self::assertStringContainsString('falsy when PHP casts it to `false`', $doc);
+        self::assertStringContainsString('`0`, `0.0`,', $doc);
+        self::assertStringNotContainsString('unchanged', $doc);
+    }
+
+    #[Test]
+    public function testRejectsAnOperatorOutsideTheConditionOperatorCatalogue(): void
+    {
+        // `contains` is not a ConditionOperator value.
         $this->assertInvalidAgainst('FormCondition', ['field' => 'x', 'operator' => 'contains', 'value' => 'y']);
     }
 

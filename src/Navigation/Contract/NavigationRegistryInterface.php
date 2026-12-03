@@ -16,6 +16,8 @@ use Closure;
 use InvalidArgumentException;
 use Middag\Ui\Navigation\NavigationNode;
 use Middag\Ui\Navigation\NavigationTree;
+use Middag\Ui\Shared\Enum\Emphasis;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
@@ -40,13 +42,13 @@ interface NavigationRegistryInterface
     /**
      * Register a top-level group (N1 — journey group).
      *
-     * @param string              $key          Unique key (e.g. 'audience', 'automation')
-     * @param string|Translatable $label        Display label, stored as given (never translated by the registry)
-     * @param null|string         $icon         Client icon-set name
-     * @param int                 $weight       Sort order (lower = higher)
-     * @param null|string         $entityType   Client-defined entity type hint, passed to NavigationNode unchanged
-     * @param null|string         $badgeVariant Client-defined badge variant, passed to NavigationNode unchanged
-     * @param null|string         $statusColor  Client-defined status color, passed to NavigationNode unchanged
+     * @param string              $key           Unique key (e.g. 'audience', 'automation')
+     * @param string|Translatable $label         Display label, stored as given (never translated by the registry)
+     * @param null|string         $icon          Client icon-set name
+     * @param int                 $weight        Sort order (lower = higher)
+     * @param null|string         $entityType    Client-defined entity type hint, passed to NavigationNode unchanged
+     * @param null|Emphasis       $badgeEmphasis How much the badge stands out, passed to NavigationNode unchanged
+     * @param null|Tone           $tone          Semantic colour of the node status, passed to NavigationNode unchanged
      */
     public function group(
         string $key,
@@ -54,8 +56,8 @@ interface NavigationRegistryInterface
         ?string $icon = null,
         int $weight = 50,
         ?string $entityType = null,
-        ?string $badgeVariant = null,
-        ?string $statusColor = null,
+        ?Emphasis $badgeEmphasis = null,
+        ?Tone $tone = null,
     ): static;
 
     /**
@@ -63,13 +65,13 @@ interface NavigationRegistryInterface
      *
      * Key must be dot-separated: '{group}.{section}' (e.g. 'audience.segments').
      *
-     * @param string              $key          Dot-notation key
-     * @param string|Translatable $label        Display label, stored as given (never translated by the registry)
-     * @param null|string         $icon         Client icon-set name
-     * @param int                 $weight       Sort order within parent group
-     * @param null|string         $entityType   Client-defined entity type hint, passed to NavigationNode unchanged
-     * @param null|string         $badgeVariant Client-defined badge variant, passed to NavigationNode unchanged
-     * @param null|string         $statusColor  Client-defined status color, passed to NavigationNode unchanged
+     * @param string              $key           Dot-notation key
+     * @param string|Translatable $label         Display label, stored as given (never translated by the registry)
+     * @param null|string         $icon          Client icon-set name
+     * @param int                 $weight        Sort order within parent group
+     * @param null|string         $entityType    Client-defined entity type hint, passed to NavigationNode unchanged
+     * @param null|Emphasis       $badgeEmphasis How much the badge stands out, passed to NavigationNode unchanged
+     * @param null|Tone           $tone          Semantic colour of the node status, passed to NavigationNode unchanged
      */
     public function section(
         string $key,
@@ -77,8 +79,8 @@ interface NavigationRegistryInterface
         ?string $icon = null,
         int $weight = 50,
         ?string $entityType = null,
-        ?string $badgeVariant = null,
-        ?string $statusColor = null,
+        ?Emphasis $badgeEmphasis = null,
+        ?Tone $tone = null,
     ): static;
 
     /**
@@ -96,17 +98,17 @@ interface NavigationRegistryInterface
      *
      * Example: `->item('help.docs', 'Docs', null, href: 'https://docs.example', target: '_blank')`.
      *
-     * @param string               $key          Dot-notation key
-     * @param string|Translatable  $label        Display label, stored as given (never translated by the registry)
-     * @param null|string          $route        Route name (resolved to a URL by the host); null when `$href` is given
-     * @param array<string, mixed> $routeParams  Route parameters; must be empty when `$href` is given
-     * @param null|string          $icon         Client icon-set name
-     * @param int                  $weight       Sort order within parent section
-     * @param null|string          $entityType   Client-defined entity type hint, passed to NavigationNode unchanged
-     * @param null|string          $badgeVariant Client-defined badge variant, passed to NavigationNode unchanged
-     * @param null|string          $statusColor  Client-defined status color, passed to NavigationNode unchanged
-     * @param null|string          $target       HTML link target (for example '_blank'), passed to NavigationNode unchanged
-     * @param null|string          $href         External absolute http(s) URL; null when `$route` is given
+     * @param string               $key           Dot-notation key
+     * @param string|Translatable  $label         Display label, stored as given (never translated by the registry)
+     * @param null|string          $route         Route name (resolved to a URL by the host); null when `$href` is given
+     * @param array<string, mixed> $routeParams   Route parameters; must be empty when `$href` is given
+     * @param null|string          $icon          Client icon-set name
+     * @param int                  $weight        Sort order within parent section
+     * @param null|string          $entityType    Client-defined entity type hint, passed to NavigationNode unchanged
+     * @param null|Emphasis        $badgeEmphasis How much the badge stands out, passed to NavigationNode unchanged
+     * @param null|Tone            $tone          Semantic colour of the node status, passed to NavigationNode unchanged
+     * @param null|string          $target        HTML link target (for example '_blank'), passed to NavigationNode unchanged
+     * @param null|string          $href          External absolute http(s) URL; null when `$route` is given
      *
      * @throws InvalidArgumentException when both or neither of $route and $href are given, when $href is given
      *                                  with a non-empty $routeParams, or when $href is not an absolute lowercase
@@ -120,8 +122,8 @@ interface NavigationRegistryInterface
         ?string $icon = null,
         int $weight = 50,
         ?string $entityType = null,
-        ?string $badgeVariant = null,
-        ?string $statusColor = null,
+        ?Emphasis $badgeEmphasis = null,
+        ?Tone $tone = null,
         ?string $target = null,
         ?string $href = null,
     ): static;

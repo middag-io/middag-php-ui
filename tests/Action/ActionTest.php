@@ -57,7 +57,7 @@ final class ActionTest extends TestCase
             target: ActionTarget::request('/x/{id}', HttpMethod::Delete),
             intent: ActionIntent::Danger,
             icon: 'trash',
-            confirmation: new Confirmation(title: 'Delete?', message: 'Sure?', variant: 'danger'),
+            confirmation: new Confirmation(title: 'Delete?', message: 'Sure?', intent: ActionIntent::Danger),
             capability: 'manage_x',
             disabled: true,
             loading: true,

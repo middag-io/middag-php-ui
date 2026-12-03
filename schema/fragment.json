@@ -711,6 +711,9 @@
                     "properties": {
                         "kind": {
                             "const": "panel"
+                        },
+                        "size": {
+                            "$ref": "#/$defs/Size"
                         }
                     },
                     "additionalProperties": false
@@ -735,7 +738,7 @@
                             "$ref": "#/$defs/Label"
                         },
                         "size": {
-                            "$ref": "#/$defs/ModalSize"
+                            "$ref": "#/$defs/Size"
                         }
                     },
                     "additionalProperties": false
@@ -746,8 +749,7 @@
             "type": "object",
             "required": [
                 "title",
-                "message",
-                "variant"
+                "message"
             ],
             "properties": {
                 "title": {
@@ -756,8 +758,8 @@
                 "message": {
                     "$ref": "#/$defs/Label"
                 },
-                "variant": {
-                    "type": "string"
+                "intent": {
+                    "$ref": "#/$defs/ActionIntent"
                 },
                 "confirmLabel": {
                     "$ref": "#/$defs/Label"
@@ -852,11 +854,11 @@
                 "entityType": {
                     "type": "string"
                 },
-                "badgeVariant": {
-                    "type": "string"
+                "badgeEmphasis": {
+                    "$ref": "#/$defs/Emphasis"
                 },
-                "statusColor": {
-                    "type": "string"
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "target": {
                     "type": "string"
@@ -1779,10 +1781,32 @@
                             "const": "duration"
                         },
                         "props": {
-                            "$ref": "#/$defs/FieldPropsBase"
+                            "allOf": [
+                                {
+                                    "$ref": "#/$defs/FieldPropsBase"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "units": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            "minItems": 1
+                                        },
+                                        "defaultUnit": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value: whole seconds (integer >= 0), or null when empty; props.units and props.defaultUnit are unit sizes in seconds."
                 },
                 {
                     "type": "object",
@@ -2257,7 +2281,8 @@
                             "$ref": "#/$defs/FieldPropsBase"
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value. richtext: an HTML fragment string, '' when empty; the client never injects the received HTML and the host sanitizes it when it stores it and when it outputs it. time: a 24-hour HH:mm string (a producer may send HH:mm:ss), '' when empty; no date, no time zone."
                 },
                 {
                     "type": "object",
@@ -2281,7 +2306,8 @@
                             "$ref": "#/$defs/OptionFieldProps"
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value: one string, the value of one of props.options; '' when empty. No free text and no remote search (that is entity_picker); a value outside options is kept and shown as is."
                 }
             ]
         },
@@ -2458,7 +2484,16 @@
                         "equals",
                         "not_equals",
                         "in",
-                        "not_in"
+                        "not_in",
+                        "gt",
+                        "gte",
+                        "lt",
+                        "lte",
+                        "truthy",
+                        "falsy",
+                        "exists",
+                        "empty",
+                        "matches"
                     ]
                 },
                 "value": {
@@ -2809,7 +2844,7 @@
                         {
                             "type": "object",
                             "additionalProperties": {
-                                "$ref": "#/$defs/StatusIntent"
+                                "$ref": "#/$defs/Tone"
                             }
                         },
                         {
@@ -3057,20 +3092,14 @@
             "type": "object",
             "required": [
                 "label",
-                "appearance"
+                "tone"
             ],
             "properties": {
                 "label": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "icon": {
                     "type": "string"
@@ -3091,14 +3120,14 @@
                     "type": "object",
                     "required": [
                         "label",
-                        "color"
+                        "tone"
                     ],
                     "properties": {
                         "label": {
                             "type": "string"
                         },
-                        "color": {
-                            "type": "string"
+                        "tone": {
+                            "$ref": "#/$defs/Tone"
                         }
                     },
                     "additionalProperties": false
@@ -3106,14 +3135,8 @@
                 "sublabel": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 }
             },
             "additionalProperties": false
@@ -3133,14 +3156,8 @@
                 "label": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 }
             },
             "additionalProperties": false
@@ -3269,7 +3286,7 @@
                 "key",
                 "label",
                 "value",
-                "appearance"
+                "tone"
             ],
             "properties": {
                 "key": {
@@ -3281,14 +3298,8 @@
                 "value": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "tooltip": {
                     "type": "string"
@@ -3309,7 +3320,7 @@
                     "type": "number"
                 },
                 "tone": {
-                    "$ref": "#/$defs/StatusStripTone"
+                    "$ref": "#/$defs/Tone"
                 },
                 "items": {
                     "type": "array",
@@ -3441,7 +3452,7 @@
                 "actor",
                 "action",
                 "icon",
-                "color",
+                "tone",
                 "timestamp"
             ],
             "properties": {
@@ -3463,14 +3474,8 @@
                 "icon": {
                     "type": "string"
                 },
-                "color": {
-                    "enum": [
-                        "success",
-                        "info",
-                        "warning",
-                        "destructive",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "timestamp": {
                     "type": "number"
@@ -3867,33 +3872,30 @@
                 "neutral"
             ]
         },
+        "Emphasis": {
+            "type": "string",
+            "enum": [
+                "subtle",
+                "strong"
+            ]
+        },
         "EmptyStateVariant": {
             "type": "string",
             "enum": [
-                "first-use",
-                "no-results",
+                "first_use",
+                "no_results",
                 "error",
                 "permission"
             ]
         },
-        "StatusIntent": {
+        "Tone": {
             "type": "string",
             "enum": [
-                "success",
-                "warning",
-                "destructive",
-                "secondary",
+                "neutral",
                 "info",
-                "default"
-            ]
-        },
-        "StatusStripTone": {
-            "type": "string",
-            "enum": [
                 "success",
                 "warning",
-                "danger",
-                "neutral"
+                "danger"
             ]
         },
         "TimestampFormat": {
@@ -3928,24 +3930,6 @@
                 "link_group",
                 "annotated",
                 "progress"
-            ]
-        },
-        "ConditionOperator": {
-            "type": "string",
-            "enum": [
-                "eq",
-                "neq",
-                "in",
-                "not_in",
-                "gt",
-                "gte",
-                "lt",
-                "lte",
-                "truthy",
-                "falsy",
-                "exists",
-                "empty",
-                "matches"
             ]
         },
         "FieldType": {
@@ -4054,15 +4038,6 @@
                 "delete"
             ]
         },
-        "ModalSize": {
-            "type": "string",
-            "enum": [
-                "sm",
-                "md",
-                "lg",
-                "full"
-            ]
-        },
         "NotificationLevel": {
             "type": "string",
             "enum": [
@@ -4088,6 +4063,17 @@
             "enum": [
                 "html",
                 "props"
+            ]
+        },
+        "Size": {
+            "type": "string",
+            "enum": [
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
             ]
         },
         "ThemeMode": {

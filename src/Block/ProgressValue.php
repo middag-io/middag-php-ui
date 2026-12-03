@@ -14,7 +14,7 @@ namespace Middag\Ui\Block;
 
 /**
  * Cell value of a `progress` column: the current value, an optional maximum
- * (100 by default), label and appearance.
+ * (100 by default), label and tone.
  *
  * A schema-only value shape (no instances): it types block data for schema
  * consumers. {@see BlockBuilder} keeps taking plain arrays.
@@ -39,9 +39,7 @@ final class ProgressValue
                 'value' => ['type' => 'number'],
                 'max' => ['type' => 'number'],
                 'label' => ['type' => 'string'],
-                'appearance' => [
-                    'enum' => ['success', 'warning', 'danger', 'info', 'neutral'],
-                ],
+                'tone' => ['$ref' => '#/$defs/Tone'],
             ],
             'additionalProperties' => false,
         ];

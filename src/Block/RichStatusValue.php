@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Block;
 
 /**
- * Cell value of a `rich_status` column: a label with a semantic appearance and
+ * Cell value of a `rich_status` column: a label with a semantic tone and
  * an optional icon.
  *
  * A schema-only value shape (no instances): it types block data for schema
@@ -34,12 +34,10 @@ final class RichStatusValue
     {
         return [
             'type' => 'object',
-            'required' => ['label', 'appearance'],
+            'required' => ['label', 'tone'],
             'properties' => [
                 'label' => ['type' => 'string'],
-                'appearance' => [
-                    'enum' => ['success', 'warning', 'danger', 'info', 'neutral'],
-                ],
+                'tone' => ['$ref' => '#/$defs/Tone'],
                 'icon' => ['type' => 'string'],
             ],
             'additionalProperties' => false,

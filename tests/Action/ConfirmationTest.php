@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Action;
 
 use Middag\Ui\Action\Confirmation;
+use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,7 +43,6 @@ final class ConfirmationTest extends TestCase
         self::assertSame([
             'title' => 'Delete?',
             'message' => 'Sure?',
-            'variant' => 'default',
         ], $payload);
     }
 
@@ -54,13 +54,13 @@ final class ConfirmationTest extends TestCase
             message: 'Sure?',
             confirmLabel: 'Yes',
             cancelLabel: Translatable::of('cancel', 'local_x'),
-            variant: 'danger',
+            intent: ActionIntent::Danger,
         ))->jsonSerialize();
 
         self::assertSame(['key' => 'del_title', 'domain' => 'local_x'], $payload['title']);
         self::assertSame('Yes', $payload['confirmLabel']);
         self::assertSame(['key' => 'cancel', 'domain' => 'local_x'], $payload['cancelLabel']);
-        self::assertSame('danger', $payload['variant']);
+        self::assertSame('danger', $payload['intent']);
     }
 
     #[Test]
@@ -77,20 +77,32 @@ final class ConfirmationTest extends TestCase
             message: 'Sure?',
             confirmLabel: 'Yes',
             cancelLabel: Translatable::of('cancel', 'local_x'),
-            variant: 'danger',
+            intent: ActionIntent::Danger,
         ));
     }
 
     #[Test]
     public function testSchemaRejectsAConfirmationMissingMessage(): void
     {
-        $this->assertInvalidAgainst('Confirmation', ['title' => 'Delete?', 'variant' => 'default']);
+        $this->assertInvalidAgainst('Confirmation', ['title' => 'Delete?', 'intent' => 'danger']);
     }
 
     #[Test]
-    public function testSchemaRejectsAConfirmationMissingVariant(): void
+    public function testSchemaAcceptsAConfirmationWithoutIntent(): void
     {
-        $this->assertInvalidAgainst('Confirmation', ['title' => 'Delete?', 'message' => 'Sure?']);
+        $this->assertValidAgainst('Confirmation', ['title' => 'Delete?', 'message' => 'Sure?']);
+    }
+
+    #[Test]
+    public function testSchemaRejectsAnIntentOutsideTheVocabulary(): void
+    {
+        $this->assertInvalidAgainst('Confirmation', ['title' => 'Delete?', 'message' => 'Sure?', 'intent' => 'default']);
+    }
+
+    #[Test]
+    public function testSchemaRejectsTheRemovedVariantKey(): void
+    {
+        $this->assertInvalidAgainst('Confirmation', ['title' => 'Delete?', 'message' => 'Sure?', 'variant' => 'danger']);
     }
 
     #[Test]
@@ -99,7 +111,6 @@ final class ConfirmationTest extends TestCase
         $this->assertInvalidAgainst('Confirmation', [
             'title' => 'Delete?',
             'message' => 'Sure?',
-            'variant' => 'default',
             'extra' => true,
         ]);
     }

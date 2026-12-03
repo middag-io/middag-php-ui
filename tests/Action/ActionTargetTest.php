@@ -14,14 +14,17 @@ namespace Middag\Ui\Tests\Action;
 
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockDescriptor;
+use Middag\Ui\Page\Contract\PageBuilderInterface;
+use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
-use Middag\Ui\Shared\Enum\ModalSize;
+use Middag\Ui\Shared\Enum\Size;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 
 /**
  * @internal
@@ -90,6 +93,16 @@ final class ActionTargetTest extends TestCase
     }
 
     #[Test]
+    public function testPanelCarriesItsSizeWhenGiven(): void
+    {
+        $target = ActionTarget::panel(Size::ExtraLarge);
+
+        self::assertSame(['kind' => 'panel', 'size' => 'xl'], $target->jsonSerialize());
+        self::assertValidAgainst('ActionTarget', $target);
+        self::assertValidAgainst('ActionTarget', ActionTarget::panel());
+    }
+
+    #[Test]
     public function testModalCarriesItsBlocks(): void
     {
         $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
@@ -114,10 +127,21 @@ final class ActionTargetTest extends TestCase
     #[Test]
     public function testModalCarriesTitleAndSize(): void
     {
-        $payload = ActionTarget::modal([], 'Quick guide', ModalSize::Large)->jsonSerialize();
+        $payload = ActionTarget::modal([], 'Quick guide', Size::Large)->jsonSerialize();
 
         self::assertSame('Quick guide', $payload['title']);
         self::assertSame('lg', $payload['size']);
+    }
+
+    #[Test]
+    public function testModalTakesTheExtraSmallAndExtraLargeSteps(): void
+    {
+        $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
+
+        self::assertSame('xs', ActionTarget::modal([], null, Size::ExtraSmall)->jsonSerialize()['size']);
+        self::assertSame('xl', ActionTarget::modal([], null, Size::ExtraLarge)->jsonSerialize()['size']);
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], null, Size::ExtraSmall));
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], null, Size::ExtraLarge));
     }
 
     #[Test]
@@ -126,7 +150,7 @@ final class ActionTargetTest extends TestCase
         $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
 
         self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block]));
-        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], 'Quick guide', ModalSize::Large));
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], 'Quick guide', Size::Large));
     }
 
     #[Test]
@@ -177,5 +201,18 @@ final class ActionTargetTest extends TestCase
     public function testSchemaRejectsExternalFalseSinceOnlyTrueIsEmitted(): void
     {
         $this->assertInvalidAgainst('ActionTarget', ['kind' => 'link', 'href' => '/x', 'external' => false]);
+    }
+
+    #[Test]
+    public function panelSizePrecedenceOverThePageWidthIsDocumentedOnEveryEntryPoint(): void
+    {
+        $panel = (string) (new ReflectionMethod(ActionTarget::class, 'panel'))->getDocComment();
+        self::assertStringContainsString('prevails over the page `editablePanel` width', $panel);
+        self::assertStringContainsString('without it the drawer uses that width', $panel);
+
+        foreach ([PageBuilder::class, PageBuilderInterface::class] as $class) {
+            $doc = (string) (new ReflectionMethod($class, 'editablePanel'))->getDocComment();
+            self::assertStringContainsString('`ActionTarget::panel()` size, when present, prevails over it', $doc, $class);
+        }
     }
 }

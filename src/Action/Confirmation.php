@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Action;
 
 use JsonSerializable;
+use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -24,19 +25,14 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 final readonly class Confirmation implements JsonSerializable
 {
     /**
-     * @param string $variant Visual style hint for the confirmation modal,
-     *                        carried on the wire as a free string. The values
-     *                        in use are `default` (neutral) and `danger`
-     *                        (destructive). How a client renders it, or whether
-     *                        it renders it at all, is up to the client; the
-     *                        library promises no visual effect.
+     * @param null|ActionIntent $intent Emphasis of the confirm control. Omitted for a neutral dialog.
      */
     public function __construct(
         public string|Translatable $title,
         public string|Translatable $message,
         public string|Translatable|null $confirmLabel = null,
         public string|Translatable|null $cancelLabel = null,
-        public string $variant = 'default',
+        public ?ActionIntent $intent = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -45,8 +41,11 @@ final readonly class Confirmation implements JsonSerializable
         $payload = [
             'title' => Label::serialize($this->title),
             'message' => Label::serialize($this->message),
-            'variant' => $this->variant,
         ];
+
+        if ($this->intent instanceof ActionIntent) {
+            $payload['intent'] = $this->intent->value;
+        }
 
         if ($this->confirmLabel !== null) {
             $payload['confirmLabel'] = Label::serializeNullable($this->confirmLabel);
@@ -66,8 +65,8 @@ final readonly class Confirmation implements JsonSerializable
      */
     public static function jsonSchema(): array
     {
-        return ['type' => 'object', 'required' => ['title', 'message', 'variant'],
-            'properties' => ['title' => ['$ref' => '#/$defs/Label'], 'message' => ['$ref' => '#/$defs/Label'], 'variant' => ['type' => 'string'], 'confirmLabel' => ['$ref' => '#/$defs/Label'], 'cancelLabel' => ['$ref' => '#/$defs/Label']],
+        return ['type' => 'object', 'required' => ['title', 'message'],
+            'properties' => ['title' => ['$ref' => '#/$defs/Label'], 'message' => ['$ref' => '#/$defs/Label'], 'intent' => ['$ref' => '#/$defs/ActionIntent'], 'confirmLabel' => ['$ref' => '#/$defs/Label'], 'cancelLabel' => ['$ref' => '#/$defs/Label']],
             'additionalProperties' => false];
     }
 }

@@ -81,6 +81,38 @@ final class FormFieldNodeTest extends TestCase
     }
 
     #[Test]
+    public function testDurationAcceptsUnitsAndDefaultUnit(): void
+    {
+        $this->assertValidAgainst('FormFieldNode', new FormFieldNode('timeout', FormComponent::Duration, [
+            'label' => 'Timeout',
+            'required' => false,
+        ]));
+        $this->assertValidAgainst('FormFieldNode', new FormFieldNode('timeout', FormComponent::Duration, [
+            'label' => 'Timeout',
+            'required' => false,
+            'units' => [60, 3600, 86400],
+            'defaultUnit' => 3600,
+        ]));
+    }
+
+    #[Test]
+    public function testDurationRejectsEmptyOrNonPositiveUnits(): void
+    {
+        $this->assertInvalidAgainst('FormFieldNode', new FormFieldNode('timeout', FormComponent::Duration, [
+            'label' => 'Timeout',
+            'units' => [],
+        ]));
+        $this->assertInvalidAgainst('FormFieldNode', new FormFieldNode('timeout', FormComponent::Duration, [
+            'label' => 'Timeout',
+            'units' => [0],
+        ]));
+        $this->assertInvalidAgainst('FormFieldNode', new FormFieldNode('timeout', FormComponent::Duration, [
+            'label' => 'Timeout',
+            'defaultUnit' => 0,
+        ]));
+    }
+
+    #[Test]
     public function testUsesEnumValueForComponent(): void
     {
         $payload = (new FormFieldNode('range', FormComponent::DateRange, ['label' => 'When']))->jsonSerialize();
@@ -107,5 +139,23 @@ final class FormFieldNodeTest extends TestCase
         self::assertIsArray($schema['oneOf']);
         // 23 closed branches mirroring the @middag-io/react field interfaces.
         self::assertCount(25, $schema['oneOf']);
+    }
+
+    #[Test]
+    public function testValueFormatBranchesCarryADescription(): void
+    {
+        $described = [];
+        foreach (FormFieldNode::jsonSchema()['oneOf'] as $branch) {
+            if (!isset($branch['description'])) {
+                continue;
+            }
+
+            self::assertIsString($branch['description']);
+            self::assertNotSame('', $branch['description']);
+            $component = $branch['properties']['component'];
+            $described[] = $component['const'] ?? implode('|', $component['enum']);
+        }
+
+        self::assertSame(['duration', 'richtext|time', 'autocomplete'], $described);
     }
 }

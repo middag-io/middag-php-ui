@@ -102,8 +102,11 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 self::branch(['checkbox', 'switch'], self::base()),
                 // date | datetime — base props only.
                 self::branch(['date', 'datetime'], self::base()),
-                // duration — base props only.
-                self::branch('duration', self::base()),
+                // duration — base + unit sizes in seconds.
+                self::branch('duration', self::baseWith([
+                    'units' => ['type' => 'array', 'items' => ['type' => 'integer', 'minimum' => 1], 'minItems' => 1],
+                    'defaultUnit' => ['type' => 'integer', 'minimum' => 1],
+                ]), 'Value: whole seconds (integer >= 0), or null when empty; props.units and props.defaultUnit are unit sizes in seconds.'),
                 // file — base + upload constraints.
                 self::branch('file', self::baseWith([
                     'accept' => $str,
@@ -154,9 +157,17 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 // Appended last so earlier variant indices stay stable for
                 // index-based schema compat checks.
                 // richtext | time — base props only.
-                self::branch(['richtext', 'time'], self::base()),
+                self::branch(
+                    ['richtext', 'time'],
+                    self::base(),
+                    "Value. richtext: an HTML fragment string, '' when empty; the client never injects the received HTML and the host sanitizes it when it stores it and when it outputs it. time: a 24-hour HH:mm string (a producer may send HH:mm:ss), '' when empty; no date, no time zone.",
+                ),
                 // autocomplete — option props (options folded in by the host mapper).
-                self::branch('autocomplete', self::option()),
+                self::branch(
+                    'autocomplete',
+                    self::option(),
+                    "Value: one string, the value of one of props.options; '' when empty. No free text and no remote search (that is entity_picker); a value outside options is kept and shown as is.",
+                ),
             ],
         ];
     }
@@ -164,14 +175,15 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
     /**
      * Build one closed field branch.
      *
-     * @param list<string>|string  $component literal(s) for the `component` discriminant
-     * @param array<string, mixed> $props     schema for the branch's `props`
+     * @param list<string>|string  $component   literal(s) for the `component` discriminant
+     * @param array<string, mixed> $props       schema for the branch's `props`
+     * @param null|string          $description value format of the branch's component(s), emitted as `description`
      *
      * @return array<string, mixed>
      */
-    private static function branch(array|string $component, array $props): array
+    private static function branch(array|string $component, array $props, ?string $description = null): array
     {
-        return [
+        $branch = [
             'type' => 'object',
             'required' => ['kind', 'key', 'component', 'props'],
             'properties' => [
@@ -182,6 +194,12 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
             ],
             'additionalProperties' => false,
         ];
+
+        if (null !== $description) {
+            $branch['description'] = $description;
+        }
+
+        return $branch;
     }
 
     /** @return array<string, mixed> */

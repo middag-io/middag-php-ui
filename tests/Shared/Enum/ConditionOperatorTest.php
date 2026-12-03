@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Shared\Enum;
 
+use Middag\Ui\Form\FormCondition;
+use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\Enum\ConditionOperator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -29,8 +31,8 @@ final class ConditionOperatorTest extends TestCase
         $values = array_column(ConditionOperator::cases(), 'value');
 
         // Equality
-        $this->assertContains('eq', $values);
-        $this->assertContains('neq', $values);
+        $this->assertContains('equals', $values);
+        $this->assertContains('not_equals', $values);
 
         // Set membership
         $this->assertContains('in', $values);
@@ -61,8 +63,8 @@ final class ConditionOperatorTest extends TestCase
     #[Test]
     public function enumValuesMatchExpectedStrings(): void
     {
-        $this->assertSame('eq', ConditionOperator::Eq->value);
-        $this->assertSame('neq', ConditionOperator::Neq->value);
+        $this->assertSame('equals', ConditionOperator::Eq->value);
+        $this->assertSame('not_equals', ConditionOperator::Neq->value);
         $this->assertSame('in', ConditionOperator::In->value);
         $this->assertSame('not_in', ConditionOperator::NotIn->value);
         $this->assertSame('gt', ConditionOperator::Gt->value);
@@ -77,9 +79,25 @@ final class ConditionOperatorTest extends TestCase
     }
 
     #[Test]
+    public function everyCaseIsAFormConditionOperator(): void
+    {
+        $this->assertSame(
+            array_column(ConditionOperator::cases(), 'value'),
+            FormCondition::jsonSchema()['properties']['operator']['enum'],
+        );
+    }
+
+    #[Test]
+    public function hasNoDefInThePublishedSchema(): void
+    {
+        $this->assertNotContains(ConditionOperator::class, SchemaRegistry::types());
+        $this->assertArrayNotHasKey('ConditionOperator', SchemaRegistry::defs());
+    }
+
+    #[Test]
     public function canBeCreatedFromString(): void
     {
-        $this->assertSame(ConditionOperator::Eq, ConditionOperator::from('eq'));
+        $this->assertSame(ConditionOperator::Eq, ConditionOperator::from('equals'));
         $this->assertSame(ConditionOperator::Matches, ConditionOperator::from('matches'));
     }
 

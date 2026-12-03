@@ -35,8 +35,8 @@ final class NavigationRegistryInterfaceTest extends TestCase
         'icon: ?string = null',
         'weight: int = 50',
         'entityType: ?string = null',
-        'badgeVariant: ?string = null',
-        'statusColor: ?string = null',
+        'badgeEmphasis: ?Middag\Ui\Shared\Enum\Emphasis = null',
+        'tone: ?Middag\Ui\Shared\Enum\Tone = null',
     ];
 
     /**
@@ -72,8 +72,8 @@ final class NavigationRegistryInterfaceTest extends TestCase
             'icon: ?string = null',
             'weight: int = 50',
             'entityType: ?string = null',
-            'badgeVariant: ?string = null',
-            'statusColor: ?string = null',
+            'badgeEmphasis: ?Middag\Ui\Shared\Enum\Emphasis = null',
+            'tone: ?Middag\Ui\Shared\Enum\Tone = null',
             'target: ?string = null',
             'href: ?string = null',
         ]];

@@ -34,7 +34,7 @@ final class ActivityTimelineEntry
     {
         return [
             'type' => 'object',
-            'required' => ['id', 'actor', 'action', 'icon', 'color', 'timestamp'],
+            'required' => ['id', 'actor', 'action', 'icon', 'tone', 'timestamp'],
             'properties' => [
                 'id' => ['type' => 'string'],
                 'actor' => ['type' => 'string'],
@@ -42,9 +42,7 @@ final class ActivityTimelineEntry
                 'action' => ['type' => 'string'],
                 'detail' => ['type' => 'string'],
                 'icon' => ['type' => 'string'],
-                'color' => [
-                    'enum' => ['success', 'info', 'warning', 'destructive', 'neutral'],
-                ],
+                'tone' => ['$ref' => '#/$defs/Tone'],
                 'timestamp' => ['type' => 'number'],
                 'read' => ['type' => 'boolean'],
                 'markReadHref' => ['type' => 'string'],

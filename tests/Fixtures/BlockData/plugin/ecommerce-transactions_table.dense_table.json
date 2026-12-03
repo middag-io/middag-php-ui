@@ -25,20 +25,20 @@
                 "label": "Status",
                 "variant": "status",
                 "statusMap": {
-                    "received": "secondary",
-                    "recebido": "secondary",
+                    "received": "neutral",
+                    "recebido": "neutral",
                     "processing": "warning",
                     "processando": "warning",
                     "approved": "success",
                     "aprovado": "success",
                     "granted": "success",
                     "concedido": "success",
-                    "revoked": "destructive",
-                    "revogado": "destructive",
-                    "failed": "destructive",
-                    "falhou": "destructive",
-                    "cancelled": "destructive",
-                    "cancelado": "destructive"
+                    "revoked": "danger",
+                    "revogado": "danger",
+                    "failed": "danger",
+                    "falhou": "danger",
+                    "cancelled": "danger",
+                    "cancelado": "danger"
                 }
             },
             {
@@ -126,8 +126,7 @@
                 "icon": "play",
                 "confirmation": {
                     "title": "Process confirm title",
-                    "message": "Process confirm message",
-                    "variant": "default"
+                    "message": "Process confirm message"
                 }
             },
             {
@@ -142,8 +141,7 @@
                 "icon": "zap",
                 "confirmation": {
                     "title": "Force process confirm title",
-                    "message": "Force process confirm message",
-                    "variant": "default"
+                    "message": "Force process confirm message"
                 }
             }
         ]
