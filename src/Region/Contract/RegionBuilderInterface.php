@@ -59,7 +59,7 @@ interface RegionBuilderInterface
      *
      * @param null|array{label: string, href: string} $ctaSecondary
      */
-    public function emptyState(string $key, string $variant = 'first-use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): static;
+    public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): static;
 
     /**
      * @param list<FormSchemaNodeInterface> $schema Form schema nodes (value objects; see {@see BlockBuilder::formPanel})

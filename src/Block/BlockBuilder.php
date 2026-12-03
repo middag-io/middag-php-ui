@@ -133,7 +133,7 @@ class BlockBuilder
      *
      * @param null|array{label: string, href: string} $ctaSecondary
      */
-    public static function emptyState(string $key, string $variant = 'first-use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): BlockDescriptor
+    public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null): BlockDescriptor
     {
         $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (?string $v): bool => $v !== null);
 

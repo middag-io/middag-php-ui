@@ -251,7 +251,7 @@ final class BlockBuilderTest extends TestCase
 
         self::assertSame('empty_state', $payload['type']);
         self::assertSame('e', $payload['key']);
-        self::assertSame('first-use', $payload['data']['variant']);
+        self::assertSame('first_use', $payload['data']['variant']);
         self::assertArrayNotHasKey('cta', $payload['data']);
     }
 

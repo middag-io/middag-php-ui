@@ -27,9 +27,9 @@ enum EmptyStateVariant: string
 {
     use ProvidesJsonSchema;
 
-    case FirstUse = 'first-use';
+    case FirstUse = 'first_use';
 
-    case NoResults = 'no-results';
+    case NoResults = 'no_results';
 
     case Error = 'error';
 

@@ -3870,8 +3870,8 @@
         "EmptyStateVariant": {
             "type": "string",
             "enum": [
-                "first-use",
-                "no-results",
+                "first_use",
+                "no_results",
                 "error",
                 "permission"
             ]

@@ -237,7 +237,7 @@ final class RegionBuilderTest extends TestCase
     public function testEmptyState(): void
     {
         $builder = new RegionBuilder();
-        $builder->emptyState('e', 'first-use', 'Nothing here');
+        $builder->emptyState('e', 'first_use', 'Nothing here');
 
         self::assertSame('empty_state', $builder->all()[0]->jsonSerialize()['type']);
     }

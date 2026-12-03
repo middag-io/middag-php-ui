@@ -3,7 +3,7 @@
     "source": "host plugin, connectors area, block connectors_empty.empty_state (reconstructed from the producer code; sample values)",
     "expect": "valid",
     "data": {
-        "variant": "first-use",
+        "variant": "first_use",
         "description": "No connectors configured yet.",
         "cta": {
             "label": "Add connector",

@@ -48,14 +48,6 @@ final class VocabularyNamingTest extends TestCase
 
     private const string SNAKE_CASE = '/^[a-z0-9]+(_[a-z0-9]+)*$/';
 
-    /**
-     * Wire values that still await their snake_case rename, per `$def`. Remove
-     * an entry in the change that renames the value.
-     */
-    private const array PENDING_SNAKE_CASE = [
-        'EmptyStateVariant' => ['first-use', 'no-results'],
-    ];
-
     #[Test]
     public function semanticColoursOnlyLiveInTheirVocabularyDefs(): void
     {
@@ -97,10 +89,6 @@ final class VocabularyNamingTest extends TestCase
 
         foreach ($this->enums() as [$def, $path, $values]) {
             foreach ($values as $value) {
-                if (in_array($value, self::PENDING_SNAKE_CASE[$def] ?? [], true)) {
-                    continue;
-                }
-
                 if (is_string($value) && preg_match(self::SNAKE_CASE, $value) !== 1) {
                     $violations[] = sprintf('%s%s: "%s" is not snake_case', $def, $path, $value);
                 }

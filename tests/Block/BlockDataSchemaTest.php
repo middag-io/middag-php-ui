@@ -206,7 +206,7 @@ final class BlockDataSchemaTest extends TestCase
     #[Test]
     public function emptyStateCarriesCtaSecondary(): void
     {
-        $data = BlockBuilder::emptyState('e', 'no-results', 'Nothing found', 'Reset', ctaHref: '/reset', ctaSecondary: ['label' => 'Docs', 'href' => '/docs'])->jsonSerialize()['data'];
+        $data = BlockBuilder::emptyState('e', 'no_results', 'Nothing found', 'Reset', ctaHref: '/reset', ctaSecondary: ['label' => 'Docs', 'href' => '/docs'])->jsonSerialize()['data'];
 
         self::assertSame(['label' => 'Docs', 'href' => '/docs'], $data['ctaSecondary']);
         self::assertValidAgainst('EmptyStateBlockData', $data);
@@ -283,7 +283,7 @@ final class BlockDataSchemaTest extends TestCase
     {
         $data = BlockBuilder::emptyState('e')->jsonSerialize()['data'];
 
-        self::assertSame(['variant' => 'first-use'], $data);
+        self::assertSame(['variant' => 'first_use'], $data);
         self::assertValidAgainst('EmptyStateBlockData', $data);
     }
 
@@ -306,7 +306,7 @@ final class BlockDataSchemaTest extends TestCase
         $expected = [
             'DeltaDirection' => ['positive', 'negative', 'neutral'],
             'StatusStripTone' => ['success', 'warning', 'danger', 'neutral'],
-            'EmptyStateVariant' => ['first-use', 'no-results', 'error', 'permission'],
+            'EmptyStateVariant' => ['first_use', 'no_results', 'error', 'permission'],
             'TimestampFormat' => ['relative', 'datetime', 'date', 'time', 'iso'],
             'Tone' => ['neutral', 'info', 'success', 'warning', 'danger'],
             'ConditionalActionVariant' => ['icon', 'button'],

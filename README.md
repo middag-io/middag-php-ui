@@ -219,7 +219,7 @@ an identical descriptor whichever entry point you use:
 ->region('content', function ($r) {
     $r->metricCard('revenue', 42000, 'Revenue', delta: '+8%')
       ->denseTable('orders', ['id', 'total'], $rows)
-      ->emptyState('no-results', variant: 'no-results');
+      ->emptyState('no_results', variant: 'no_results');
 })
 ```
 

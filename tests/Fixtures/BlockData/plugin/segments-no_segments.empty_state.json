@@ -3,7 +3,7 @@
     "source": "host plugin, segments area, block no_segments.empty_state (reconstructed from the producer code; sample values)",
     "expect": "valid",
     "data": {
-        "variant": "first-use",
+        "variant": "first_use",
         "description": "Create segments to group your audience by dynamic criteria. Target automations, messages and reports at specific audiences.",
         "cta": {
             "label": "Create first segment",
