@@ -171,7 +171,9 @@ class BlockBuilder
      *   (bool — current acknowledged state). Both are additive and passthrough;
      *   entries without them render unchanged.
      *
-     * `$limit` caps how many entries the client shows before it offers more.
+     * `$limit` is a display hint carried on the wire: a client may use it to
+     * cap how many entries it shows before it offers more. The library does
+     * not enforce it, and a client may ignore it.
      */
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): BlockDescriptor
     {

@@ -24,12 +24,12 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 final readonly class Confirmation implements JsonSerializable
 {
     /**
-     * @param string $variant Visual style of the confirmation modal, interpreted
-     *                        by the React client. Recognized values: `default`
-     *                        (neutral) and `danger` (destructive). Kept as a free
-     *                        string rather than an enum so the client may add
-     *                        variants without a PHP-side release; promoting it to
-     *                        a typed enum would require an ADR.
+     * @param string $variant Visual style hint for the confirmation modal,
+     *                        carried on the wire as a free string. The values
+     *                        in use are `default` (neutral) and `danger`
+     *                        (destructive). How a client renders it, or whether
+     *                        it renders it at all, is up to the client; the
+     *                        library promises no visual effect.
      */
     public function __construct(
         public string|Translatable $title,

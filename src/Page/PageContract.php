@@ -31,7 +31,7 @@ final readonly class PageContract implements PageContractInterface
 {
     /**
      * @param Notification[]                                                   $notifications
-     * @param array<string, string>                                            $entities      entity type → route pattern map; blocks resolve entity refs against it
+     * @param array<string, string>                                            $entities      entity type → route pattern map; `{id}` in a pattern is the placeholder for the entity id, and blocks resolve entity refs against it (e.g. `['user' => '/users/{id}']`)
      * @param null|array{title: string, body: string, learnMore?: null|string} $help          contextual help (title, body, optional learn-more link)
      */
     public function __construct(
