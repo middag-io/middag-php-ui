@@ -34,9 +34,12 @@ use Middag\Ui\Shared\Enum\ConditionOperator;
  * - `gt`, `gte`, `lt`, `lte`: a numeric string (`"5"`, `"2.5"`); the client
  *   compares both sides as numbers.
  * - `truthy`, `falsy`, `exists`, `empty`: no operand; the client ignores
- *   `value`, and the server sends `""` because the key is required.
- * - `matches`: a regular expression in ECMAScript (JavaScript `RegExp`)
- *   syntax, without delimiters or flags, tested against the field value.
+ *   `value`, and the server sends `""` because the key is required. As on
+ *   the PHP server, a field value is falsy when PHP casts it to `false`
+ *   (`null`, `false`, `0`, `0.0`, `'0'`, `''` or `[]`) and truthy otherwise,
+ *   and it is empty when it is `null`, `''` or `[]`.
+ * - `matches`: an ECMAScript-compatible regular expression pattern, without
+ *   delimiters or flags, tested against the field value.
  *
  * @api
  */

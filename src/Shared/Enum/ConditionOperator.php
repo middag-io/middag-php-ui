@@ -49,14 +49,28 @@ enum ConditionOperator: string
     case Lte = 'lte';
 
     // ── Boolean / presence ────────────────────
+    /**
+     * The field value is not falsy (see {@see self::Falsy}).
+     */
     case Truthy = 'truthy';
 
+    /**
+     * PHP casts the field value to `false`: `null`, `false`, `0`, `0.0`,
+     * `'0'`, `''` or `[]`.
+     */
     case Falsy = 'falsy';
 
     case Exists = 'exists';
 
+    /**
+     * The field value is `null`, `''` or `[]`.
+     */
     case Empty = 'empty';
 
     // ── Pattern ───────────────────────────────
+    /**
+     * The value is an ECMAScript-compatible regular expression pattern,
+     * without delimiters or flags.
+     */
     case Matches = 'matches';
 }
