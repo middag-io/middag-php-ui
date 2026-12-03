@@ -253,6 +253,20 @@ final class BlockBuilderTest extends TestCase
         self::assertSame('e', $payload['key']);
         self::assertSame('first_use', $payload['data']['variant']);
         self::assertArrayNotHasKey('cta', $payload['data']);
+        self::assertArrayNotHasKey('title', $payload);
+    }
+
+    #[Test]
+    public function testEmptyStateCarriesTheTitleOnTheBlock(): void
+    {
+        $payload = BlockBuilder::emptyState('e', title: 'No segments yet')->jsonSerialize();
+
+        self::assertSame('No segments yet', $payload['title']);
+        self::assertArrayNotHasKey('title', $payload['data']);
+
+        $translated = BlockBuilder::emptyState('e', title: Translatable::of('segments_empty', 'local_middag'))->jsonSerialize();
+
+        self::assertSame(['key' => 'segments_empty', 'domain' => 'local_middag'], array_intersect_key((array) json_decode((string) json_encode($translated['title']), true), ['key' => 1, 'domain' => 1]));
     }
 
     #[Test]
