@@ -77,13 +77,14 @@ final readonly class ActionTarget implements JsonSerializable
     }
 
     /**
-     * Open the editable side panel for the acting row. Carries no fields — the
-     * panel's data source is the page-level `editablePanel` config, keyed by the
-     * row id.
+     * Open the editable side panel for the acting row. The panel's data source
+     * is the page-level `editablePanel` config, keyed by the row id.
+     *
+     * @param null|Size $size a size request the renderer may round to its nearest step
      */
-    public static function panel(): self
+    public static function panel(?Size $size = null): self
     {
-        return new self(kind: ActionTargetKind::Panel);
+        return new self(kind: ActionTargetKind::Panel, size: $size);
     }
 
     /**
@@ -122,7 +123,10 @@ final readonly class ActionTarget implements JsonSerializable
                 // HttpMethod (defaulting to POST). Hence `->`, not `?->`.
                 'method' => $this->method->value,
             ],
-            ActionTargetKind::Panel => ['kind' => 'panel'],
+            ActionTargetKind::Panel => array_merge(
+                ['kind' => 'panel'],
+                $this->size instanceof Size ? ['size' => $this->size->value] : [],
+            ),
             ActionTargetKind::Modal => array_merge(
                 ['kind' => 'modal', 'blocks' => $this->blocks],
                 $this->title !== null ? ['title' => Label::serializeNullable($this->title)] : [],
@@ -177,12 +181,13 @@ final readonly class ActionTarget implements JsonSerializable
                     ],
                     'additionalProperties' => false,
                 ],
-                // panel: {kind:'panel'} — no other fields.
+                // panel: {kind:'panel'} (+ size, omit-empty).
                 [
                     'type' => 'object',
                     'required' => ['kind'],
                     'properties' => [
                         'kind' => ['const' => 'panel'],
+                        'size' => ['$ref' => '#/$defs/Size'],
                     ],
                     'additionalProperties' => false,
                 ],

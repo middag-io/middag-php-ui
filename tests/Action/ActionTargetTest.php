@@ -90,6 +90,16 @@ final class ActionTargetTest extends TestCase
     }
 
     #[Test]
+    public function testPanelCarriesItsSizeWhenGiven(): void
+    {
+        $target = ActionTarget::panel(Size::ExtraLarge);
+
+        self::assertSame(['kind' => 'panel', 'size' => 'xl'], $target->jsonSerialize());
+        self::assertValidAgainst('ActionTarget', $target);
+        self::assertValidAgainst('ActionTarget', ActionTarget::panel());
+    }
+
+    #[Test]
     public function testModalCarriesItsBlocks(): void
     {
         $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);

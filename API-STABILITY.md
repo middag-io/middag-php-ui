@@ -146,7 +146,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 - `EmptyStateVariant` (the `empty_state` `data.variant`)
 - `TimestampFormat` (a `dense_table` column `timestampFormat`)
 - `ConditionalActionVariant` (a row action `variant`)
-- `Size` (the `size` of an `ActionTarget` of kind `modal`: a request the renderer may round to its nearest step)
+- `Size` (the `size` of an `ActionTarget` of kind `modal` or `panel`: a request the renderer may round to its nearest step)
 
 **(b) Closed control enums and discriminators.** The client matches these exhaustively, or the value decides what the client does with a request. The schema rejects an unknown value instead of guessing, so adding a value is a **MAJOR** change:
 

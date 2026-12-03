@@ -711,6 +711,9 @@
                     "properties": {
                         "kind": {
                             "const": "panel"
+                        },
+                        "size": {
+                            "$ref": "#/$defs/Size"
                         }
                     },
                     "additionalProperties": false
