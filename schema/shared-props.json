@@ -1803,7 +1803,8 @@
                             ]
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value: whole seconds (integer >= 0), or null when empty; props.units and props.defaultUnit are unit sizes in seconds."
                 },
                 {
                     "type": "object",
@@ -2278,7 +2279,8 @@
                             "$ref": "#/$defs/FieldPropsBase"
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value. richtext: an HTML fragment string, '' when empty; the client never injects the received HTML and the host sanitizes it when it stores it and when it outputs it. time: a 24-hour HH:mm string (a producer may send HH:mm:ss), '' when empty; no date, no time zone."
                 },
                 {
                     "type": "object",
@@ -2302,7 +2304,8 @@
                             "$ref": "#/$defs/OptionFieldProps"
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value: one string, the value of one of props.options; '' when empty. No free text and no remote search (that is entity_picker); a value outside options is kept and shown as is."
                 }
             ]
         },

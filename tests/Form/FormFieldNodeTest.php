@@ -140,4 +140,22 @@ final class FormFieldNodeTest extends TestCase
         // 23 closed branches mirroring the @middag-io/react field interfaces.
         self::assertCount(25, $schema['oneOf']);
     }
+
+    #[Test]
+    public function testValueFormatBranchesCarryADescription(): void
+    {
+        $described = [];
+        foreach (FormFieldNode::jsonSchema()['oneOf'] as $branch) {
+            if (!isset($branch['description'])) {
+                continue;
+            }
+
+            self::assertIsString($branch['description']);
+            self::assertNotSame('', $branch['description']);
+            $component = $branch['properties']['component'];
+            $described[] = $component['const'] ?? implode('|', $component['enum']);
+        }
+
+        self::assertSame(['duration', 'richtext|time', 'autocomplete'], $described);
+    }
 }

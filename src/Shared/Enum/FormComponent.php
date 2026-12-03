@@ -25,6 +25,9 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
  * slug, rating, date_range) and also carries the builder intents richtext,
  * time and autocomplete, which hosts emit verbatim as component values.
  *
+ * The value formats of these components are part of the wire contract:
+ * changing one is a MAJOR change.
+ *
  * @api
  */
 enum FormComponent: string
@@ -97,9 +100,25 @@ enum FormComponent: string
 
     case Header = 'header';
 
+    /**
+     * An HTML fragment string, e.g. `<p>Hi <strong>there</strong></p>`; `''`
+     * when empty. The client emits only the markup its editor produces and
+     * never injects the received HTML; the host sanitizes it when it stores it
+     * and when it outputs it.
+     */
     case Richtext = 'richtext';
 
+    /**
+     * A 24-hour `HH:mm` string; a producer may send `HH:mm:ss`, which the
+     * client shows as `HH:mm` and keeps until the user edits it; `''` when
+     * empty. No date, no time zone.
+     */
     case Time = 'time';
 
+    /**
+     * One string, the `value` of one of `props.options`; `''` when empty. No
+     * free text and no remote search (that is `entity_picker`). A value
+     * outside `options` is kept and shown as is.
+     */
     case Autocomplete = 'autocomplete';
 }
