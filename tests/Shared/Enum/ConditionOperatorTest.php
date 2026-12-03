@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Shared\Enum;
 
 use Middag\Ui\Form\FormCondition;
+use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\Enum\ConditionOperator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -78,16 +79,19 @@ final class ConditionOperatorTest extends TestCase
     }
 
     #[Test]
-    public function wireSubsetMatchesFormConditionOperators(): void
+    public function everyCaseIsAFormConditionOperator(): void
     {
-        $wire = [
-            ConditionOperator::Eq->value,
-            ConditionOperator::Neq->value,
-            ConditionOperator::In->value,
-            ConditionOperator::NotIn->value,
-        ];
+        $this->assertSame(
+            array_column(ConditionOperator::cases(), 'value'),
+            FormCondition::jsonSchema()['properties']['operator']['enum'],
+        );
+    }
 
-        $this->assertSame(FormCondition::jsonSchema()['properties']['operator']['enum'], $wire);
+    #[Test]
+    public function hasNoDefInThePublishedSchema(): void
+    {
+        $this->assertNotContains(ConditionOperator::class, SchemaRegistry::types());
+        $this->assertArrayNotHasKey('ConditionOperator', SchemaRegistry::defs());
     }
 
     #[Test]

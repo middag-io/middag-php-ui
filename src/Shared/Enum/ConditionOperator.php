@@ -18,10 +18,10 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 /**
  * Catalog of condition operators for form field visibility rules.
  *
- * Used to declare reactive conditions between form fields. The first four
- * cases (`Eq`, `Neq`, `In`, `NotIn`) are the wire subset: their values are
- * the values of {@see FormCondition}'s `operator`
- * (`equals`, `not_equals`, `in`, `not_in`).
+ * Used to declare reactive conditions between form fields. Every value of
+ * this catalogue is a valid {@see FormCondition} `operator` on the wire. The
+ * enum has no `$def` of its own in the published schema: `FormCondition`
+ * carries its values as an inline enum.
  *
  * @api
  */

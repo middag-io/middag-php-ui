@@ -28,6 +28,10 @@ final readonly class EditablePanelDescriptor implements EditablePanelDescriptorI
 {
     /**
      * @param HttpMethod $submitMethod Save method: post, put or patch
+     * @param int        $width        Exact drawer width in pixels, not a size
+     *                                 request. When the `ActionTarget` of kind
+     *                                 `panel` that opens the drawer carries a
+     *                                 `size`, that size prevails over this width
      *
      * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
      */

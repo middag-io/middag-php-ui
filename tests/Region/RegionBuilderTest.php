@@ -20,6 +20,7 @@ use Middag\Ui\Page\Tab;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Region\RegionBuilder;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -210,7 +211,7 @@ final class RegionBuilderTest extends TestCase
     public function testStatusStrip(): void
     {
         $builder = new RegionBuilder();
-        $builder->statusStrip('s', [], 'positive');
+        $builder->statusStrip('s', [], Tone::Warning);
 
         self::assertSame('status_strip', $builder->all()[0]->jsonSerialize()['type']);
     }

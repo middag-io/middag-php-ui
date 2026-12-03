@@ -66,7 +66,7 @@ enum FormComponent: string
 
     case Date = 'date';
 
-    case Datetime = 'datetime';
+    case DateTime = 'datetime';
 
     /**
      * Whole seconds (integer >= 0), or `null` when empty; `props.units` and

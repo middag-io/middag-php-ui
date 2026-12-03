@@ -21,6 +21,7 @@ use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\Tone;
 
 /**
  * Fluent region builder: one method per block type.
@@ -36,7 +37,7 @@ interface RegionBuilderInterface
     /**
      * @param array<int, mixed> $items
      */
-    public function statusStrip(string $key, array $items, ?string $tone = null, float|int|null $score = null): static;
+    public function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): static;
 
     /**
      * @param array<string, mixed> $data Extra data merged into the block payload

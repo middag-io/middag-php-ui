@@ -30,6 +30,7 @@ use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\FormComponent;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -218,13 +219,24 @@ final class BlockDataSchemaTest extends TestCase
     public function statusStripCarriesScore(): void
     {
         $items = [['key' => 'sla', 'label' => 'SLA', 'value' => '98%', 'tone' => 'success']];
-        $data = BlockBuilder::statusStrip('s', $items, 'success', 87)->jsonSerialize()['data'];
+        $data = BlockBuilder::statusStrip('s', $items, Tone::Success, 87)->jsonSerialize()['data'];
 
         self::assertSame(['items' => $items, 'tone' => 'success', 'score' => 87], $data);
         self::assertValidAgainst('StatusStripBlockData', $data);
         self::assertSame(['items' => $items], BlockBuilder::statusStrip('s', $items)->jsonSerialize()['data']);
         self::assertInvalidAgainst('StatusStripBlockData', ['items' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'tone' => 'red']]]);
         self::assertInvalidAgainst('StatusStripBlockData', ['items' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'appearance' => 'success']]]);
+    }
+
+    #[Test]
+    public function statusStripToneIsTheContainerAccentFromTone(): void
+    {
+        $defs = SchemaRegistry::defs();
+
+        self::assertSame(['$ref' => '#/$defs/Tone'], $defs['StatusStripBlockData']['properties']['tone']);
+        self::assertArrayNotHasKey('StatusStripTone', $defs);
+        self::assertValidAgainst('StatusStripBlockData', BlockBuilder::statusStrip('s', [], Tone::Info)->jsonSerialize()['data']);
+        self::assertInvalidAgainst('StatusStripBlockData', ['items' => [], 'tone' => 'positive']);
     }
 
     #[Test]
@@ -305,7 +317,6 @@ final class BlockDataSchemaTest extends TestCase
     {
         $expected = [
             'DeltaDirection' => ['positive', 'negative', 'neutral'],
-            'StatusStripTone' => ['success', 'warning', 'danger', 'neutral'],
             'EmptyStateVariant' => ['first_use', 'no_results', 'error', 'permission'],
             'TimestampFormat' => ['relative', 'datetime', 'date', 'time', 'iso'],
             'Tone' => ['neutral', 'info', 'success', 'warning', 'danger'],

@@ -17,6 +17,7 @@ use JsonSerializable;
 use Middag\Ui\Envelope\Contract\ContractEnvelopeInterface;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Schema\SchemaRegistry;
+use Middag\Ui\Shared\Enum\ConditionOperator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,16 @@ use ReflectionEnum;
 #[CoversClass(SchemaRegistry::class)]
 final class SchemaCoverageTest extends TestCase
 {
+    /**
+     * Backed enums with no `$def` of their own: their values reach the wire
+     * only as an inline enum of another `$def`, which the test below checks.
+     *
+     * @var array<class-string, array{string, string}> enum => [`$def`, property]
+     */
+    private const array INLINED_ENUMS = [
+        ConditionOperator::class => ['FormCondition', 'operator'],
+    ];
+
     #[Test]
     public function testEveryRegisteredTypeHasJsonSchema(): void
     {
@@ -78,6 +89,11 @@ final class SchemaCoverageTest extends TestCase
         $registered = array_values(SchemaRegistry::types());
 
         foreach ($this->wireEnums() as $fqcn) {
+            if (isset(self::INLINED_ENUMS[$fqcn])) {
+                self::assertNotContains($fqcn, $registered, $fqcn . ' is inlined, so it has no $def of its own.');
+
+                continue;
+            }
             self::assertContains(
                 $fqcn,
                 $registered,
@@ -87,6 +103,20 @@ final class SchemaCoverageTest extends TestCase
             self::assertTrue(
                 method_exists($fqcn, 'jsonSchema'),
                 $fqcn . ' must expose static jsonSchema() (use the ProvidesJsonSchema trait).',
+            );
+        }
+    }
+
+    #[Test]
+    public function testInlinedEnumsAreCarriedWholeByTheirDef(): void
+    {
+        $defs = SchemaRegistry::defs();
+
+        foreach (self::INLINED_ENUMS as $fqcn => [$def, $property]) {
+            self::assertSame(
+                array_column($fqcn::cases(), 'value'),
+                $defs[$def]['properties'][$property]['enum'] ?? null,
+                sprintf('%s.%s must enumerate every value of %s', $def, $property, $fqcn),
             );
         }
     }

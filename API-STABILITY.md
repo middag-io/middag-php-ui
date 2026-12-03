@@ -140,8 +140,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 - `ChartType`
 - `CardGridVariant` (the `card_grid` `data.variant` also takes any other string)
 - `DeltaDirection` (the `metric_card` `data.deltaDirection`)
-- `StatusStripTone` (the `status_strip` `data.tone`)
-- `Tone` (every semantic colour: status strip items, cell values, timeline entries, `statusMap` values, the `tone` of a `NavigationNode`)
+- `Tone` (every semantic colour: status strip items and the `status_strip` `data.tone` accent, cell values, timeline entries, `statusMap` values, the `tone` of a `NavigationNode`)
 - `Emphasis` (the `badgeEmphasis` of a `NavigationNode`)
 - `EmptyStateVariant` (the `empty_state` `data.variant`)
 - `TimestampFormat` (a `dense_table` column `timestampFormat`)
@@ -158,7 +157,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 
 | Where | Values | Group |
 |---|---|---|
-| `FormCondition.operator` | `equals`, `not_equals`, `in`, `not_in` | (b) closed to this set |
+| `FormCondition.operator` | every value of `ConditionOperator`: `equals`, `not_equals`, `in`, `not_in`, `gt`, `gte`, `lt`, `lte`, `truthy`, `falsy`, `exists`, `empty`, `matches` | (b) |
 | `FormPanelBlockData.method` | `post`, `put`, `patch` | (b) |
 | `EditablePanelDescriptor.submitMethod` | `post`, `put`, `patch` | (b) |
 | `EmptyStateBlockData` `cta.method` | `get`, `post` | (b) |
@@ -172,13 +171,13 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `CardGridColumnDef.kind` | `text`, `status`, `badge`, `boolean`, `timestamp`, `number` | (a) |
 | `DetailPanelFieldDef.kind` | `text`, `status`, `timestamp`, `boolean`, `link`, `code`, `email` | (a) |
 
-`FormCondition.operator` is the narrow set a client evaluates in the browser. It does not grow in a MINOR, and its values are those of the `Eq`, `Neq`, `In` and `NotIn` cases of the server-side `ConditionOperator`.
+`FormCondition.operator` takes every value of the server-side `ConditionOperator` catalogue, so a condition built on the server keeps its operator on the client. The set grows only with `ConditionOperator`, in a MAJOR. `FormCondition.value` is a string or a list of strings, so a server value of another type is sent as a string. Its meaning depends on the operator: `equals` and `not_equals` take the string to compare with; `in` and `not_in` take a list of strings; `gt`, `gte`, `lt` and `lte` take a numeric string, and the client compares both sides as numbers; `truthy`, `falsy`, `exists` and `empty` take no operand, so the client ignores `value` and the server sends `""`; `matches` takes a regular expression in ECMAScript (JavaScript `RegExp`) syntax, without delimiters or flags.
 
 Removing or renaming a value is a **MAJOR** change in every group.
 
 ### Naming of visual vocabularies
 
-Each word names one concept, with one shared `$def`: `intent` is the emphasis or risk of a control the user acts on (`ActionIntent`: action buttons, confirmation dialogs); `tone` is the semantic colour of a state shown to the user (`Tone`); `level` is the severity of feedback (`NotificationLevel`, which keeps `error`); `variant` is which component or shape renders the data (`ColumnVariant`, `CardGridVariant`, `EmptyStateVariant`, `ConditionalActionVariant`); `size` is a dimension request the renderer rounds (`Size`); `badgeEmphasis` is how strongly a navigation badge stands out (`Emphasis`). A new key carrying one of these concepts uses that word and the shared `$def`; the schema has no inline colour enum. Composite wire values are snake_case. `ChartSeries.color` is a CSS token for a series, not a tone. A test checks these rules.
+Each word names one concept, with one shared `$def`: `intent` is the emphasis or risk of a control the user acts on (`ActionIntent`: action buttons, confirmation dialogs); `tone` is the semantic colour of a state shown to the user (`Tone`); `level` is the severity of feedback (`NotificationLevel`, which keeps `error`); `variant` is which component or shape renders the data (`ColumnVariant`, `CardGridVariant`, `EmptyStateVariant`, `ConditionalActionVariant`); `size` is a dimension request the renderer rounds (`Size`), except the `size` of a `FileValue`, which is a byte count (an integer); `badgeEmphasis` is how strongly a navigation badge stands out (`Emphasis`). A new key carrying one of these concepts uses that word and the shared `$def`; the schema has no inline colour enum. Composite wire values are snake_case. `ChartSeries.color` is a CSS token for a series, not a tone. The `width` of `EditablePanelDescriptor` and `InspectorDescriptor` is an exact width in pixels, not a size request; for a drawer opened by an `ActionTarget` of kind `panel`, that action's `size`, when present, prevails over `EditablePanelDescriptor.width`. A test checks these rules.
 
 ### PHP enums outside the wire policy
 
@@ -188,7 +187,7 @@ The `@api` enums below are not reached by any `$ref` of the published schema, so
 |---|---|---|
 | `Shared\Enum\FieldType` | input catalogue | The field types a `FieldDefinition` is built from. A new type adds a choice for callers and does not change what existing values mean. |
 | `Shared\Enum\FormComponent` | input catalogue | The component names a `FormFieldNode` emits. On the wire it is `FormFieldNode.component`, group (a) of the inline enums. |
-| `Shared\Enum\ConditionOperator` | control | The operator of a server-side `Condition`. The code that evaluates a condition matches every operator, so a new one changes the result of rules it cannot read. |
+| `Shared\Enum\ConditionOperator` | control | The operator of a server-side `Condition`. The code that evaluates a condition matches every operator, so a new one changes the result of rules it cannot read. It has no `$def` in the published schema; its values reach the wire only as the inline enum of `FormCondition.operator`. |
 | `Shared\Enum\RenderTarget` | control | Selects the output medium of a `FormRendererInterface` adapter (`html` or `props`). A new medium needs a new kind of adapter and a new branch in every caller that picks one. |
 | `Shared\Enum\ActionTargetKind` | control | The PHP side of `ActionTarget.kind`, group (b) above: one schema branch per kind. |
 
@@ -233,7 +232,7 @@ A shape leaves this list in a MINOR, together with a first-party client that rea
 | `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\Tone`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
-| `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\StatusStripTone`, `Shared\Enum\Tone` |
+| `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\Tone` (the items and the strip `tone`) |
 | `detail_panel` | `Block\DetailPanelBlockData` | `Block\DetailPanelSectionDef`, `Block\DetailPanelFieldDef` |
 | `activity_timeline` | `Block\ActivityTimelineBlockData` | `Block\ActivityTimelineEntry`, `Shared\Enum\Tone` |
 | `markdown_panel` | `Block\MarkdownPanelBlockData` | |

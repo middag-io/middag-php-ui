@@ -19,6 +19,7 @@ use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\Tone;
 
 /**
  * Static factory for creating BlockDescriptor instances.
@@ -147,14 +148,15 @@ class BlockBuilder
     /**
      * Build a status-strip block.
      *
-     * `$score` is the optional overall score the strip shows next to its items.
+     * `$tone` is the optional accent of the whole strip. `$score` is the
+     * optional overall score the strip shows next to its items.
      */
-    public static function statusStrip(string $key, array $items, ?string $tone = null, float|int|null $score = null): BlockDescriptor
+    public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'status_strip',
             key: $key,
-            data: array_filter(['items' => $items, 'tone' => $tone, 'score' => $score], static fn (array|float|int|string|null $v): bool => $v !== null),
+            data: array_filter(['items' => $items, 'tone' => $tone?->value, 'score' => $score], static fn (array|float|int|string|null $v): bool => $v !== null),
         );
     }
 

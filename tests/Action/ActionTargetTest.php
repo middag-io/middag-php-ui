@@ -14,6 +14,8 @@ namespace Middag\Ui\Tests\Action;
 
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockDescriptor;
+use Middag\Ui\Page\Contract\PageBuilderInterface;
+use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\Size;
@@ -22,6 +24,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 
 /**
  * @internal
@@ -198,5 +201,18 @@ final class ActionTargetTest extends TestCase
     public function testSchemaRejectsExternalFalseSinceOnlyTrueIsEmitted(): void
     {
         $this->assertInvalidAgainst('ActionTarget', ['kind' => 'link', 'href' => '/x', 'external' => false]);
+    }
+
+    #[Test]
+    public function panelSizePrecedenceOverThePageWidthIsDocumentedOnEveryEntryPoint(): void
+    {
+        $panel = (string) (new ReflectionMethod(ActionTarget::class, 'panel'))->getDocComment();
+        self::assertStringContainsString('prevails over the page `editablePanel` width', $panel);
+        self::assertStringContainsString('without it the drawer uses that width', $panel);
+
+        foreach ([PageBuilder::class, PageBuilderInterface::class] as $class) {
+            $doc = (string) (new ReflectionMethod($class, 'editablePanel'))->getDocComment();
+            self::assertStringContainsString('`ActionTarget::panel()` size, when present, prevails over it', $doc, $class);
+        }
     }
 }

@@ -23,6 +23,9 @@ use Middag\Ui\Region\PollConfig;
  */
 final readonly class InspectorDescriptor implements InspectorDescriptorInterface
 {
+    /**
+     * @param int $width Exact panel width in pixels, not a size request
+     */
     public function __construct(
         public string $endpoint,
         public int $width = 440,

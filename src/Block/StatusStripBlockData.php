@@ -16,6 +16,9 @@ namespace Middag\Ui\Block;
  * The `data` of a `status_strip` block: its `items`, with an optional overall
  * `score` and `tone`.
  *
+ * `tone` is the accent of the whole strip (the container), from the shared
+ * `Tone` vocabulary; each item carries its own `tone` too.
+ *
  * A schema-only value shape (no instances): it types block data for schema
  * consumers. {@see BlockBuilder} keeps taking plain arrays.
  *
@@ -37,7 +40,7 @@ final class StatusStripBlockData
             'required' => ['items'],
             'properties' => [
                 'score' => ['type' => 'number'],
-                'tone' => ['$ref' => '#/$defs/StatusStripTone'],
+                'tone' => ['$ref' => '#/$defs/Tone'],
                 'items' => [
                     'type' => 'array',
                     'items' => ['$ref' => '#/$defs/StatusStripItem'],

@@ -12,7 +12,9 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Shared\Enum;
 
+use Middag\Ui\Shared\Enum\FieldType;
 use Middag\Ui\Shared\Enum\FormComponent;
+use Middag\Ui\Shared\Enum\ValueFormat;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -67,6 +69,19 @@ final class FormComponentTest extends TestCase
         $this->assertSame('richtext', FormComponent::Richtext->value);
         $this->assertSame('time', FormComponent::Time->value);
         $this->assertSame('autocomplete', FormComponent::Autocomplete->value);
+    }
+
+    #[Test]
+    public function datetimeCaseHasTheSameNameInEveryEnumThatCarriesIt(): void
+    {
+        // `datetime` is spelled DateTime in FieldType, FormComponent and
+        // ValueFormat alike; the wire value stays `datetime`.
+        $this->assertSame(FormComponent::DateTime, FormComponent::from('datetime'));
+        $this->assertSame(FieldType::DateTime, FieldType::from('datetime'));
+        $this->assertSame(ValueFormat::DateTime, ValueFormat::from('datetime'));
+        $this->assertSame('DateTime', FormComponent::from('datetime')->name);
+        $this->assertSame('DateTime', FieldType::from('datetime')->name);
+        $this->assertSame('DateTime', ValueFormat::from('datetime')->name);
     }
 
     #[Test]

@@ -54,7 +54,7 @@ interface PageBuilderInterface
      * @param string      $endpoint       GET endpoint with `{id}` placeholder
      * @param null|string $submitEndpoint Save endpoint with `{id}`; defaults to $endpoint
      * @param HttpMethod  $submitMethod   Save method (post | put | patch)
-     * @param int         $width          Panel width in pixels
+     * @param int         $width          Panel width in pixels; a row action's `ActionTarget::panel()` size, when present, prevails over it
      *
      * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
      */

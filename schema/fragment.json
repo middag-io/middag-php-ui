@@ -2484,7 +2484,16 @@
                         "equals",
                         "not_equals",
                         "in",
-                        "not_in"
+                        "not_in",
+                        "gt",
+                        "gte",
+                        "lt",
+                        "lte",
+                        "truthy",
+                        "falsy",
+                        "exists",
+                        "empty",
+                        "matches"
                     ]
                 },
                 "value": {
@@ -3311,7 +3320,7 @@
                     "type": "number"
                 },
                 "tone": {
-                    "$ref": "#/$defs/StatusStripTone"
+                    "$ref": "#/$defs/Tone"
                 },
                 "items": {
                     "type": "array",
@@ -3879,15 +3888,6 @@
                 "permission"
             ]
         },
-        "StatusStripTone": {
-            "type": "string",
-            "enum": [
-                "success",
-                "warning",
-                "danger",
-                "neutral"
-            ]
-        },
         "Tone": {
             "type": "string",
             "enum": [
@@ -3930,24 +3930,6 @@
                 "link_group",
                 "annotated",
                 "progress"
-            ]
-        },
-        "ConditionOperator": {
-            "type": "string",
-            "enum": [
-                "equals",
-                "not_equals",
-                "in",
-                "not_in",
-                "gt",
-                "gte",
-                "lt",
-                "lte",
-                "truthy",
-                "falsy",
-                "exists",
-                "empty",
-                "matches"
             ]
         },
         "FieldType": {

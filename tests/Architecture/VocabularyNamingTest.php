@@ -28,6 +28,9 @@ use PHPUnit\Framework\TestCase;
  *   (except the theme mode of `SharedTheme`) or `color` (except the free CSS
  *   colour of a `ChartSeries`).
  * - Every string value of an `enum` or a `const` is snake_case.
+ * - A `width` is an exact width in pixels, only on the page-level drawers
+ *   (`EditablePanelDescriptor`, `InspectorDescriptor`); a dimension request
+ *   is a `size` with `$ref` `Size`, except the byte count of a `FileValue`.
  *
  * @internal
  */
@@ -38,13 +41,19 @@ final class VocabularyNamingTest extends TestCase
     private const array COLOUR_WORDS = ['danger', 'destructive', 'success', 'neutral'];
 
     /** `$defs` whose own enum may carry a semantic colour word. */
-    private const array COLOUR_VOCABULARY_DEFS = ['Tone', 'StatusStripTone', 'ActionIntent', 'NotificationLevel', 'DeltaDirection'];
+    private const array COLOUR_VOCABULARY_DEFS = ['Tone', 'ActionIntent', 'NotificationLevel', 'DeltaDirection'];
 
     /** `$defs` allowed to declare each property name, per property name. */
     private const array PROPERTY_OWNERS = [
         'appearance' => ['SharedTheme'],
         'color' => ['ChartSeries'],
     ];
+
+    /** `$defs` whose `width` is an exact width in pixels (an integer). */
+    private const array PIXEL_WIDTH_DEFS = ['EditablePanelDescriptor', 'InspectorDescriptor'];
+
+    /** `$def` paths whose `size` is a byte count (an integer), not a `Size`. */
+    private const array BYTE_COUNT_SIZE_PATHS = ['FileValue/oneOf/1'];
 
     private const string SNAKE_CASE = '/^[a-z0-9]+(_[a-z0-9]+)*$/';
 
@@ -96,6 +105,73 @@ final class VocabularyNamingTest extends TestCase
         }
 
         self::assertSame([], $violations, implode("\n", $violations));
+    }
+
+    #[Test]
+    public function widthIsAnExactPixelWidthOnlyOnThePageDrawers(): void
+    {
+        $owners = [];
+        foreach ($this->propertyNames() as [$def, $path, $name]) {
+            if ($name === 'width') {
+                $owners[] = $def . $path;
+            }
+        }
+
+        sort($owners);
+
+        self::assertSame(self::PIXEL_WIDTH_DEFS, $owners, 'a dimension request is a "size" with {"$ref": "#/$defs/Size"}');
+
+        $defs = SchemaRegistry::defs();
+        foreach (self::PIXEL_WIDTH_DEFS as $def) {
+            self::assertSame(['type' => 'integer'], $defs[$def]['properties']['width'], $def . '.width');
+        }
+    }
+
+    #[Test]
+    public function sizeIsASizeRequestExceptTheFileByteCount(): void
+    {
+        $defs = SchemaRegistry::defs();
+        $violations = [];
+        $byteCounts = [];
+
+        foreach ($this->propertyNames() as [$def, $path, $name]) {
+            if ($name !== 'size') {
+                continue;
+            }
+
+            $schema = $this->at($defs[$def], $path)['properties']['size'] ?? null;
+            if (in_array($def . $path, self::BYTE_COUNT_SIZE_PATHS, true)) {
+                $byteCounts[] = $def . $path;
+                self::assertSame(['type' => 'integer'], $schema, $def . $path . '.size is a byte count');
+
+                continue;
+            }
+
+            if ($schema !== ['$ref' => '#/$defs/Size']) {
+                $violations[] = sprintf('%s%s: property "size" must be {"$ref": "#/$defs/Size"}', $def, $path);
+            }
+        }
+
+        self::assertSame([], $violations, implode("\n", $violations));
+        self::assertSame(self::BYTE_COUNT_SIZE_PATHS, $byteCounts, 'a byte-count exception no longer exists: drop it from the allowlist and API-STABILITY.md');
+    }
+
+    /**
+     * The node at a JSON pointer (as built by {@see collect()}) inside a `$def`.
+     *
+     * @param array<mixed> $schema
+     *
+     * @return array<mixed>
+     */
+    private function at(array $schema, string $path): array
+    {
+        $node = $schema;
+        foreach (array_filter(explode('/', $path), static fn (string $s): bool => $s !== '') as $segment) {
+            self::assertIsArray($node[$segment] ?? null, 'bad pointer ' . $path);
+            $node = $node[$segment];
+        }
+
+        return $node;
     }
 
     /**

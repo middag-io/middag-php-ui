@@ -80,6 +80,9 @@ final readonly class ActionTarget implements JsonSerializable
      * Open the editable side panel for the acting row. The panel's data source
      * is the page-level `editablePanel` config, keyed by the row id.
      *
+     * `$size`, when present, prevails over the page `editablePanel` width for
+     * this action; without it the drawer uses that width.
+     *
      * @param null|Size $size a size request the renderer may round to its nearest step
      */
     public static function panel(?Size $size = null): self

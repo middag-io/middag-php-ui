@@ -86,7 +86,6 @@ use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\ConditionalActionVariant;
-use Middag\Ui\Shared\Enum\ConditionOperator;
 use Middag\Ui\Shared\Enum\DeltaDirection;
 use Middag\Ui\Shared\Enum\Emphasis;
 use Middag\Ui\Shared\Enum\EmptyStateVariant;
@@ -99,7 +98,6 @@ use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\Enum\RegionUpdateMode;
 use Middag\Ui\Shared\Enum\RenderTarget;
 use Middag\Ui\Shared\Enum\Size;
-use Middag\Ui\Shared\Enum\StatusStripTone;
 use Middag\Ui\Shared\Enum\ThemeMode;
 use Middag\Ui\Shared\Enum\TimestampFormat;
 use Middag\Ui\Shared\Enum\Tone;
@@ -250,12 +248,10 @@ final class SchemaRegistry
         'DeltaDirection' => DeltaDirection::class,
         'Emphasis' => Emphasis::class,
         'EmptyStateVariant' => EmptyStateVariant::class,
-        'StatusStripTone' => StatusStripTone::class,
         'Tone' => Tone::class,
         'TimestampFormat' => TimestampFormat::class,
         'ChartType' => ChartType::class,
         'ColumnVariant' => ColumnVariant::class,
-        'ConditionOperator' => ConditionOperator::class,
         'FieldType' => FieldType::class,
         'FilterType' => FilterType::class,
         'FormComponent' => FormComponent::class,
