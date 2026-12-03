@@ -735,7 +735,7 @@
                             "$ref": "#/$defs/Label"
                         },
                         "size": {
-                            "$ref": "#/$defs/ModalSize"
+                            "$ref": "#/$defs/Size"
                         }
                     },
                     "additionalProperties": false
@@ -4078,15 +4078,6 @@
                 "delete"
             ]
         },
-        "ModalSize": {
-            "type": "string",
-            "enum": [
-                "sm",
-                "md",
-                "lg",
-                "full"
-            ]
-        },
         "NotificationLevel": {
             "type": "string",
             "enum": [
@@ -4112,6 +4103,17 @@
             "enum": [
                 "html",
                 "props"
+            ]
+        },
+        "Size": {
+            "type": "string",
+            "enum": [
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
             ]
         },
         "ThemeMode": {

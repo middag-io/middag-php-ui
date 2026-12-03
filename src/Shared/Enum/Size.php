@@ -15,25 +15,27 @@ namespace Middag\Ui\Shared\Enum;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * How wide a modal opened by an ActionTarget asks to be.
+ * A size a renderer may round to its nearest step; a request, not a measurement.
  *
- * A request, not a measurement: the contract carries no pixels, because what a
- * size means is the renderer's to decide. The catalog exists because the first
- * real content modal — a reference guide whose body is mostly tables — does not
- * fit a confirmation-sized dialog, and the alternative was the consumer
- * shipping CSS to widen someone else's component.
+ * The contract carries no pixels here, because what a size means is the
+ * renderer's to decide: a renderer with fewer steps rounds to the nearest one
+ * it has.
  *
  * @api
  */
-enum ModalSize: string
+enum Size: string
 {
     use ProvidesJsonSchema;
+
+    case ExtraSmall = 'xs';
 
     case Small = 'sm';
 
     case Medium = 'md';
 
     case Large = 'lg';
+
+    case ExtraLarge = 'xl';
 
     case Full = 'full';
 }

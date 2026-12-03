@@ -16,7 +16,7 @@ use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
-use Middag\Ui\Shared\Enum\ModalSize;
+use Middag\Ui\Shared\Enum\Size;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -114,10 +114,21 @@ final class ActionTargetTest extends TestCase
     #[Test]
     public function testModalCarriesTitleAndSize(): void
     {
-        $payload = ActionTarget::modal([], 'Quick guide', ModalSize::Large)->jsonSerialize();
+        $payload = ActionTarget::modal([], 'Quick guide', Size::Large)->jsonSerialize();
 
         self::assertSame('Quick guide', $payload['title']);
         self::assertSame('lg', $payload['size']);
+    }
+
+    #[Test]
+    public function testModalTakesTheExtraSmallAndExtraLargeSteps(): void
+    {
+        $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
+
+        self::assertSame('xs', ActionTarget::modal([], null, Size::ExtraSmall)->jsonSerialize()['size']);
+        self::assertSame('xl', ActionTarget::modal([], null, Size::ExtraLarge)->jsonSerialize()['size']);
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], null, Size::ExtraSmall));
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], null, Size::ExtraLarge));
     }
 
     #[Test]
@@ -126,7 +137,7 @@ final class ActionTargetTest extends TestCase
         $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
 
         self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block]));
-        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], 'Quick guide', ModalSize::Large));
+        self::assertValidAgainst('ActionTarget', ActionTarget::modal([$block], 'Quick guide', Size::Large));
     }
 
     #[Test]

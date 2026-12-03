@@ -94,10 +94,10 @@ use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\FragmentKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
-use Middag\Ui\Shared\Enum\ModalSize;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\Enum\RegionUpdateMode;
 use Middag\Ui\Shared\Enum\RenderTarget;
+use Middag\Ui\Shared\Enum\Size;
 use Middag\Ui\Shared\Enum\StatusIntent;
 use Middag\Ui\Shared\Enum\StatusStripTone;
 use Middag\Ui\Shared\Enum\ThemeMode;
@@ -259,10 +259,10 @@ final class SchemaRegistry
         'FormComponent' => FormComponent::class,
         'FragmentKind' => FragmentKind::class,
         'HttpMethod' => HttpMethod::class,
-        'ModalSize' => ModalSize::class,
         'NotificationLevel' => NotificationLevel::class,
         'RegionUpdateMode' => RegionUpdateMode::class,
         'RenderTarget' => RenderTarget::class,
+        'Size' => Size::class,
         'ThemeMode' => ThemeMode::class,
         'ValueFormat' => ValueFormat::class,
     ];
