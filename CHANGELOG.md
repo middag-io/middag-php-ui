@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0-rc.6](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.5...v2.0.0-rc.6) (2026-12-03)
+
+
+### Features
+
+* let emptyState() set the block title ([baa14b1](https://github.com/middag-io/middag-php-ui/commit/baa14b1e8af5ca9d243cb7dc2b347a27c9f5bdb0))
+
+
+### Documentation
+
+* add UPGRADING.md with the clean cut at 2.0.0 ([5c0c944](https://github.com/middag-io/middag-php-ui/commit/5c0c944fe1f40c60d4ef11807951b68e02dc8cef))
+* say that a client may reject an envelope by its version ([3178d8e](https://github.com/middag-io/middag-php-ui/commit/3178d8ec008ccd224b4d354e8a7e8171bea67a81))
+
 ## [2.0.0-rc.5](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.4...v2.0.0-rc.5) (2026-12-03)
 
 
