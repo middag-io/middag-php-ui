@@ -14,6 +14,8 @@ namespace Middag\Ui\Tests\Navigation;
 
 use InvalidArgumentException;
 use Middag\Ui\Navigation\NavigationNode;
+use Middag\Ui\Shared\Enum\Emphasis;
+use Middag\Ui\Shared\Enum\Tone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -160,8 +162,8 @@ final class NavigationNodeTest extends TestCase
         $node = new NavigationNode(key: 'home', label: 'Home');
 
         self::assertNull($node->entityType);
-        self::assertNull($node->badgeVariant);
-        self::assertNull($node->statusColor);
+        self::assertNull($node->badgeEmphasis);
+        self::assertNull($node->tone);
         self::assertNull($node->target);
         self::assertSame('{"key":"home","label":"Home"}', json_encode($node));
     }
@@ -174,26 +176,31 @@ final class NavigationNodeTest extends TestCase
             label: 'Inbox',
             badge: '3',
             entityType: 'course',
-            badgeVariant: 'alert',
-            statusColor: 'green',
+            badgeEmphasis: Emphasis::Strong,
+            tone: Tone::Success,
             target: '_blank',
         );
 
         self::assertSame(
-            '{"key":"inbox","label":"Inbox","badge":"3","entityType":"course","badgeVariant":"alert",'
-            . '"statusColor":"green","target":"_blank"}',
+            '{"key":"inbox","label":"Inbox","badge":"3","entityType":"course","badgeEmphasis":"strong",'
+            . '"tone":"success","target":"_blank"}',
             json_encode($node),
         );
     }
 
     #[Test]
-    public function testSchemaTypesTheNewFieldsAsOpenStrings(): void
+    public function testSchemaTypesTheNewFields(): void
     {
         $properties = NavigationNode::jsonSchema()['properties'];
 
-        foreach (['entityType', 'badgeVariant', 'statusColor', 'target'] as $field) {
+        foreach (['entityType', 'target'] as $field) {
             self::assertSame(['type' => 'string'], $properties[$field]);
         }
+
+        self::assertSame(['$ref' => '#/$defs/Emphasis'], $properties['badgeEmphasis']);
+        self::assertSame(['$ref' => '#/$defs/Tone'], $properties['tone']);
+        self::assertArrayNotHasKey('badgeVariant', $properties);
+        self::assertArrayNotHasKey('statusColor', $properties);
     }
 
     #[Test]

@@ -851,11 +851,11 @@
                 "entityType": {
                     "type": "string"
                 },
-                "badgeVariant": {
-                    "type": "string"
+                "badgeEmphasis": {
+                    "$ref": "#/$defs/Emphasis"
                 },
-                "statusColor": {
-                    "type": "string"
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "target": {
                     "type": "string"
@@ -3858,6 +3858,13 @@
                 "positive",
                 "negative",
                 "neutral"
+            ]
+        },
+        "Emphasis": {
+            "type": "string",
+            "enum": [
+                "subtle",
+                "strong"
             ]
         },
         "EmptyStateVariant": {

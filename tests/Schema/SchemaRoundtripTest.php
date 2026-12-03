@@ -38,9 +38,11 @@ use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Region\RegionUpdate;
 use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\Enum\ActionIntent;
+use Middag\Ui\Shared\Enum\Emphasis;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\Enum\ThemeMode;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\Enum\ValueFormat;
 use Middag\Ui\Shared\ValueObject\FlashMessages;
 use Middag\Ui\Shared\ValueObject\Identity;
@@ -235,7 +237,7 @@ final class SchemaRoundtripTest extends TestCase
     public function testSharedPropsSlots(): void
     {
         $this->assertValidAgainst('NavigationTree', new NavigationTree(
-            tree: [new NavigationNode(key: 'a', label: 'A', entityType: 'course', badgeVariant: 'count', statusColor: 'red', target: '_blank')],
+            tree: [new NavigationNode(key: 'a', label: 'A', entityType: 'course', badgeEmphasis: Emphasis::Subtle, tone: Tone::Danger, target: '_blank')],
             activeKey: 'a',
         ));
         $this->assertValidAgainst('SharedAuth', new SharedAuth(new Identity(id: '1', name: 'Ana', roles: ['admin']), ['x:view'], '/out'));

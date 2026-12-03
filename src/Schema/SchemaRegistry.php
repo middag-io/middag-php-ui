@@ -88,6 +88,7 @@ use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\ConditionalActionVariant;
 use Middag\Ui\Shared\Enum\ConditionOperator;
 use Middag\Ui\Shared\Enum\DeltaDirection;
+use Middag\Ui\Shared\Enum\Emphasis;
 use Middag\Ui\Shared\Enum\EmptyStateVariant;
 use Middag\Ui\Shared\Enum\FieldType;
 use Middag\Ui\Shared\Enum\FilterType;
@@ -247,6 +248,7 @@ final class SchemaRegistry
         'CardGridVariant' => CardGridVariant::class,
         'ConditionalActionVariant' => ConditionalActionVariant::class,
         'DeltaDirection' => DeltaDirection::class,
+        'Emphasis' => Emphasis::class,
         'EmptyStateVariant' => EmptyStateVariant::class,
         'StatusStripTone' => StatusStripTone::class,
         'Tone' => Tone::class,
