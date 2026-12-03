@@ -29,7 +29,7 @@
                 "fullname": "Welcome",
                 "status": {
                     "label": "Active",
-                    "appearance": "success"
+                    "tone": "success"
                 },
                 "trigger": "Form submitted",
                 "href": "/app/workflow/7/edit"
@@ -39,7 +39,7 @@
                 "fullname": "Draft",
                 "status": {
                     "label": "Draft",
-                    "appearance": "neutral"
+                    "tone": "neutral"
                 },
                 "trigger": "—",
                 "href": "/app/workflow/8/edit"

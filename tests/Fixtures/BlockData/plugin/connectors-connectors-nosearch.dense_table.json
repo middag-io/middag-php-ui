@@ -30,16 +30,16 @@
                 "variant": "status",
                 "sortable": true,
                 "statusMap": {
-                    "unconfigured": "secondary",
-                    "não configurado": "secondary",
-                    "configured": "secondary",
-                    "configurado": "secondary",
+                    "unconfigured": "neutral",
+                    "não configurado": "neutral",
+                    "configured": "neutral",
+                    "configurado": "neutral",
                     "connected": "success",
                     "conectado": "success",
                     "degraded": "warning",
                     "degradado": "warning",
-                    "disconnected": "destructive",
-                    "desconectado": "destructive"
+                    "disconnected": "danger",
+                    "desconectado": "danger"
                 }
             },
             {

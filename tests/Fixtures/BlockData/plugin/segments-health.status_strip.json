@@ -11,12 +11,12 @@
             {
                 "label": "Cache",
                 "value": "Expired",
-                "appearance": "warning"
+                "tone": "warning"
             },
             {
                 "label": "Last evaluation",
                 "value": "Never",
-                "appearance": "danger"
+                "tone": "danger"
             }
         ]
     }

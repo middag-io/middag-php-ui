@@ -35,7 +35,7 @@
                 "nodeCode": "formulario_enviado",
                 "status": {
                     "label": "Completed",
-                    "appearance": "success"
+                    "tone": "success"
                 },
                 "input": "",
                 "output": "{\n    \"name\": \"Student\"\n}",
@@ -45,7 +45,7 @@
                 "nodeCode": "enviar_email",
                 "status": {
                     "label": "Failed",
-                    "appearance": "danger"
+                    "tone": "danger"
                 },
                 "input": "{\n    \"to\": \"\"\n}",
                 "output": "",

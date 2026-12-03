@@ -21,7 +21,7 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
  * `format` says how to render a scalar (a date as `dd/mm`, a number as
  * currency) and the client resolves it through `Intl`; `variant` says which
  * CELL COMPONENT receives the value, and several of them read a structured
- * value rather than a scalar — `rich_status` takes `{label, appearance}`,
+ * value rather than a scalar — `rich_status` takes `{label, tone}`,
  * `annotated` and `progress` take their own shapes.
  *
  * The renderer is what the React `DenseTableBlock` reads off each column
@@ -48,7 +48,7 @@ enum ColumnVariant: string
 
     case Link = 'link';
 
-    /** Pill from a `{label, appearance}` value — colour decoupled from the (translatable) text. */
+    /** Pill from a `{label, tone}` value — colour decoupled from the (translatable) text. */
     case RichStatus = 'rich_status';
 
     case Html = 'html';

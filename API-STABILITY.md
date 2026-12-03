@@ -141,9 +141,9 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 - `CardGridVariant` (the `card_grid` `data.variant` also takes any other string)
 - `DeltaDirection` (the `metric_card` `data.deltaDirection`)
 - `StatusStripTone` (the `status_strip` `data.tone`)
+- `Tone` (every semantic colour: status strip items, cell values, timeline entries, `statusMap` values)
 - `EmptyStateVariant` (the `empty_state` `data.variant`)
 - `TimestampFormat` (a `dense_table` column `timestampFormat`)
-- `StatusIntent` (the values of a `dense_table` column `statusMap`)
 - `ConditionalActionVariant` (a row action `variant`)
 - `Size` (the `size` of an `ActionTarget` of kind `modal`: a request the renderer may round to its nearest step)
 
@@ -170,8 +170,6 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `DenseTableFilterDef.type` | `select`, `multiselect`, `date_range` | (a) |
 | `CardGridColumnDef.kind` | `text`, `status`, `badge`, `boolean`, `timestamp`, `number` | (a) |
 | `DetailPanelFieldDef.kind` | `text`, `status`, `timestamp`, `boolean`, `link`, `code`, `email` | (a) |
-| `StatusStripItem.appearance`, `RichStatusValue.appearance`, `AnnotatedValue.appearance`, `ProgressValue.appearance` | `success`, `warning`, `danger`, `info`, `neutral` | (a) |
-| `ActivityTimelineEntry.color` | `success`, `info`, `warning`, `destructive`, `neutral` | (a) |
 
 `FormCondition.operator` is the narrow set a client evaluates in the browser. It does not grow in a MINOR, and it is not the server-side `ConditionOperator`, which never reaches the wire.
 
@@ -227,12 +225,12 @@ A shape leaves this list in a MINOR, together with a first-party client that rea
 | Block `type` | Payload `$def` | Nested `$defs` |
 |---|---|---|
 | `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` (`@internal`, see below) |
-| `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\StatusIntent`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
+| `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\Tone`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
-| `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\StatusStripTone` |
+| `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\StatusStripTone`, `Shared\Enum\Tone` |
 | `detail_panel` | `Block\DetailPanelBlockData` | `Block\DetailPanelSectionDef`, `Block\DetailPanelFieldDef` |
-| `activity_timeline` | `Block\ActivityTimelineBlockData` | `Block\ActivityTimelineEntry` |
+| `activity_timeline` | `Block\ActivityTimelineBlockData` | `Block\ActivityTimelineEntry`, `Shared\Enum\Tone` |
 | `markdown_panel` | `Block\MarkdownPanelBlockData` | |
 | `card_grid` | `Block\CardGridBlockData` | `Block\CardGridColumnDef`, `Shared\Enum\CardGridVariant` |
 | `link_list` | `Block\LinkListBlockData` | `Block\LinkListItem` |
@@ -246,7 +244,7 @@ Multi-step forms are outside the support promise. `Form\FormStep` is `@internal`
 
 Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Action\ConditionalAction` (row actions: an `Action` plus `variant` (`Shared\Enum\ConditionalActionVariant`), `visible_when`, `disabled_when`, `loading_when` and `disabled_reason_field`; a plain `Action` is a valid `ConditionalAction`).
 
-These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (appearances, colors, kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
+These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
 
 The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`.
 

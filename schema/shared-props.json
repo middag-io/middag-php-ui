@@ -2833,7 +2833,7 @@
                         {
                             "type": "object",
                             "additionalProperties": {
-                                "$ref": "#/$defs/StatusIntent"
+                                "$ref": "#/$defs/Tone"
                             }
                         },
                         {
@@ -3081,20 +3081,14 @@
             "type": "object",
             "required": [
                 "label",
-                "appearance"
+                "tone"
             ],
             "properties": {
                 "label": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "icon": {
                     "type": "string"
@@ -3115,14 +3109,14 @@
                     "type": "object",
                     "required": [
                         "label",
-                        "color"
+                        "tone"
                     ],
                     "properties": {
                         "label": {
                             "type": "string"
                         },
-                        "color": {
-                            "type": "string"
+                        "tone": {
+                            "$ref": "#/$defs/Tone"
                         }
                     },
                     "additionalProperties": false
@@ -3130,14 +3124,8 @@
                 "sublabel": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 }
             },
             "additionalProperties": false
@@ -3157,14 +3145,8 @@
                 "label": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 }
             },
             "additionalProperties": false
@@ -3293,7 +3275,7 @@
                 "key",
                 "label",
                 "value",
-                "appearance"
+                "tone"
             ],
             "properties": {
                 "key": {
@@ -3305,14 +3287,8 @@
                 "value": {
                     "type": "string"
                 },
-                "appearance": {
-                    "enum": [
-                        "success",
-                        "warning",
-                        "danger",
-                        "info",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "tooltip": {
                     "type": "string"
@@ -3465,7 +3441,7 @@
                 "actor",
                 "action",
                 "icon",
-                "color",
+                "tone",
                 "timestamp"
             ],
             "properties": {
@@ -3487,14 +3463,8 @@
                 "icon": {
                     "type": "string"
                 },
-                "color": {
-                    "enum": [
-                        "success",
-                        "info",
-                        "warning",
-                        "destructive",
-                        "neutral"
-                    ]
+                "tone": {
+                    "$ref": "#/$defs/Tone"
                 },
                 "timestamp": {
                     "type": "number"
@@ -3900,17 +3870,6 @@
                 "permission"
             ]
         },
-        "StatusIntent": {
-            "type": "string",
-            "enum": [
-                "success",
-                "warning",
-                "destructive",
-                "secondary",
-                "info",
-                "default"
-            ]
-        },
         "StatusStripTone": {
             "type": "string",
             "enum": [
@@ -3918,6 +3877,16 @@
                 "warning",
                 "danger",
                 "neutral"
+            ]
+        },
+        "Tone": {
+            "type": "string",
+            "enum": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger"
             ]
         },
         "TimestampFormat": {

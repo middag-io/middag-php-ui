@@ -217,25 +217,27 @@ final class BlockDataSchemaTest extends TestCase
     #[Test]
     public function statusStripCarriesScore(): void
     {
-        $items = [['key' => 'sla', 'label' => 'SLA', 'value' => '98%', 'appearance' => 'success']];
+        $items = [['key' => 'sla', 'label' => 'SLA', 'value' => '98%', 'tone' => 'success']];
         $data = BlockBuilder::statusStrip('s', $items, 'success', 87)->jsonSerialize()['data'];
 
         self::assertSame(['items' => $items, 'tone' => 'success', 'score' => 87], $data);
         self::assertValidAgainst('StatusStripBlockData', $data);
         self::assertSame(['items' => $items], BlockBuilder::statusStrip('s', $items)->jsonSerialize()['data']);
-        self::assertInvalidAgainst('StatusStripBlockData', ['items' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'appearance' => 'red']]]);
+        self::assertInvalidAgainst('StatusStripBlockData', ['items' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'tone' => 'red']]]);
+        self::assertInvalidAgainst('StatusStripBlockData', ['items' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'appearance' => 'success']]]);
     }
 
     #[Test]
     public function activityTimelineCarriesLimit(): void
     {
-        $entry = ['id' => '1', 'actor' => 'System', 'action' => 'created', 'icon' => 'plus', 'color' => 'info', 'timestamp' => 1700000000];
+        $entry = ['id' => '1', 'actor' => 'System', 'action' => 'created', 'icon' => 'plus', 'tone' => 'info', 'timestamp' => 1700000000];
         $data = BlockBuilder::activityTimeline('a', [['label' => 'Today', 'entries' => [$entry]]], limit: 5)->jsonSerialize()['data'];
 
         self::assertSame(5, $data['limit']);
         self::assertValidAgainst('ActivityTimelineBlockData', $data);
         self::assertArrayNotHasKey('limit', BlockBuilder::activityTimeline('a', [])->jsonSerialize()['data']);
-        self::assertInvalidAgainst('ActivityTimelineEntry', [...$entry, 'color' => 'pink']);
+        self::assertInvalidAgainst('ActivityTimelineEntry', [...$entry, 'tone' => 'pink']);
+        self::assertInvalidAgainst('ActivityTimelineEntry', [...$entry, 'tone' => 'destructive']);
     }
 
     #[Test]
@@ -245,7 +247,7 @@ final class BlockDataSchemaTest extends TestCase
 
         self::assertValidAgainst('DenseTableBlockData', BlockBuilder::denseTable(
             't',
-            [['key' => 'name', 'label' => 'Name', 'variant' => 'status', 'statusMap' => ['Ativo' => 'success']]],
+            [['key' => 'name', 'label' => 'Name', 'variant' => 'status', 'statusMap' => ['Ativo' => 'success', 'Inativo' => 'neutral']]],
             [['name' => 'A']],
             ['pagination' => ['page' => 1, 'perPage' => 10, 'total' => 1, 'lastPage' => 1], 'sort' => ['column' => null, 'direction' => null],
                 'filters' => ['available' => [['key' => 's', 'label' => 'S', 'type' => 'select', 'options' => [['value' => 'a', 'label' => 'A']]]], 'applied' => ['s' => 'a']],
@@ -264,12 +266,14 @@ final class BlockDataSchemaTest extends TestCase
     #[Test]
     public function cellValueShapesAcceptTheirDocumentedForm(): void
     {
-        self::assertValidAgainst('RichStatusValue', ['label' => 'Up', 'appearance' => 'success', 'icon' => 'check']);
-        self::assertValidAgainst('AnnotatedValue', ['text' => 'Main', 'badge' => ['label' => 'M', 'color' => '#000'], 'sublabel' => 'x', 'appearance' => 'info']);
+        self::assertValidAgainst('RichStatusValue', ['label' => 'Up', 'tone' => 'success', 'icon' => 'check']);
+        self::assertValidAgainst('AnnotatedValue', ['text' => 'Main', 'badge' => ['label' => 'M', 'tone' => 'success'], 'sublabel' => 'x', 'tone' => 'info']);
         self::assertValidAgainst('ProgressValue', ['value' => 3, 'max' => 10, 'label' => '30%']);
+        self::assertValidAgainst('ProgressValue', ['value' => 3, 'tone' => 'warning']);
         self::assertValidAgainst('LinkGroupItem', ['icon' => 'link', 'href' => null, 'label' => 'Site']);
         self::assertValidAgainst('EntityRef', ['type' => 'user', 'id' => 'userId']);
         self::assertInvalidAgainst('RichStatusValue', ['label' => 'Up']);
+        self::assertInvalidAgainst('AnnotatedValue', ['text' => 'Main', 'badge' => ['label' => 'M', 'color' => '#000']]);
         self::assertInvalidAgainst('DenseTableSort', ['column' => 'a', 'direction' => 'up']);
         self::assertInvalidAgainst('ActionGridItem', ['id' => 'a', 'label' => 'A', 'target' => ['kind' => 'link', 'href' => '/a'], 'intent' => 'primary']);
     }
@@ -304,7 +308,7 @@ final class BlockDataSchemaTest extends TestCase
             'StatusStripTone' => ['success', 'warning', 'danger', 'neutral'],
             'EmptyStateVariant' => ['first-use', 'no-results', 'error', 'permission'],
             'TimestampFormat' => ['relative', 'datetime', 'date', 'time', 'iso'],
-            'StatusIntent' => ['success', 'warning', 'destructive', 'secondary', 'info', 'default'],
+            'Tone' => ['neutral', 'info', 'success', 'warning', 'danger'],
             'ConditionalActionVariant' => ['icon', 'button'],
             'CardGridVariant' => ['default'],
         ];
@@ -316,5 +320,6 @@ final class BlockDataSchemaTest extends TestCase
 
         self::assertInvalidAgainst('MetricCardBlockData', ['value' => 1, 'label' => 'A', 'deltaDirection' => 'sideways']);
         self::assertInvalidAgainst('EmptyStateBlockData', ['cta' => ['label' => 'Go', 'method' => 'delete']]);
+        self::assertInvalidAgainst('DenseTableColumnDef', ['key' => 'a', 'label' => 'A', 'statusMap' => ['failed' => 'destructive']]);
     }
 }

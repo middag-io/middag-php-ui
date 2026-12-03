@@ -8,25 +8,25 @@
                 "key": "urgent",
                 "label": "Urgent open",
                 "value": "2",
-                "appearance": "danger"
+                "tone": "danger"
             },
             {
                 "key": "high",
                 "label": "High open",
                 "value": "2",
-                "appearance": "warning"
+                "tone": "warning"
             },
             {
                 "key": "normal",
                 "label": "Normal open",
                 "value": "2",
-                "appearance": "info"
+                "tone": "info"
             },
             {
                 "key": "low",
                 "label": "Low open",
                 "value": "1",
-                "appearance": "neutral"
+                "tone": "neutral"
             }
         ],
         "score": 42

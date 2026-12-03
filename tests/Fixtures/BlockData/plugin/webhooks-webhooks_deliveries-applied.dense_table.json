@@ -24,16 +24,16 @@
                 "label": "Column status",
                 "variant": "status",
                 "statusMap": {
-                    "na fila": "secondary",
+                    "na fila": "neutral",
                     "enviando": "warning",
                     "entregue": "success",
                     "tentando novamente": "warning",
-                    "falhou": "destructive",
-                    "queued": "secondary",
+                    "falhou": "danger",
+                    "queued": "neutral",
                     "sending": "warning",
                     "success": "success",
                     "retrying": "warning",
-                    "failed": "destructive",
+                    "failed": "danger",
                     "delivered": "success"
                 }
             },

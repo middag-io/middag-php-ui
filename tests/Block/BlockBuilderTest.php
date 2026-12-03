@@ -314,7 +314,7 @@ final class BlockBuilderTest extends TestCase
                 'actor' => 'System',
                 'action' => 'Sync completed',
                 'icon' => 'plug',
-                'color' => 'success',
+                'tone' => 'success',
                 'timestamp' => 1714646400,
                 'markReadHref' => '/notifications/n1/read',
                 'read' => false,

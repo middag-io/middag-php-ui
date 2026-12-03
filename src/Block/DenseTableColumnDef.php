@@ -61,7 +61,7 @@ final class DenseTableColumnDef
                     'anyOf' => [
                         [
                             'type' => 'object',
-                            'additionalProperties' => ['$ref' => '#/$defs/StatusIntent'],
+                            'additionalProperties' => ['$ref' => '#/$defs/Tone'],
                         ],
                         [
                             'type' => 'array',

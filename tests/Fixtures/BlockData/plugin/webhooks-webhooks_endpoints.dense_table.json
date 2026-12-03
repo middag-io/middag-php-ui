@@ -27,8 +27,8 @@
                 "statusMap": {
                     "active": "success",
                     "ativo": "success",
-                    "inactive": "secondary",
-                    "inativo": "secondary"
+                    "inactive": "neutral",
+                    "inativo": "neutral"
                 }
             }
         ],

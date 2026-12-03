@@ -17,7 +17,7 @@
                         "detail": "Release summary.",
                         "timestamp": "2026-11-20",
                         "icon": "newspaper",
-                        "color": "info"
+                        "tone": "info"
                     },
                     {
                         "actor": "MIDDAG",
@@ -25,7 +25,7 @@
                         "detail": "",
                         "timestamp": "2026-11-02",
                         "icon": "newspaper",
-                        "color": "info"
+                        "tone": "info"
                     }
                 ]
             }

@@ -98,10 +98,10 @@ use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\Enum\RegionUpdateMode;
 use Middag\Ui\Shared\Enum\RenderTarget;
 use Middag\Ui\Shared\Enum\Size;
-use Middag\Ui\Shared\Enum\StatusIntent;
 use Middag\Ui\Shared\Enum\StatusStripTone;
 use Middag\Ui\Shared\Enum\ThemeMode;
 use Middag\Ui\Shared\Enum\TimestampFormat;
+use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\Enum\ValueFormat;
 use Middag\Ui\Shared\ValueObject\FlashMessages;
 use Middag\Ui\Shared\ValueObject\Identity;
@@ -248,8 +248,8 @@ final class SchemaRegistry
         'ConditionalActionVariant' => ConditionalActionVariant::class,
         'DeltaDirection' => DeltaDirection::class,
         'EmptyStateVariant' => EmptyStateVariant::class,
-        'StatusIntent' => StatusIntent::class,
         'StatusStripTone' => StatusStripTone::class,
+        'Tone' => Tone::class,
         'TimestampFormat' => TimestampFormat::class,
         'ChartType' => ChartType::class,
         'ColumnVariant' => ColumnVariant::class,
