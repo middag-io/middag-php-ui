@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.0.0-rc.5](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.4...v2.0.0-rc.5) (2026-12-03)
+
+
+### Features
+
+* carry the duration units and default unit on the wire ([99e1165](https://github.com/middag-io/middag-php-ui/commit/99e11654df6ff1ff14d8472a8a6f6f475f2d8cf1))
+* DateTime case names, the strip accent from Tone, the full condition operator catalogue and the page drawer width rule ([3aa2d91](https://github.com/middag-io/middag-php-ui/commit/3aa2d9113c5f01b7498c986638e6c7d9702be4d5))
+* give ConditionOperator the wire values of the form condition operators ([e39c67c](https://github.com/middag-io/middag-php-ui/commit/e39c67cf06b4355448e789df5474bde3189b7e09))
+* let a panel action target request a Size ([c955ac8](https://github.com/middag-io/middag-php-ui/commit/c955ac82bdaccf768d83914b46c833751db6cb11))
+* one open Tone vocabulary under the tone key for every status colour ([4e20f25](https://github.com/middag-io/middag-php-ui/commit/4e20f25e9ccf3760cad7d8cee3a39c7cb44ab568))
+* rename ModalSize to Size and add the xs and xl steps ([a94560a](https://github.com/middag-io/middag-php-ui/commit/a94560aca6e536ddc954c46059f6b0006b4c8277))
+* snake_case empty state variants, ValueFormat::DateTime and a naming rule for visual vocabularies ([2944644](https://github.com/middag-io/middag-php-ui/commit/2944644ceaaeb46ac8ee5b9c65f77bed3a2cdb59))
+* type the confirmation intent as ActionIntent ([baa8c69](https://github.com/middag-io/middag-php-ui/commit/baa8c6953ee6de22e911374c76b728f69f122c98))
+* type the navigation node tone and badge emphasis ([086685f](https://github.com/middag-io/middag-php-ui/commit/086685ffaa0f72a75a1cae733e07e965c4fd94e4))
+
+
+### Documentation
+
+* list the navigation node among the Tone users and check the confirmation intent in the CRUD actions ([84e31b6](https://github.com/middag-io/middag-php-ui/commit/84e31b648c011e7b6c46bbf67e83e760e0d667be))
+* one format for the matches pattern and the truthy, falsy and empty rules of form conditions ([e80d6f1](https://github.com/middag-io/middag-php-ui/commit/e80d6f15b071b48e417da8844d21c68960819532))
+* state the {id} placeholder of the page entities map and keep client hints out of the promise ([5583f2d](https://github.com/middag-io/middag-php-ui/commit/5583f2dc9900d100b331c78b20d0d5c42eb86e10))
+* state the value formats of the richtext, time, duration and autocomplete fields ([02af597](https://github.com/middag-io/middag-php-ui/commit/02af597ed74b41475c0030621e78542e98f6a6f5))
+
 ## [2.0.0-rc.4](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.3...v2.0.0-rc.4) (2026-12-02)
 
 
