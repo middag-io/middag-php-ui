@@ -16,8 +16,7 @@
                 "icon": "purge-cache",
                 "confirmation": {
                     "title": "Purge cache",
-                    "message": "Purge cache desc",
-                    "variant": "default"
+                    "message": "Purge cache desc"
                 },
                 "title": "Purge cache",
                 "description": "Purge cache desc"
@@ -34,8 +33,7 @@
                 "icon": "clean-logs",
                 "confirmation": {
                     "title": "Clean logs",
-                    "message": "Clean logs desc",
-                    "variant": "default"
+                    "message": "Clean logs desc"
                 },
                 "title": "Clean logs",
                 "description": "Clean logs desc"
@@ -52,8 +50,7 @@
                 "icon": "check-db",
                 "confirmation": {
                     "title": "Check db",
-                    "message": "Check db desc",
-                    "variant": "default"
+                    "message": "Check db desc"
                 },
                 "title": "Check db",
                 "description": "Check db desc"
@@ -70,8 +67,7 @@
                 "icon": "reset-extension-config",
                 "confirmation": {
                     "title": "Reset extension config",
-                    "message": "Reset extension config desc",
-                    "variant": "default"
+                    "message": "Reset extension config desc"
                 },
                 "title": "Reset extension config",
                 "description": "Reset extension config desc"
@@ -88,8 +84,7 @@
                 "icon": "reindex",
                 "confirmation": {
                     "title": "Reindex",
-                    "message": "Reindex desc",
-                    "variant": "default"
+                    "message": "Reindex desc"
                 },
                 "title": "Reindex",
                 "description": "Reindex desc"
@@ -106,8 +101,7 @@
                 "icon": "check-license",
                 "confirmation": {
                     "title": "Check license",
-                    "message": "Check license desc",
-                    "variant": "default"
+                    "message": "Check license desc"
                 },
                 "title": "Check license",
                 "description": "Check license desc"
@@ -124,8 +118,7 @@
                 "icon": "seed-test-data",
                 "confirmation": {
                     "title": "Seed test data",
-                    "message": "Seed test data desc",
-                    "variant": "default"
+                    "message": "Seed test data desc"
                 },
                 "title": "Seed test data",
                 "description": "Seed test data desc"
@@ -142,8 +135,7 @@
                 "icon": "clean-test-data",
                 "confirmation": {
                     "title": "Clean test data",
-                    "message": "Clean test data desc",
-                    "variant": "default"
+                    "message": "Clean test data desc"
                 },
                 "title": "Clean test data",
                 "description": "Clean test data desc"

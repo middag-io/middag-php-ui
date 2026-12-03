@@ -55,8 +55,7 @@
                 "icon": "delete",
                 "confirmation": {
                     "title": "Remove binding confirm title",
-                    "message": "Remove binding confirm message",
-                    "variant": "default"
+                    "message": "Remove binding confirm message"
                 }
             }
         ]

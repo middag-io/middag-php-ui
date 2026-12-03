@@ -158,7 +158,6 @@
                 "confirmation": {
                     "title": "Resend confirm title",
                     "message": "Resend confirm message",
-                    "variant": "default",
                     "confirmLabel": "Action resend",
                     "cancelLabel": "Cancel"
                 }

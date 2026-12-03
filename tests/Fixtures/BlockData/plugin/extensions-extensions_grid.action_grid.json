@@ -16,7 +16,7 @@
                 "confirmation": {
                     "title": "Disable extension",
                     "message": "Disable \"E-commerce\"?",
-                    "variant": "danger"
+                    "intent": "danger"
                 },
                 "title": "E-commerce",
                 "description": "Active — Sells courses."
@@ -32,8 +32,7 @@
                 "intent": "primary",
                 "confirmation": {
                     "title": "Enable extension",
-                    "message": "Enable \"Webhooks\"?",
-                    "variant": "default"
+                    "message": "Enable \"Webhooks\"?"
                 },
                 "title": "Webhooks",
                 "description": "Inactive — Sends events."

@@ -746,8 +746,7 @@
             "type": "object",
             "required": [
                 "title",
-                "message",
-                "variant"
+                "message"
             ],
             "properties": {
                 "title": {
@@ -756,8 +755,8 @@
                 "message": {
                     "$ref": "#/$defs/Label"
                 },
-                "variant": {
-                    "type": "string"
+                "intent": {
+                    "$ref": "#/$defs/ActionIntent"
                 },
                 "confirmLabel": {
                     "$ref": "#/$defs/Label"

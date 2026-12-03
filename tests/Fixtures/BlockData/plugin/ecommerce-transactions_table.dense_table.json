@@ -126,8 +126,7 @@
                 "icon": "play",
                 "confirmation": {
                     "title": "Process confirm title",
-                    "message": "Process confirm message",
-                    "variant": "default"
+                    "message": "Process confirm message"
                 }
             },
             {
@@ -142,8 +141,7 @@
                 "icon": "zap",
                 "confirmation": {
                     "title": "Force process confirm title",
-                    "message": "Force process confirm message",
-                    "variant": "default"
+                    "message": "Force process confirm message"
                 }
             }
         ]

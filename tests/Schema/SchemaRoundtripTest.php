@@ -112,7 +112,7 @@ final class SchemaRoundtripTest extends TestCase
             target: ActionTarget::request('/x/{id}', HttpMethod::Delete),
             intent: ActionIntent::Danger,
             icon: 'trash',
-            confirmation: new Confirmation(title: 'Delete?', message: Translatable::of('confirm', 'local_x'), variant: 'danger'),
+            confirmation: new Confirmation(title: 'Delete?', message: Translatable::of('confirm', 'local_x'), intent: ActionIntent::Danger),
             capability: 'manage_x',
             disabled: true,
             loading: true,

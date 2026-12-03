@@ -49,8 +49,7 @@
                 "icon": "delete",
                 "confirmation": {
                     "title": "Delete store confirm title",
-                    "message": "Delete store confirm message",
-                    "variant": "default"
+                    "message": "Delete store confirm message"
                 }
             }
         ]

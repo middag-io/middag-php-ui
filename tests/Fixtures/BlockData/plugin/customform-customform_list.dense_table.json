@@ -99,7 +99,7 @@
                 "confirmation": {
                     "title": "Delete form",
                     "message": "This action cannot be undone. Responses already submitted will no longer be accessible.",
-                    "variant": "danger",
+                    "intent": "danger",
                     "confirmLabel": "Delete",
                     "cancelLabel": "Cancel"
                 }

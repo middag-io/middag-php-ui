@@ -79,7 +79,7 @@
                 "confirmation": {
                     "title": "Delete title",
                     "message": "Delete message",
-                    "variant": "danger",
+                    "intent": "danger",
                     "confirmLabel": "Action delete",
                     "cancelLabel": "Action cancel"
                 }
