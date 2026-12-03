@@ -172,7 +172,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `CardGridColumnDef.kind` | `text`, `status`, `badge`, `boolean`, `timestamp`, `number` | (a) |
 | `DetailPanelFieldDef.kind` | `text`, `status`, `timestamp`, `boolean`, `link`, `code`, `email` | (a) |
 
-`FormCondition.operator` is the narrow set a client evaluates in the browser. It does not grow in a MINOR, and it is not the server-side `ConditionOperator`, which never reaches the wire.
+`FormCondition.operator` is the narrow set a client evaluates in the browser. It does not grow in a MINOR, and its values are those of the `Eq`, `Neq`, `In` and `NotIn` cases of the server-side `ConditionOperator`.
 
 Removing or renaming a value is a **MAJOR** change in every group.
 

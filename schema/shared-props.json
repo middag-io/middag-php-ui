@@ -3932,8 +3932,8 @@
         "ConditionOperator": {
             "type": "string",
             "enum": [
-                "eq",
-                "neq",
+                "equals",
+                "not_equals",
                 "in",
                 "not_in",
                 "gt",

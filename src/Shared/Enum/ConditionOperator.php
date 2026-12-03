@@ -12,13 +12,16 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Shared\Enum;
 
+use Middag\Ui\Form\FormCondition;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Closed catalog of condition operators for form field visibility rules.
+ * Catalog of condition operators for form field visibility rules.
  *
- * Used to declare reactive conditions between form fields. Host renderer
- * adapters decide which operators they can natively express.
+ * Used to declare reactive conditions between form fields. The first four
+ * cases (`Eq`, `Neq`, `In`, `NotIn`) are the wire subset: their values are
+ * the values of {@see FormCondition}'s `operator`
+ * (`equals`, `not_equals`, `in`, `not_in`).
  *
  * @api
  */
@@ -27,9 +30,9 @@ enum ConditionOperator: string
     use ProvidesJsonSchema;
 
     // ── Equality ──────────────────────────────
-    case Eq = 'eq';
+    case Eq = 'equals';
 
-    case Neq = 'neq';
+    case Neq = 'not_equals';
 
     // ── Set membership ────────────────────────
     case In = 'in';
