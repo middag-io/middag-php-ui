@@ -15,8 +15,8 @@ namespace Middag\Ui\Shared\Enum;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
- * Semantic colour of a status item, a cell value, a timeline entry or a
- * `statusMap` value.
+ * Semantic colour of a status item, a cell value, a timeline entry, a
+ * `statusMap` value or a navigation node.
  *
  * An open enum: the client renderer falls back to `neutral` for a value it
  * does not know, so a new value ships in a MINOR. A colour outside this

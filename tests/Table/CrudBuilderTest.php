@@ -388,6 +388,8 @@ final class CrudBuilderTest extends TestCase
         self::assertSame('delete', $delete['target']['method']);
         self::assertSame('danger', $delete['intent']);
         self::assertArrayHasKey('confirmation', $delete);
+        self::assertSame('danger', $delete['confirmation']['intent']);
+        self::assertArrayNotHasKey('variant', $delete['confirmation']);
     }
 
     #[Test]
@@ -408,6 +410,8 @@ final class CrudBuilderTest extends TestCase
         // delete bulk -> danger + confirmation
         self::assertSame('danger', $delete['intent']);
         self::assertArrayHasKey('confirmation', $delete);
+        self::assertSame('danger', $delete['confirmation']['intent']);
+        self::assertArrayNotHasKey('variant', $delete['confirmation']);
     }
 
     #[Test]
