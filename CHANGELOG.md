@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0-rc.4](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.3...v2.0.0-rc.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* refuse a negative notification timeout ([dc07cb7](https://github.com/middag-io/middag-php-ui/commit/dc07cb78fb7dfaafccc20969d5930cd315460a12))
+* state the unit of a notification timeout in the schema and the docblock ([e5ed013](https://github.com/middag-io/middag-php-ui/commit/e5ed0134c7e0215ae338184f33ecce9dae89ea6c))
+
+
+### Documentation
+
+* describe the navigation drill-down, collapsible and badge as client shell hints ([01b7486](https://github.com/middag-io/middag-php-ui/commit/01b748602e5ba90785fdfb10c4d2ba5f8ba8d8bd))
+* list every cross-package seam with its owner and the consumer tolerance rules ([c6d1096](https://github.com/middag-io/middag-php-ui/commit/c6d10965d67dae00aff5e174d786b95b85d07a01))
+* say that a feat commit needs an open window and drop the 1.x column ([09b12b8](https://github.com/middag-io/middag-php-ui/commit/09b12b848e4e1f60dc8dff5c1fd74956ecc79c18))
+* say which client renders the editable panel and which only carries it ([070060b](https://github.com/middag-io/middag-php-ui/commit/070060b00fb7b279b5ea076696833575d38b2257))
+* use the real enum cases in the README examples and check them in a test ([68623cf](https://github.com/middag-io/middag-php-ui/commit/68623cf66ebdd8466b4344ab3474657f3d41dbd9))
+
 ## [2.0.0-rc.3](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.2...v2.0.0-rc.3) (2026-12-02)
 
 
