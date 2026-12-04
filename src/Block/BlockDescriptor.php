@@ -12,9 +12,11 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use InvalidArgumentException;
 use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Region\PollConfig;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -65,6 +67,11 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
      * @param array<string, mixed>   $data
      * @param array<ActionInterface> $actions
      * @param array<string, mixed>   $meta
+     *
+     * @throws InvalidArgumentException when a URL field of `$data` or `$meta` (a key
+     *                                  `href`, `url`, `endpoint` or ending in `Href`,
+     *                                  `Url`, `Endpoint`), at any depth, uses a
+     *                                  javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $type,
@@ -78,7 +85,10 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         public ?PollConfig $poll = null,
         public bool $deferred = false,
         public bool $remember = false,
-    ) {}
+    ) {
+        UrlSchemeGuard::assertTree($data, $type . ' block data');
+        UrlSchemeGuard::assertTree($meta, $type . ' block meta');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

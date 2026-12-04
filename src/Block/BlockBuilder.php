@@ -42,6 +42,9 @@ class BlockBuilder
      *                                   `clientSide` (filter/sort/paginate in the
      *                                   browser on the supplied rows),
      *                                   `partialReloadKey`, `rowKey`, `loading`.
+     *
+     * @throws InvalidArgumentException when a URL field (the `href` of a column, `rowHref`, any key
+     *                                  ending in `Href`, `Url` or `Endpoint`) uses a javascript:, data: or vbscript: scheme
      */
     public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = []): BlockDescriptor
     {
@@ -62,9 +65,12 @@ class BlockBuilder
      *
      * @throws InvalidArgumentException when `$method` is not POST, PUT or PATCH (case-insensitive)
      * @throws InvalidArgumentException when a schema element is not a FormSchemaNodeInterface
+     * @throws InvalidArgumentException when `$action`, or a URL field of `$data` or of the schema, uses a javascript:, data: or vbscript: scheme
      */
     public static function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): BlockDescriptor
     {
+        UrlSchemeGuard::assertSafe($action, 'formPanel action');
+
         $method = strtolower($method);
 
         if (!in_array($method, ['post', 'put', 'patch'], true)) {
@@ -100,6 +106,12 @@ class BlockBuilder
         );
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $sections
+     * @param array<string, mixed>             $data     Extra data merged into the block payload
+     *
+     * @throws InvalidArgumentException when the `href` of a field, or any other URL field, uses a javascript:, data: or vbscript: scheme
+     */
     public static function detailPanel(string $key, array $sections, array $data = []): BlockDescriptor
     {
         return new BlockDescriptor(
@@ -165,6 +177,8 @@ class BlockBuilder
      *
      * `$tone` is the optional accent of the whole strip. `$score` is the
      * optional overall score the strip shows next to its items.
+     *
+     * @throws InvalidArgumentException when the `href` of an item uses a javascript:, data: or vbscript: scheme
      */
     public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): BlockDescriptor
     {
@@ -192,7 +206,8 @@ class BlockBuilder
      * cap how many entries it shows before it offers more. The library does
      * not enforce it, and a client may ignore it.
      *
-     * @throws InvalidArgumentException when $loadMoreHref uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when $loadMoreHref, or the `actorHref` or `markReadHref` of an entry,
+     *                                  uses a javascript:, data: or vbscript: scheme
      */
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): BlockDescriptor
     {
@@ -225,6 +240,8 @@ class BlockBuilder
      * @param null|string          $variant A {@see CardGridVariant} value or any other
      *                                      string; a client renders an unknown variant as the default card
      * @param array<string, mixed> $data    Extra data merged into the block payload
+     *
+     * @throws InvalidArgumentException when a URL field (such as `editHref`) uses a javascript:, data: or vbscript: scheme
      */
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = []): BlockDescriptor
     {
