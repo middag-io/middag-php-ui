@@ -4098,7 +4098,8 @@
                 "post",
                 "put",
                 "patch",
-                "delete"
+                "delete",
+                "options"
             ],
             "x-enum-policy": "control"
         },

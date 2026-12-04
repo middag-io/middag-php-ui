@@ -32,4 +32,6 @@ enum HttpMethod: string
     case Patch = 'patch';
 
     case Delete = 'delete';
+
+    case Options = 'options';
 }
