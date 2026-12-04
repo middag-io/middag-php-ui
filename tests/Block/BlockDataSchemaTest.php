@@ -326,7 +326,7 @@ final class BlockDataSchemaTest extends TestCase
         $defs = SchemaRegistry::defs();
 
         foreach ($expected as $name => $values) {
-            self::assertSame(['type' => 'string', 'enum' => $values], $defs[$name] ?? null, $name);
+            self::assertSame(['type' => 'string', 'enum' => $values, 'x-enum-policy' => 'open'], $defs[$name] ?? null, $name);
         }
 
         self::assertInvalidAgainst('MetricCardBlockData', ['value' => 1, 'label' => 'A', 'deltaDirection' => 'sideways']);

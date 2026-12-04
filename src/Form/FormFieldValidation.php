@@ -20,6 +20,12 @@ namespace Middag\Ui\Form;
  * {@see FieldPropsBase} via the `validation` prop. Mirrors @middag-io/react's
  * `FormFieldValidation`.
  *
+ * `pattern` is a regular expression without delimiters or flags, written in the
+ * common ECMAScript/PCRE subset: the same rule as the `matches` operator of a
+ * {@see FormCondition}. A pattern with delimiters (`/^a$/i`) or flags is not
+ * part of the contract. These rules are hints for the client; the ui validates
+ * nothing.
+ *
  * @api
  */
 final class FormFieldValidation
@@ -38,7 +44,7 @@ final class FormFieldValidation
             'properties' => [
                 'minLength' => ['type' => 'integer'],
                 'maxLength' => ['type' => 'integer'],
-                'pattern' => ['type' => 'string'],
+                'pattern' => ['type' => 'string', 'description' => 'A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.'],
                 'patternMessage' => ['type' => 'string'],
             ],
             'additionalProperties' => false,

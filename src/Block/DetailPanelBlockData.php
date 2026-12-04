@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * The `data` of a `detail_panel` block: its `sections`, in one or two columns.
  *
@@ -41,6 +43,7 @@ final class DetailPanelBlockData
                 ],
                 'columns' => [
                     'enum' => [1, 2],
+                    ...EnumPolicy::inline('DetailPanelBlockData.columns'),
                 ],
             ],
             'additionalProperties' => false,

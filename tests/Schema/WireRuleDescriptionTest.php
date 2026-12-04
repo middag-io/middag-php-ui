@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * middag-io/ui — MIDDAG UI contract builders.
+ *
+ * @author      MIDDAG <opensource@middag.io>
+ * @copyright   2026 MIDDAG (https://middag.io)
+ * @license     Apache-2.0
+ */
+
+namespace Middag\Ui\Tests\Schema;
+
+use Middag\Ui\Block\FormPanelBlockData;
+use Middag\Ui\Form\Contract\FormInterface;
+use Middag\Ui\Form\FieldConstraints;
+use Middag\Ui\Form\FieldMessage;
+use Middag\Ui\Form\FormFieldValidation;
+use Middag\Ui\Shared\ValueObject\Translatable;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionMethod;
+
+/**
+ * The wire rules that live in prose (pattern format, params keys, constraint
+ * semantics, empty-field submission) are also carried by the schema
+ * `description` of the field they govern.
+ *
+ * @internal
+ */
+#[CoversNothing]
+final class WireRuleDescriptionTest extends TestCase
+{
+    #[Test]
+    public function formFieldValidationPatternDescribesTheFormat(): void
+    {
+        $description = FormFieldValidation::jsonSchema()['properties']['pattern']['description'];
+
+        self::assertStringContainsString('without delimiters or flags', $description);
+        self::assertStringContainsString('`matches` condition operator', $description);
+    }
+
+    #[Test]
+    public function fieldConstraintsPatternDescribesTheFormat(): void
+    {
+        $description = FieldConstraints::jsonSchema()['oneOf'][0]['properties']['pattern']['description'];
+
+        self::assertStringContainsString('without delimiters or flags', $description);
+        self::assertStringContainsString('`matches` condition operator', $description);
+    }
+
+    #[Test]
+    public function translatableParamsAreNameKeyedWithoutDelimiter(): void
+    {
+        $description = Translatable::jsonSchema()['properties']['params']['description'];
+
+        self::assertStringContainsString('name-keyed, without delimiter', $description);
+        self::assertStringContainsString("'count', not '%count%' or '{{ count }}'", $description);
+    }
+
+    #[Test]
+    public function fieldMessageParamsAreNameKeyedWithoutDelimiter(): void
+    {
+        $description = FieldMessage::jsonSchema()['properties']['params']['description'];
+
+        self::assertStringContainsString('name-keyed, without delimiter', $description);
+        self::assertStringContainsString("'count', not '%count%' or '{{ count }}'", $description);
+    }
+
+    #[Test]
+    public function fieldConstraintsAreDescribedAsClientHints(): void
+    {
+        $description = FieldConstraints::jsonSchema()['description'];
+
+        self::assertStringContainsString('HTML5-style client hints', $description);
+        self::assertStringContainsString('not a mapping of server-side validator constraints', $description);
+        self::assertStringContainsString('the ui validates nothing', $description);
+    }
+
+    #[Test]
+    public function formPanelDescribesTheEmptyFieldSubmissionRule(): void
+    {
+        $description = FormPanelBlockData::jsonSchema()['description'];
+
+        self::assertStringContainsString('optional empty field is sent as null or omitted', $description);
+    }
+
+    #[Test]
+    public function formInterfaceDocblocksFixTheContractRules(): void
+    {
+        $interface = (string) (new ReflectionClass(FormInterface::class))->getDocComment();
+        $validated = (string) (new ReflectionMethod(FormInterface::class, 'validated'))->getDocComment();
+
+        self::assertStringContainsString('optional empty field is sent as null or omitted', $interface);
+        self::assertStringContainsString('only the keys declared by the schema', $validated);
+    }
+}

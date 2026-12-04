@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * One filter a `dense_table` block offers in its toolbar.
  *
@@ -39,6 +41,7 @@ final class DenseTableFilterDef
                 'label' => ['type' => 'string'],
                 'type' => [
                     'enum' => ['select', 'multiselect', 'date_range'],
+                    ...EnumPolicy::inline('DenseTableFilterDef.type'),
                 ],
                 'options' => [
                     'type' => 'array',

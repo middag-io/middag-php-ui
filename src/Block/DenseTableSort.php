@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * Sort state of a `dense_table` block: the sorted column and direction, both
  * null when unsorted.
@@ -41,6 +43,7 @@ final class DenseTableSort
                 ],
                 'direction' => [
                     'enum' => ['asc', 'desc', null],
+                    ...EnumPolicy::inline('DenseTableSort.direction'),
                 ],
             ],
             'additionalProperties' => false,

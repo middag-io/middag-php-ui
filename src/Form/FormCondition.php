@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\ConditionOperator;
 
 /**
@@ -59,7 +60,7 @@ final class FormCondition
             'required' => ['field', 'operator', 'value'],
             'properties' => [
                 'field' => ['type' => 'string'],
-                'operator' => ['enum' => array_column(ConditionOperator::cases(), 'value')],
+                'operator' => ['enum' => array_column(ConditionOperator::cases(), 'value')] + EnumPolicy::inline('FormCondition.operator'),
                 'value' => [
                     'oneOf' => [
                         ['type' => 'string'],

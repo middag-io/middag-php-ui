@@ -115,6 +115,7 @@ use Middag\Ui\Table\FilterDefinition;
 use Middag\Ui\Table\Pagination;
 use Middag\Ui\Table\TableConfig;
 use Middag\Ui\Table\TableDisplayOptions;
+use UnitEnum;
 
 /**
  * Collects the hand-authored `jsonSchema()` of every wire value object and enum
@@ -276,6 +277,11 @@ final class SchemaRegistry
         foreach (self::TYPES as $name => $fqcn) {
             /** @var array<string, mixed> $schema */
             $schema = $fqcn::jsonSchema();
+
+            if (is_subclass_of($fqcn, UnitEnum::class)) {
+                $schema[EnumPolicy::KEYWORD] = EnumPolicy::forDef($name);
+            }
+
             $defs[$name] = $schema;
         }
 

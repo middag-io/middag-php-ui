@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * One field of a `detail_panel` section. `entity.id` is the entity id value
  * itself, not a row field name.
@@ -43,6 +45,7 @@ final class DetailPanelFieldDef
                 ],
                 'kind' => [
                     'enum' => ['text', 'status', 'timestamp', 'boolean', 'link', 'code', 'email'],
+                    ...EnumPolicy::inline('DetailPanelFieldDef.kind'),
                 ],
                 'copyable' => ['type' => 'boolean'],
                 'href' => ['type' => 'string'],

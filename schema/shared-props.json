@@ -163,7 +163,8 @@
                 },
                 "params": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": true,
+                    "description": "Placeholder values for interpolation: an object that is name-keyed, without delimiter ('count', not '%count%' or '{{ count }}'). The ui does not resolve translations."
                 }
             },
             "additionalProperties": false
@@ -595,7 +596,8 @@
                         "post",
                         "put",
                         "patch"
-                    ]
+                    ],
+                    "x-enum-policy": "control"
                 },
                 "width": {
                     "type": "integer"
@@ -1300,6 +1302,7 @@
             "additionalProperties": false
         },
         "FieldConstraints": {
+            "description": "HTML5-style client hints for a field: required, min, max, minLength, maxLength, pattern and step. They are not a mapping of server-side validator constraints, and the ui validates nothing.",
             "oneOf": [
                 {
                     "type": "object",
@@ -1320,7 +1323,8 @@
                             "type": "integer"
                         },
                         "pattern": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value."
                         },
                         "step": {
                             "type": "string"
@@ -1411,7 +1415,8 @@
                 },
                 "params": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": true,
+                    "description": "Placeholder values for interpolation: an object that is name-keyed, without delimiter ('count', not '%count%' or '{{ count }}'). The ui does not resolve translations."
                 }
             },
             "additionalProperties": false
@@ -1470,7 +1475,8 @@
                                 "url",
                                 "password",
                                 "color"
-                            ]
+                            ],
+                            "x-enum-policy": "open"
                         },
                         "props": {
                             "$ref": "#/$defs/FieldPropsBase"
@@ -1547,7 +1553,8 @@
                                             "enum": [
                                                 "digits",
                                                 "alphanumeric"
-                                            ]
+                                            ],
+                                            "x-enum-policy": "control"
                                         },
                                         "groupSize": {
                                             "type": "integer"
@@ -1578,7 +1585,8 @@
                             "enum": [
                                 "int",
                                 "float"
-                            ]
+                            ],
+                            "x-enum-policy": "open"
                         },
                         "props": {
                             "allOf": [
@@ -1668,7 +1676,8 @@
                             "enum": [
                                 "select",
                                 "radio"
-                            ]
+                            ],
+                            "x-enum-policy": "open"
                         },
                         "props": {
                             "$ref": "#/$defs/OptionFieldProps"
@@ -1743,7 +1752,8 @@
                             "enum": [
                                 "checkbox",
                                 "switch"
-                            ]
+                            ],
+                            "x-enum-policy": "open"
                         },
                         "props": {
                             "$ref": "#/$defs/FieldPropsBase"
@@ -1770,7 +1780,8 @@
                             "enum": [
                                 "date",
                                 "datetime"
-                            ]
+                            ],
+                            "x-enum-policy": "open"
                         },
                         "props": {
                             "$ref": "#/$defs/FieldPropsBase"
@@ -1990,7 +2001,8 @@
                                                 "person",
                                                 "company",
                                                 "any"
-                                            ]
+                                            ],
+                                            "x-enum-policy": "control"
                                         },
                                         "documentMasks": {
                                             "type": "object",
@@ -2291,7 +2303,8 @@
                             "enum": [
                                 "richtext",
                                 "time"
-                            ]
+                            ],
+                            "x-enum-policy": "open"
                         },
                         "props": {
                             "$ref": "#/$defs/FieldPropsBase"
@@ -2385,7 +2398,8 @@
                     "enum": [
                         1,
                         2
-                    ]
+                    ],
+                    "x-enum-policy": "control"
                 },
                 "children": {
                     "type": "array",
@@ -2510,7 +2524,8 @@
                         "exists",
                         "empty",
                         "matches"
-                    ]
+                    ],
+                    "x-enum-policy": "control"
                 },
                 "value": {
                     "oneOf": [
@@ -2538,7 +2553,8 @@
                     "type": "integer"
                 },
                 "pattern": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value."
                 },
                 "patternMessage": {
                     "type": "string"
@@ -2790,7 +2806,8 @@
                         "boolean",
                         "timestamp",
                         "number"
-                    ]
+                    ],
+                    "x-enum-policy": "open"
                 }
             },
             "additionalProperties": false
@@ -2941,7 +2958,8 @@
                         "asc",
                         "desc",
                         null
-                    ]
+                    ],
+                    "x-enum-policy": "control"
                 }
             },
             "additionalProperties": false
@@ -2965,7 +2983,8 @@
                         "select",
                         "multiselect",
                         "date_range"
-                    ]
+                    ],
+                    "x-enum-policy": "open"
                 },
                 "options": {
                     "type": "array",
@@ -3272,7 +3291,8 @@
                             "enum": [
                                 "get",
                                 "post"
-                            ]
+                            ],
+                            "x-enum-policy": "control"
                         }
                     },
                     "additionalProperties": false
@@ -3378,7 +3398,8 @@
                         "link",
                         "code",
                         "email"
-                    ]
+                    ],
+                    "x-enum-policy": "open"
                 },
                 "copyable": {
                     "type": "boolean"
@@ -3456,7 +3477,8 @@
                     "enum": [
                         1,
                         2
-                    ]
+                    ],
+                    "x-enum-policy": "control"
                 }
             },
             "additionalProperties": false
@@ -3765,6 +3787,7 @@
         },
         "FormPanelBlockData": {
             "type": "object",
+            "description": "A form panel. Submission rule: an optional empty field is sent as null or omitted, never as an empty string in JSON.",
             "required": [
                 "action",
                 "method",
@@ -3783,7 +3806,8 @@
                         "post",
                         "put",
                         "patch"
-                    ]
+                    ],
+                    "x-enum-policy": "control"
                 },
                 "schema": {
                     "type": "array",
@@ -3855,7 +3879,8 @@
                 "info",
                 "link",
                 "ghost"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "ActionTargetKind": {
             "type": "string",
@@ -3865,20 +3890,23 @@
                 "request",
                 "panel",
                 "modal"
-            ]
+            ],
+            "x-enum-policy": "control"
         },
         "CardGridVariant": {
             "type": "string",
             "enum": [
                 "default"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "ConditionalActionVariant": {
             "type": "string",
             "enum": [
                 "icon",
                 "button"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "DeltaDirection": {
             "type": "string",
@@ -3886,14 +3914,16 @@
                 "positive",
                 "negative",
                 "neutral"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "Emphasis": {
             "type": "string",
             "enum": [
                 "subtle",
                 "strong"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "EmptyStateVariant": {
             "type": "string",
@@ -3902,7 +3932,8 @@
                 "no_results",
                 "error",
                 "permission"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "Tone": {
             "type": "string",
@@ -3912,7 +3943,8 @@
                 "success",
                 "warning",
                 "danger"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "TimestampFormat": {
             "type": "string",
@@ -3922,7 +3954,8 @@
                 "date",
                 "time",
                 "iso"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "ChartType": {
             "type": "string",
@@ -3930,7 +3963,8 @@
                 "line",
                 "bar",
                 "area"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "ColumnVariant": {
             "type": "string",
@@ -3946,7 +3980,8 @@
                 "link_group",
                 "annotated",
                 "progress"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "FieldType": {
             "type": "string",
@@ -3978,7 +4013,8 @@
                 "hidden",
                 "static",
                 "header"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "FilterType": {
             "type": "string",
@@ -3989,7 +4025,8 @@
                 "date_range",
                 "boolean",
                 "number_range"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "FormComponent": {
             "type": "string",
@@ -4028,7 +4065,8 @@
                 "richtext",
                 "time",
                 "autocomplete"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "FragmentKind": {
             "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
@@ -4042,7 +4080,8 @@
                 "inspector",
                 "notifications",
                 "custom"
-            ]
+            ],
+            "x-enum-policy": "control"
         },
         "HttpMethod": {
             "type": "string",
@@ -4052,7 +4091,8 @@
                 "put",
                 "patch",
                 "delete"
-            ]
+            ],
+            "x-enum-policy": "control"
         },
         "NotificationLevel": {
             "type": "string",
@@ -4061,7 +4101,8 @@
                 "info",
                 "warning",
                 "error"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "RegionUpdateMode": {
             "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
@@ -4072,14 +4113,16 @@
                 "prepend",
                 "remove",
                 "update"
-            ]
+            ],
+            "x-enum-policy": "control"
         },
         "RenderTarget": {
             "type": "string",
             "enum": [
                 "html",
                 "props"
-            ]
+            ],
+            "x-enum-policy": "control"
         },
         "Size": {
             "type": "string",
@@ -4090,7 +4133,8 @@
                 "lg",
                 "xl",
                 "full"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "ThemeMode": {
             "type": "string",
@@ -4098,7 +4142,8 @@
                 "light",
                 "dark",
                 "system"
-            ]
+            ],
+            "x-enum-policy": "open"
         },
         "ValueFormat": {
             "type": "string",
@@ -4111,7 +4156,8 @@
                 "currency",
                 "boolean",
                 "badge"
-            ]
+            ],
+            "x-enum-policy": "open"
         }
     }
 }

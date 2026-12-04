@@ -17,6 +17,15 @@ use JsonSerializable;
 /**
  * Typed client-side validation constraints for a form field.
  *
+ * These are HTML5-style hints for the client (`required`, `min`, `max`,
+ * `minLength`, `maxLength`, `pattern`, `step`). They do not map the constraints
+ * of any server-side validator, and the ui validates nothing: the server
+ * validates the submission on its own terms.
+ *
+ * `pattern` is a regular expression without delimiters or flags, written in the
+ * common ECMAScript/PCRE subset: the same rule as the `matches` operator of a
+ * {@see FormCondition}.
+ *
  * @api
  */
 final readonly class FieldConstraints implements JsonSerializable
@@ -27,6 +36,7 @@ final readonly class FieldConstraints implements JsonSerializable
         public ?int $max = null,
         public ?int $minLength = null,
         public ?int $maxLength = null,
+        /** Regular expression without delimiters or flags (common ECMAScript/PCRE subset). */
         public ?string $pattern = null,
         public ?string $step = null,
     ) {}
@@ -75,6 +85,7 @@ final readonly class FieldConstraints implements JsonSerializable
     public static function jsonSchema(): array
     {
         return [
+            'description' => 'HTML5-style client hints for a field: required, min, max, minLength, maxLength, pattern and step. They are not a mapping of server-side validator constraints, and the ui validates nothing.',
             'oneOf' => [
                 [
                     'type' => 'object',
@@ -84,7 +95,7 @@ final readonly class FieldConstraints implements JsonSerializable
                         'max' => ['type' => 'integer'],
                         'minLength' => ['type' => 'integer'],
                         'maxLength' => ['type' => 'integer'],
-                        'pattern' => ['type' => 'string'],
+                        'pattern' => ['type' => 'string', 'description' => 'A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.'],
                         'step' => ['type' => 'string'],
                     ],
                     'additionalProperties' => false,

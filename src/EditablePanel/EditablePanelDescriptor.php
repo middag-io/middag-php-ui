@@ -14,6 +14,7 @@ namespace Middag\Ui\EditablePanel;
 
 use InvalidArgumentException;
 use Middag\Ui\EditablePanel\Contract\EditablePanelDescriptorInterface;
+use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\HttpMethod;
 
 /**
@@ -75,7 +76,7 @@ final readonly class EditablePanelDescriptor implements EditablePanelDescriptorI
             'properties' => [
                 'endpoint' => ['type' => 'string'],
                 'submitEndpoint' => ['type' => 'string'],
-                'submitMethod' => ['enum' => ['post', 'put', 'patch']],
+                'submitMethod' => ['enum' => ['post', 'put', 'patch']] + EnumPolicy::inline('EditablePanelDescriptor.submitMethod'),
                 'width' => ['type' => 'integer'],
             ],
             'additionalProperties' => false,
