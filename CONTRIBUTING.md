@@ -106,9 +106,15 @@ versions.
 
 A break that a release candidate accepts on purpose is listed in
 `.github/schema-compat-exceptions.json`, keyed by the tag it was measured
-against, one line of reason each. An entry keyed to a tag that is no longer the
-latest fails the gate, and so does an entry that matches no break: remove it
-when the tag it names is no longer the base. Run the gate locally with the tags fetched
+against, one line of reason each. On a pull request, an entry keyed to a tag
+that is no longer the latest fails the gate, and so does an entry that matches
+no break: remove it when the tag it names is no longer the base. On a push to
+`main`, a schedule and a manual run the same entries only print a `::warning::`
+annotation and the gate passes, so a release tag does not turn `main` red; after
+a release tag the first pull request must clear the exceptions of the previous
+base. A break no exception covers fails on every event. The event comes from
+`GITHUB_EVENT_NAME` (CI sets it) or `--event=<name>`; an absent or unknown event
+is strict, like a pull request. Run the gate locally with the tags fetched
 (`git fetch --tags`).
 
 ## Commit messages and branch
