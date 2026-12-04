@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  API reference published by the release workflow (xref job). phpDocumentor
+  leaves out every symbol tagged @internal unless the visibility list names
+  `internal`, so the reference holds the @api types only: every type of src/
+  carries exactly one of the two tags (ApiStabilityTagTest). Do not add
+  `internal` here; ReferenceConfigurationTest fails if it is added.
+-->
+<phpdocumentor
+    configVersion="3"
+    xmlns="https://www.phpdoc.org"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://www.phpdoc.org https://docs.phpdoc.org/latest/phpdoc.xsd"
+>
+    <title>middag-io/ui</title>
+    <version number="latest">
+        <api>
+            <source dsn=".">
+                <path>src</path>
+            </source>
+            <visibility>public</visibility>
+        </api>
+    </version>
+</phpdocumentor>
