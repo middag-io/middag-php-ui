@@ -1006,16 +1006,32 @@
             "type": "object",
             "properties": {
                 "success": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
                 },
                 "error": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
                 },
                 "info": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
                 },
                 "warning": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
                 }
             },
             "additionalProperties": false

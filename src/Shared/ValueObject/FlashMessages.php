@@ -16,11 +16,18 @@ use JsonSerializable;
 use stdClass;
 
 /**
- * One-shot flash messages for the next render: a flat map with at most one
- * string per level (`success`, `error`, `info`, `warning`).
+ * One-shot flash messages for the next render: a map from level (`success`,
+ * `error`, `info`, `warning`) to a non-empty list of message strings.
  *
- * Only the keys that carry text are emitted: null, empty and whitespace-only
- * values are discarded. An empty set serializes to `{}`.
+ * The shape is the one a session flash bag hands out for all levels: a list of
+ * strings per level, so `fromArray()` takes such an array as it is. A level
+ * never carries a bare string on the wire.
+ *
+ * Only the levels that carry text are emitted. Items that are not strings and
+ * items that are empty or whitespace-only are discarded, and a level left with
+ * no item is omitted. Keys outside {@see self::KEYS} are discarded, not
+ * rejected. An empty set serializes to `{}`. The text is data: it is neither
+ * interpreted nor escaped here, and the client escapes it on render.
  *
  * @api
  */
@@ -29,19 +36,29 @@ final readonly class FlashMessages implements JsonSerializable
     /** The only keys the wire accepts. */
     public const array KEYS = ['success', 'error', 'info', 'warning'];
 
-    public ?string $success;
+    /** @var list<string> */
+    public array $success;
 
-    public ?string $error;
+    /** @var list<string> */
+    public array $error;
 
-    public ?string $info;
+    /** @var list<string> */
+    public array $info;
 
-    public ?string $warning;
+    /** @var list<string> */
+    public array $warning;
 
+    /**
+     * @param array<array-key, mixed> $success messages of the level; only the non-blank strings are kept
+     * @param array<array-key, mixed> $error   messages of the level; only the non-blank strings are kept
+     * @param array<array-key, mixed> $info    messages of the level; only the non-blank strings are kept
+     * @param array<array-key, mixed> $warning messages of the level; only the non-blank strings are kept
+     */
     public function __construct(
-        ?string $success = null,
-        ?string $error = null,
-        ?string $info = null,
-        ?string $warning = null,
+        array $success = [],
+        array $error = [],
+        array $info = [],
+        array $warning = [],
     ) {
         $this->success = $this->normalize($success);
         $this->error = $this->normalize($error);
@@ -50,9 +67,10 @@ final readonly class FlashMessages implements JsonSerializable
     }
 
     /**
-     * Build from a raw flash map (for example a session flash bag). Keys outside
-     * {@see self::KEYS}, non-string values and empty or whitespace-only strings
-     * are discarded, not rejected.
+     * Build from a raw flash map, for example the array a session flash bag
+     * returns for all levels (`array<string, list<string>>`). Keys outside
+     * {@see self::KEYS}, a level that is not a list and items that are not
+     * non-blank strings are discarded, not rejected.
      *
      * @param array<array-key, mixed> $raw
      */
@@ -60,7 +78,8 @@ final readonly class FlashMessages implements JsonSerializable
     {
         $values = [];
         foreach (self::KEYS as $key) {
-            $values[$key] = isset($raw[$key]) && is_string($raw[$key]) ? $raw[$key] : null;
+            $level = $raw[$key] ?? null;
+            $values[$key] = is_array($level) ? $level : [];
         }
 
         return new self(
@@ -71,7 +90,7 @@ final readonly class FlashMessages implements JsonSerializable
         );
     }
 
-    /** @return array<string, string>|stdClass */
+    /** @return array<string, list<string>>|stdClass */
     public function jsonSerialize(): array|stdClass
     {
         $payload = array_filter([
@@ -79,7 +98,7 @@ final readonly class FlashMessages implements JsonSerializable
             'error' => $this->error,
             'info' => $this->info,
             'warning' => $this->warning,
-        ], static fn (?string $message): bool => $message !== null);
+        ], static fn (array $messages): bool => $messages !== []);
 
         return $payload === [] ? new stdClass() : $payload;
     }
@@ -91,18 +110,28 @@ final readonly class FlashMessages implements JsonSerializable
      */
     public static function jsonSchema(): array
     {
+        $level = ['type' => 'array', 'items' => ['type' => 'string'], 'minItems' => 1];
+
         return ['type' => 'object',
             'properties' => [
-                'success' => ['type' => 'string'],
-                'error' => ['type' => 'string'],
-                'info' => ['type' => 'string'],
-                'warning' => ['type' => 'string'],
+                'success' => $level,
+                'error' => $level,
+                'info' => $level,
+                'warning' => $level,
             ],
             'additionalProperties' => false];
     }
 
-    private function normalize(?string $message): ?string
+    /**
+     * @param array<array-key, mixed> $messages
+     *
+     * @return list<string>
+     */
+    private function normalize(array $messages): array
     {
-        return $message === null || trim($message) === '' ? null : $message;
+        return array_values(array_filter(
+            $messages,
+            static fn (mixed $message): bool => is_string($message) && trim($message) !== '',
+        ));
     }
 }

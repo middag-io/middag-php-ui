@@ -56,7 +56,7 @@ final class SharedPropsTest extends TestCase
         $props = new SharedProps(
             auth: new SharedAuth(new Identity(id: '7', name: 'Ada'), ['a:view'], '/logout'),
             theme: new SharedTheme(ThemeMode::Dark),
-            flash: new FlashMessages(success: 'Saved'),
+            flash: new FlashMessages(success: ['Saved']),
             errors: new FormErrors(['email' => 'Required']),
             csrfToken: 'tok',
             locale: 'pt-BR',
@@ -66,7 +66,7 @@ final class SharedPropsTest extends TestCase
 
         self::assertSame(
             '{"auth":{"id":"7","name":"Ada","capabilities":["a:view"],"logoutUrl":"\/logout"},'
-            . '"theme":{"appearance":"dark","strings":{}},"flash":{"success":"Saved"},'
+            . '"theme":{"appearance":"dark","strings":{}},"flash":{"success":["Saved"]},'
             . '"errors":{"email":"Required"},"csrf_token":"tok","locale":"pt-BR","scope":{"org":"x"},'
             . '"navigation":{"tree":[{"key":"home","label":"Home"}],"activeKey":"home","footer":[]}}',
             json_encode($props),
@@ -135,7 +135,7 @@ final class SharedPropsTest extends TestCase
     public function testSchemaStaysStrictInsideTypedSlots(): void
     {
         $this->assertInvalidAgainst('SharedProps', ['navigation' => ['tree' => [], 'activeKey' => '', 'footer' => [], 'extra' => 1]]);
-        $this->assertInvalidAgainst('SharedProps', ['flash' => ['toast' => 'x']]);
+        $this->assertInvalidAgainst('SharedProps', ['flash' => ['toast' => ['x']]]);
         $this->assertInvalidAgainst('SharedProps', ['auth' => null]);
         $this->assertInvalidAgainst('SharedProps', ['csrf_token' => 1]);
     }

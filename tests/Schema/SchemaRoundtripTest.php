@@ -242,7 +242,7 @@ final class SchemaRoundtripTest extends TestCase
         ));
         $this->assertValidAgainst('SharedAuth', new SharedAuth(new Identity(id: '1', name: 'Ana', roles: ['admin']), ['x:view'], '/out'));
         $this->assertValidAgainst('SharedTheme', new SharedTheme(ThemeMode::Dark, ['k' => 'v']));
-        $this->assertValidAgainst('FlashMessages', new FlashMessages(error: 'Nope'));
+        $this->assertValidAgainst('FlashMessages', new FlashMessages(error: ['Nope']));
         $this->assertValidAgainst('SharedProps', new SharedProps(
             auth: new SharedAuth(new Identity(id: '1', name: 'Ana')),
             errors: new FormErrors(),

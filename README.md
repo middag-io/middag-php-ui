@@ -273,7 +273,7 @@ $navigation = new NavigationTree(tree: [$node], activeKey: 'audience.segments.in
 |------|------|------------|
 | `auth` | `SharedAuth` | Flat: `id` (string), `name`, optional `email`, `avatarUrl`, `roles`; `capabilities` (`list<string>`, always emitted); optional `logoutUrl`. |
 | `theme` | `SharedTheme` | Optional `appearance` (`ThemeMode`) and a `strings` map, `{}` when empty. |
-| `flash` | `FlashMessages` | At most one string per key; the only keys are `success`, `error`, `info`, `warning`. Empty and whitespace-only values are dropped; `fromArray()` also drops other keys and non-string values. `{}` when empty. |
+| `flash` | `FlashMessages` | A non-empty list of strings per level, the shape a session flash bag returns; the only levels are `success`, `error`, `info`, `warning`. A bare string is not a valid level. Blank items and levels left empty are dropped; `fromArray()` also drops other keys and non-string items. `{}` when empty. |
 | `errors` | `FormErrors` or `FormErrorBags` | With the `X-Inertia-Error-Bag` header, bag name to a `FormErrors` map; otherwise field name to a message, a structured message or a list of either (`string \| FieldMessage \| (string\|FieldMessage)[]`); `_` is form-level. `{}` when empty. |
 | `csrf_token` | string | |
 | `locale` | string | |
@@ -288,10 +288,10 @@ use Middag\Ui\Shared\ValueObject\SharedProps;
 
 $shared = new SharedProps(
     auth: new SharedAuth(new Identity(id: '42', name: 'Ada'), capabilities: ['orders.view']),
-    flash: new FlashMessages(success: 'Saved.'),
+    flash: new FlashMessages(success: ['Saved.']),
     navigation: $navigation,
 );
-// {auth: {id: '42', name: 'Ada', capabilities: ['orders.view']}, flash: {success: 'Saved.'}, scope: {}, navigation: {...}}
+// {auth: {id: '42', name: 'Ada', capabilities: ['orders.view']}, flash: {success: ['Saved.']}, scope: {}, navigation: {...}}
 ```
 
 `ui` defines these shapes only; filling them is the host adapter's job. Identity, capabilities, theme and locale travel in the shared props.
