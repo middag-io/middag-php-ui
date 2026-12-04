@@ -85,6 +85,32 @@ composer fix:all  # style → rector → style (re-settles formatting after Rect
   `schema/*.json` are published artifacts and must match `SchemaRegistry`.
   Regenerate with `composer emit:schemas` when you change a wire shape.
 
+### Pull request gates
+
+Besides the checks above, a pull request runs these gates in CI. The check
+that the branch rules require is `CI required`; it passes only when the gates
+that block have passed.
+
+| Gate | What it checks | Blocks the pull request |
+| ---- | -------------- | ----------------------- |
+| Drift | `composer check:schemas`: the committed `schema/*.json` equal the output of `SchemaRegistry` | yes |
+| Schema compat | `bin/schema-compat.php` (`composer check:schema-compat`) compares `schema/*.json` with the same files at the latest published tag and fails on an enum value removed, a new value in a control enum, a `$def` or property removed, a property newly required, a type changed or narrowed, `additionalProperties` tightened or `propertyNames` added. A new `$def`, an optional property or a new value in an open enum passes. | yes |
+| BC report | the `@api` backward-compatibility report against the latest tag, in the `bc-report` job of CI (on the release pull request and on pushes to `main`) | no, it reports |
+| Purity | the package, its scripts and its sources reach nothing of the proprietary packages, binaries or namespaces that the job lists | yes |
+| Release-tag guard | a pull request that changes a workflow file fails while a release of `main` is pending (its Release PR merged and the tag not created yet) | yes |
+
+Pull requests run PHP 8.3 (which also runs the static checks), PHP 8.4 and
+the lowest dependency versions. The release pull request and the weekly
+schedule run PHP 8.3 to 8.6, with the locked and with the highest dependency
+versions.
+
+A break that a release candidate accepts on purpose is listed in
+`.github/schema-compat-exceptions.json`, keyed by the tag it was measured
+against, one line of reason each. An entry under another tag is ignored, and
+an entry that matches no break fails the gate: remove it when the tag it names
+is no longer the latest. Run the gate locally with the tags fetched
+(`git fetch --tags`).
+
 ## Commit messages and branch
 
 [Conventional Commits](https://www.conventionalcommits.org/):
@@ -141,7 +167,7 @@ merge `main` in so that the check reads the new version.
    `Shared/Enum/`; cross-cutting VOs in `Shared/ValueObject/`.
 3. `@api` / `@internal` marked on the surface you touched.
 4. New behaviour covered by a test; wire shapes pinned.
-5. `composer check && composer test` green (schemas regenerated if a wire shape changed).
+5. `composer check && composer test` green (schemas regenerated if a wire shape changed), and `composer check:schema-compat` green when you touched `schema/`.
 6. Boundaries respected: no host APIs, nothing renders (data only), the library
    stays agnostic and dependency-free.
 7. Conventional Commit, no `Co-Authored-By`, single scope.
