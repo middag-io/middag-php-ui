@@ -50,6 +50,8 @@ return RectorConfig::configure()
     // phpunit version automatically.
     ->withComposerBased(phpunit: true)
     ->withSkip([
+        // Negative fixtures keep the exact code the boundary scan must reject.
+        __DIR__ . '/tests/Fixtures/OssBoundary',
         ArrayToFirstClassCallableRector::class,
         ArrowFunctionDelegatingCallToFirstClassCallableRector::class,
         FunctionFirstClassCallableRector::class,

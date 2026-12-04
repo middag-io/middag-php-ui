@@ -19,7 +19,9 @@ $finder = Finder::create()
     ->in([
         __DIR__ . '/src',
         __DIR__ . '/tests',
-    ]);
+    ])
+    // Negative fixtures keep the exact code the boundary scan must reject.
+    ->notPath('Fixtures/OssBoundary');
 
 $cacheDir = __DIR__ . '/.cache';
 if (!is_dir($cacheDir) && (!mkdir($cacheDir, 0755, true) && !is_dir($cacheDir))) {
