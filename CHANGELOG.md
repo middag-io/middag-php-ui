@@ -1,5 +1,54 @@
 # Changelog
 
+## [2.0.0-rc.7](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.6...v2.0.0-rc.7) (2026-12-04)
+
+
+### Consumer impact
+
+* **Flash messages:** each level (`success`, `error`, `info`, `warning`) is a non-empty list of strings, the shape of Symfony's `FlashBag::all()`. A bare string is not accepted.
+* **camelCase wire keys, no alias:** `csrfToken`, `visibleWhen`, `hiddenWhen`, `requiredWhen`, `disabledWhen`, `loadingWhen`, `disabledReasonField`. `SharedProps` and `FieldPropsBase` accept only camelCase keys (a host-defined shared prop may be namespaced with dots).
+* **URL fields:** every URL that reaches the wire, block data and meta included, rejects `javascript:`, `data:` and `vbscript:`; builders and value objects throw `InvalidArgumentException`.
+* **Form rules:** `pattern` has no delimiters or flags; `FormInterface::validated()` returns only the keys declared by the schema; `Translatable` and `FieldMessage` params are name-keyed without delimiter; an optional empty field is sent as `null` or omitted, never `''`.
+* **Builders:** every block builder takes an optional last `title`; `PageBuilder` and `CrudBuilder` take `entities()`. A class that implements `RegionBuilderInterface`, `PageBuilderInterface` or `CrudBuilderInterface` adds them.
+* **Schema:** every enum carries `x-enum-policy` (`open` or `control`); `x-contract-version` stays `2`.
+* **Client packages:** read this contract with `@middag-io/react` 0.57.0 and `@middag-io/ui-contracts` 0.8.0.
+
+
+### Features
+
+* block builders take an optional title and page builders take an entity route map ([19accf4](https://github.com/middag-io/middag-php-ui/commit/19accf413c7577ca16f2bc02ba44178a76bd6747))
+* camelCase wire keys ([c30cc3b](https://github.com/middag-io/middag-php-ui/commit/c30cc3b8fc20322226e0c086ce3a3ffa825bd599))
+* entity route maps are checked when they are set ([03b25e7](https://github.com/middag-io/middag-php-ui/commit/03b25e7c88e37f5ec3f2ed2fb63b7eb290483907))
+* every URL field rejects unsafe schemes ([bff444e](https://github.com/middag-io/middag-php-ui/commit/bff444e2f5b66d2669171d2043c239b8e0409b89))
+* fix wire rules in the contract and annotate enum evolution in the schema ([6da6d83](https://github.com/middag-io/middag-php-ui/commit/6da6d83ed9112eb9e25051e30cb48da43c84ba48))
+* flash messages carry a list per level ([6c88bae](https://github.com/middag-io/middag-php-ui/commit/6c88bae14141d91346c2ae49859ad2141a0b7316))
+* guard every URL field in block data, endpoints and form props ([b4a3931](https://github.com/middag-io/middag-php-ui/commit/b4a393101ab15a96301a8dc6745dd8f47d151b3a))
+* guard the action result redirect, the form panel action and the help link like every URL ([3f4b220](https://github.com/middag-io/middag-php-ui/commit/3f4b2208cc915f5dc081436c8d72a801b5fd99eb))
+* open wire objects accept only camelCase keys ([4f4e953](https://github.com/middag-io/middag-php-ui/commit/4f4e9531aaac68de24359738434692a1a3a10407))
+* **schema-compat:** a stale exception only warns on push, schedule and manual runs ([59312a0](https://github.com/middag-io/middag-php-ui/commit/59312a0bddca03150deef70bfcfb541e0b1b1566))
+* **schema-compat:** align the policy rules with the client and add shared conformance vectors ([5bb1769](https://github.com/middag-io/middag-php-ui/commit/5bb1769c705720a5964249ba137a8341651f8ca1))
+* **schema:** add the schema compatibility gate against the latest tag ([e9aecb2](https://github.com/middag-io/middag-php-ui/commit/e9aecb23a0e5346207ba5f7c0c7155f4263d8656))
+
+
+### Bug Fixes
+
+* entity route maps with non-string keys are refused ([78ed0e0](https://github.com/middag-io/middag-php-ui/commit/78ed0e01cb19d58623f5fd6a2d5212ad031a9f95))
+* **schema-compat:** fail an exception keyed to a tag other than the base ([6d3d292](https://github.com/middag-io/middag-php-ui/commit/6d3d29206c92329230c775b09e9d3d776b99ce2d))
+* **schema-compat:** report a widened type, new alternatives and an if/then on an existing value ([aae5b87](https://github.com/middag-io/middag-php-ui/commit/aae5b87863262773402b2a90315fac309139dbd0))
+
+
+### Documentation
+
+* assertTree walks arrays, stdClass and JsonSerializable values ([51904d0](https://github.com/middag-io/middag-php-ui/commit/51904d0e2adbca5ebbc77c3eb118080f08b031ce))
+* describe how FlashMessages::fromArray treats a level that is an array ([050d3b7](https://github.com/middag-io/middag-php-ui/commit/050d3b7ed69cba8b1b9900f5a859004723d4d822))
+* describe the compatibility gates in the README and the policy rules in CONTRIBUTING ([e97ec0c](https://github.com/middag-io/middag-php-ui/commit/e97ec0cb3b580fbcd4813e7a8d0bce32e76a2bbb))
+* describe the pull request gates and the schema compat gate ([b8baa67](https://github.com/middag-io/middag-php-ui/commit/b8baa677718ab568a8ba984ed6ff938813c052a9))
+* document the v2 contract: security, the Symfony relation and the wire rules ([6ad5034](https://github.com/middag-io/middag-php-ui/commit/6ad50349aac8af51a056540c71af37f5f5288a56))
+* say entity map patterns are validated at build() ([e8389b3](https://github.com/middag-io/middag-php-ui/commit/e8389b362f78a9f297f6857728c847ba3b5f78f2))
+* the contributing guide states only the 2.0.0 rules ([cdb19c8](https://github.com/middag-io/middag-php-ui/commit/cdb19c81bf29ce12a49468c2ae48576df19c1a50))
+* the purity gate is an allowlist ([254382f](https://github.com/middag-io/middag-php-ui/commit/254382fc2668c1932b8d81c007904bbe8acfe9ab))
+* the schema compat gate by event, and clearing the previous base's exceptions ([bb3f9f6](https://github.com/middag-io/middag-php-ui/commit/bb3f9f6ce6ce11fe8663cf9a138dd4c94b003cbb))
+
 ## [2.0.0-rc.6](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.5...v2.0.0-rc.6) (2026-12-03)
 
 
