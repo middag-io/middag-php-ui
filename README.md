@@ -431,6 +431,12 @@ Support starts at `2.0.0`. The open-source `middag-php-*` libraries form one ver
 
 ---
 
+## Compatibility gates
+
+The schema compat gate compares `schema/*.json` with the latest published tag, read from the git tags (no version is fixed in the repository). A break that a release candidate accepts on purpose is a narrow exception keyed to the base tag in `.github/schema-compat-exceptions.json`; an exception that matches no break, or that names a tag other than the current base, fails the gate. The BC report (the `bc-check` of `php-library-check`) compares the `@api` signatures with the same latest tag; it is in report mode while that tag is a pre-release. Details: [`CONTRIBUTING.md`](CONTRIBUTING.md#pull-request-gates).
+
+---
+
 ## Help and status
 
 - **Status:** support starts at 2.0.0. See https://docs.middag.dev/libraries/reference/versioning-and-compatibility

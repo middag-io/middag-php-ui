@@ -10,102 +10,217 @@ on:
 
 permissions: {}
 
+# A newer run of a pull request replaces the older one; a push to main, a
+# schedule and a manual run are never cancelled.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The component references below (the reusable workflow and the composite) are
+# pinned to the full commit of a middag-io/actions release tag, named in the
+# comment of each line.
 jobs:
-  # Steps of the released php-library-check composite of middag-io/actions,
-  # called by its major tag. One job
-  # per matrix entry. Locked entries keep the platform pin (8.3.0): the static
-  # checks (composer validate --strict, strict PSR-4, the PHP 8.3 parse lint,
-  # PHPStan, PHP-CS-Fixer, Rector and the schema drift gate) run on 8.3, the
-  # floor; the audit and PHPUnit on every version. The tool caches live in
-  # .cache. No credentials: ui has no private dependency.
+  # Tells whether the change needs the checks. A pull request that touches only
+  # files that no check reads skips them, and the "CI required" job below
+  # still reports. The documents that the tests read (README.md,
+  # API-STABILITY.md, AGENTS.md, CONTRIBUTING.md, SECURITY.md, UPGRADING.md
+  # and docs/) are NOT in the list, so editing them runs the checks. The
+  # Release PR, a push, a schedule and a manual run always run them.
+  changes:
+    name: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List the changed files
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          code=true
+          if [ "$EVENT" = "pull_request" ] && [[ "$HEAD_REF" != release-please--* ]]; then
+            files="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")"
+            if [ -n "$files" ]; then
+              code=false
+              while IFS= read -r file; do
+                case "$file" in
+                  CODE_OF_CONDUCT.md | LICENSE | NOTICE | .github/ISSUE_TEMPLATE/* | .github/PULL_REQUEST_TEMPLATE.md | .github/CODEOWNERS) ;;
+                  *) code=true ;;
+                esac
+              done <<< "$files"
+            fi
+          fi
+          echo "code=${code}" >> "$GITHUB_OUTPUT"
+          echo "Checks needed: ${code}"
+
+  # The reusable CI of the library family: the PHP matrix, the static checks,
+  # the lowest dependency versions, the audit, the OSS purity check and the
+  # release-tag guard (pull requests only), with its own aggregator.
   #
-  # Highest entries remove the platform pin and resolve the highest
-  # dependency versions on the PHP of each job. ui depends on no Symfony
-  # package, so expect-majors is empty: these jobs prove the PHP range only.
+  # Pull requests and pushes run two levels of matrix: the standard cell
+  # (PHP 8.3, which also runs the static checks), the frontier (PHP 8.4) and
+  # the lowest dependency versions. The Release PR, the weekly schedule and a
+  # manual run run the full matrix: PHP 8.3 to 8.6 with locked and with the
+  # highest dependency versions. ui depends on no package, so expect-majors is
+  # empty: the highest jobs prove the PHP range only.
   #
-  # The locked PHP 8.6 entry also runs the ceiling PHPStan pass
-  # (.phpstan-ceiling.neon, phpVersion 80600) after the composite, so the code
-  # is checked against both ends of the supported range.
-  php-library-check:
-    name: check (PHP ${{ matrix.php-version }}${{ matrix.dependency-versions == 'highest' && ', highest' || '' }})
+  # composer-scripts run after the static checks, on PHP 8.3 only: the strict
+  # composer validate, the PHP syntax lint, the schema drift gate and the
+  # ceiling PHPStan pass (.phpstan-ceiling.neon, phpVersion 80600, which checks
+  # the code against the top of the supported range from the 8.3 job).
+  ci:
+    name: ci
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    permissions:
+      contents: read
+    uses: middag-io/actions/.github/workflows/php-library-ci.yml@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
+    with:
+      full-matrix: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--') }}
+      php-versions: '["8.3","8.4"]'
+      php-versions-full: '["8.3","8.4","8.5","8.6"]'
+      static-checks-php: "8.3"
+      composer-scripts: |
+        check:composer
+        check:lint
+        check:schemas
+        check:stan:ceiling
+      tool-cache-paths: .cache
+      # The ui has no runtime dependency: the allowlist names only the
+      # package itself, so any new runtime package must be added here first.
+      allowed-packages: middag-io/ui
+
+  # The wire contract against the latest published tag: a break of
+  # schema/*.json that no accepted exception covers fails the pull request.
+  # The comparison needs the git tags, so the checkout has the full history.
+  # The Composer script runs through the test-script input of the composite:
+  # no PHP check runs here besides it.
+  schema-compat:
+    name: schema-compat
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository with its tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare the schemas with the latest tag
+        uses: middag-io/actions/php-library-check@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
+        with:
+          php-version: "8.3"
+          static-checks: "false"
+          test-script: check:schema-compat
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+
+  # The @api backward-compatibility report against the latest tag. A report,
+  # not a gate: this job is not in the needs of "CI required". It runs on the
+  # Release PR and on pushes to main (a schedule and a manual run too), in
+  # report mode while the latest tag is a pre-release (bc-mode auto). It is a
+  # job of this workflow, not the bc-check input of the reusable CI above: a
+  # called workflow reports one result for all its jobs, so a failure of the
+  # BC tool there would fail the "ci" job that "CI required" waits for.
+  #
+  # On the Release PR the report is also posted as a comment of the pull
+  # request (one comment, updated by each run); everywhere else it is in the
+  # summary of the run.
+  bc-report:
+    name: bc-report
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || startsWith(github.head_ref, 'release-please--')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - php-version: "8.3"
-            dependency-versions: locked
-            static-checks: true
-          - php-version: "8.4"
-            dependency-versions: locked
-            static-checks: false
-          - php-version: "8.5"
-            dependency-versions: locked
-            static-checks: false
-          - php-version: "8.6"
-            dependency-versions: locked
-            static-checks: false
-            ceiling-stan: true
-          - php-version: "8.4"
-            dependency-versions: highest
-            static-checks: false
-          - php-version: "8.5"
-            dependency-versions: highest
-            static-checks: false
-          - php-version: "8.6"
-            dependency-versions: highest
-            static-checks: false
+      pull-requests: write
     steps:
-      - name: Check out the repository
+      - name: Check out the repository with its tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Check the library
-        uses: middag-io/actions/php-library-check@php-library-check-v1
+      - name: Report the @api breaking changes
+        id: bc
+        uses: middag-io/actions/php-library-check@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
         with:
-          php-version: ${{ matrix.php-version }}
-          static-checks: ${{ matrix.static-checks }}
-          dependency-versions: ${{ matrix.dependency-versions }}
-          unset-platform-php: ${{ matrix.dependency-versions == 'highest' }}
-          composer-validate-strict: true
-          lint-script: check:lint
-          composer-scripts: check:schemas
-          tool-cache-paths: .cache
-          audit-blocking-severities: critical, high
+          php-version: "8.3"
+          static-checks: "false"
+          test-script: ""
+          bc-check: "true"
 
-      - name: PHPStan ceiling pass (PHP 8.6)
-        if: ${{ matrix.ceiling-stan }}
-        run: composer check:stan:ceiling
+      - name: Post the report on the Release PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.bc.outputs.bc-report != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ steps.bc.outputs.bc-report }}
+        run: |
+          set -euo pipefail
+          marker='<!-- bc-report -->'
+          body="$(mktemp)"
+          { echo "$marker"; cat "$REPORT"; } > "$body"
+          id="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\")))] | first | .id // empty")"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${id}" --field "body=@${body}" > /dev/null
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR}/comments" --field "body=@${body}" > /dev/null
+          fi
 
-  # One stable check name for the branch rules: it fails if any job above
-  # failed or was cancelled, so the rules do not list each PHP version of the
-  # matrix. A skipped job does not fail it.
+  # One stable check name for the branch rules. When the change needs the
+  # checks, every job it lists must have succeeded; when it does not, they must
+  # all have been skipped. bc-report is a report and is not listed.
   ci-required:
     name: CI required
     if: always()
-    needs: [php-library-check]
+    needs: [changes, ci, schema-compat]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Fail if a CI job failed or was cancelled
+      - name: Fail unless every needed job succeeded
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          CI: ${{ needs.ci.result }}
+          SCHEMA_COMPAT: ${{ needs.schema-compat.result }}
         run: |
-          for result in $RESULTS; do
-            case "$result" in
-              success|skipped) ;;
-              *)
-                echo "::error::a required CI job ended as ${result}"
-                exit 1
-                ;;
+          if [ "$CHANGES" != "success" ]; then
+            echo "::error::the changes job ended as ${CHANGES}"
+            exit 1
+          fi
+          expected=success
+          if [ "$CODE" != "true" ]; then
+            expected=skipped
+          fi
+          for job in ci schema-compat; do
+            case "$job" in
+              ci) result="$CI" ;;
+              schema-compat) result="$SCHEMA_COMPAT" ;;
             esac
+            if [ "$result" != "$expected" ]; then
+              echo "::error::${job} ended as ${result}, expected ${expected}"
+              exit 1
+            fi
           done

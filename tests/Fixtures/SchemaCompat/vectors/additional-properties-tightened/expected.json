@@ -1,0 +1,6 @@
+{
+  "verdict": "break",
+  "kinds": [
+    "additional-properties-tightened"
+  ]
+}

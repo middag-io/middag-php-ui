@@ -1,0 +1,64 @@
+{
+  "v2.0.0-rc.6": [
+    {
+      "break": "type-changed #/$defs/FlashMessages/properties/success",
+      "reason": "FlashMessages carries a non-empty list of strings per level (the shape of the Symfony flash bag), with minItems 1, instead of one string."
+    },
+    {
+      "break": "type-changed #/$defs/FlashMessages/properties/error",
+      "reason": "FlashMessages carries a non-empty list of strings per level (the shape of the Symfony flash bag), with minItems 1, instead of one string."
+    },
+    {
+      "break": "type-changed #/$defs/FlashMessages/properties/info",
+      "reason": "FlashMessages carries a non-empty list of strings per level (the shape of the Symfony flash bag), with minItems 1, instead of one string."
+    },
+    {
+      "break": "type-changed #/$defs/FlashMessages/properties/warning",
+      "reason": "FlashMessages carries a non-empty list of strings per level (the shape of the Symfony flash bag), with minItems 1, instead of one string."
+    },
+    {
+      "break": "property-removed #/$defs/SharedProps/properties/csrf_token",
+      "reason": "Wire key renamed to csrfToken, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/FieldPropsBase/properties/visible_when",
+      "reason": "Wire key renamed to visibleWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/FieldPropsBase/properties/hidden_when",
+      "reason": "Wire key renamed to hiddenWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/FieldPropsBase/properties/disabled_when",
+      "reason": "Wire key renamed to disabledWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/FieldPropsBase/properties/required_when",
+      "reason": "Wire key renamed to requiredWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/ConditionalAction/properties/visible_when",
+      "reason": "Wire key renamed to visibleWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/ConditionalAction/properties/disabled_when",
+      "reason": "Wire key renamed to disabledWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/ConditionalAction/properties/loading_when",
+      "reason": "Wire key renamed to loadingWhen, without an alias."
+    },
+    {
+      "break": "property-removed #/$defs/ConditionalAction/properties/disabled_reason_field",
+      "reason": "Wire key renamed to disabledReasonField, without an alias."
+    },
+    {
+      "break": "property-names-added #/$defs/SharedProps/propertyNames",
+      "reason": "Wire keys are camelCase; propertyNames enforces it with the renamed keys."
+    },
+    {
+      "break": "property-names-added #/$defs/FieldPropsBase/propertyNames",
+      "reason": "Wire keys are camelCase; propertyNames enforces it with the renamed keys."
+    }
+  ]
+}

@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   # Two pull request checks in one job, as steps of released composites of
-  # middag-io/actions called by their major tag.
+  # middag-io/actions pinned to a commit of their release tag.
   # Both read the pull request title or its
   # history, run on the same trigger and need only contents: read.
   #
@@ -36,7 +36,7 @@ jobs:
       # MAJOR is shared across the family; the maintainers open and close
       # each repository's 2.N window.
       - name: Version family check
-        uses: middag-io/actions/php-version-family-check@php-version-family-check-v1
+        uses: middag-io/actions/php-version-family-check@622b390a1cb96670f8f8f370819b10bfc8b11d76 # php-version-family-check-v1.4.0
         with:
           window: ${{ vars.PHP_LIBS_OPEN_RELEASE }}
           family-from: 2.0.0-rc.1
@@ -52,7 +52,7 @@ jobs:
       # recreate the branch with cherry-pick (never rebase or force-push).
       - name: Release date check
         if: ${{ !cancelled() }}
-        uses: middag-io/actions/github-release-date-check@github-release-date-check-v1
+        uses: middag-io/actions/github-release-date-check@de0df641bdb13cf014a2f267aba42fc9efe3fd0d # github-release-date-check-v1.0.0
         with:
           base-ref: ${{ github.event.pull_request.base.ref }}
           head-sha: ${{ github.event.pull_request.head.sha }}
