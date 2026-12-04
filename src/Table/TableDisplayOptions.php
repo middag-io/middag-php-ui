@@ -15,7 +15,9 @@ namespace Middag\Ui\Table;
 use JsonSerializable;
 
 /**
- * General behavior options for a data table.
+ * General behavior options for a data table, carried on the wire as data.
+ * The first-party client does not read `sortColumn`, `sortDirection`,
+ * `selectable` or `searchable`: they have no effect there.
  *
  * @api
  */

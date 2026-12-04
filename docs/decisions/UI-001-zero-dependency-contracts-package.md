@@ -9,10 +9,9 @@ deciders: [leadership]
 decision: 'ui is a separate zero-dependency OSS package at the bottom of the stack; it describes UI and never renders it.'
 related: [UI-002, UI-003, middag-php-framework:FW-011, middag-php-framework:FW-004, middag-php-framework:FW-005]
 supersedes: []
-superseded_by: null
 enforced_by:
   mdgstan: []
-  tests: [tests/Architecture/RuntimeDependencyTest.php, tests/Architecture/HostVocabularyTest.php]
+  tests: [tests/Architecture/RuntimeDependencyTest.php, tests/Architecture/HostVocabularyTest.php, tests/Architecture/OssBoundaryTest.php]
   docs: [https://docs.middag.dev/framework/explanation/ui/architecture]
 ---
 
@@ -49,5 +48,5 @@ MIDDAG pages are produced on the server by PHP code that runs standalone, inside
 |---|---|---|
 | Requires only PHP; no runtime dependency | `tests/Architecture/RuntimeDependencyTest.php` | coded |
 | No host vocabulary in `src/` and `schema/`, comments included | `tests/Architecture/HostVocabularyTest.php` | coded |
-| No transport, no rendering in `src/` | review against the OSS boundary rule in `AGENTS.md` | planned |
+| No transport, no rendering in `src/` | `tests/Architecture/OssBoundaryTest.php` | coded |
 | Dependency direction and the OSS boundary | doc https://docs.middag.dev/framework/explanation/ui/architecture | coded |

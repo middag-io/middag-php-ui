@@ -9,7 +9,6 @@ deciders: [leadership]
 decision: 'One versioned wire contract for full pages and fragments, published as strict JSON Schemas with a drift gate.'
 related: [UI-001, UI-003]
 supersedes: []
-superseded_by: null
 enforced_by:
   mdgstan: []
   docs: [https://docs.middag.dev/framework/explanation/ui/architecture]

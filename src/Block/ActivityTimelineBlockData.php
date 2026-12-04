@@ -14,7 +14,8 @@ namespace Middag\Ui\Block;
 
 /**
  * The `data` of an `activity_timeline` block: labelled `groups` of entries,
- * with optional load-more paging and a `limit`.
+ * with optional load-more paging and a `limit`. The first-party client does
+ * not read `limit`: it renders every entry it receives.
  *
  * A schema-only value shape (no instances): it types block data for schema
  * consumers. {@see BlockBuilder} keeps taking plain arrays.
