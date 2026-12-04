@@ -106,9 +106,9 @@ versions.
 
 A break that a release candidate accepts on purpose is listed in
 `.github/schema-compat-exceptions.json`, keyed by the tag it was measured
-against, one line of reason each. An entry under another tag is ignored, and
-an entry that matches no break fails the gate: remove it when the tag it names
-is no longer the latest. Run the gate locally with the tags fetched
+against, one line of reason each. An entry keyed to a tag that is no longer the
+latest fails the gate, and so does an entry that matches no break: remove it
+when the tag it names is no longer the base. Run the gate locally with the tags fetched
 (`git fetch --tags`).
 
 ## Commit messages and branch

@@ -65,6 +65,7 @@ final readonly class SchemaCompatChecker
             $unaccepted,
             $accepted,
             $exceptions->unused(array_column($found, 'break')),
+            $exceptions->otherTags(),
         );
     }
 }

@@ -12,8 +12,8 @@ declare(strict_types=1);
  * property newly required, a type changed or narrowed, additionalProperties
  * tightened or propertyNames added. The accepted breaks of one release
  * candidate are listed in .github/schema-compat-exceptions.json, keyed by the
- * base tag; an entry for another tag is ignored and an entry that matches no
- * break fails the gate.
+ * base tag; an entry keyed to another tag and an entry that matches no break
+ * both fail the gate (remove them).
  *
  * Usage:
  *   php bin/schema-compat.php                       # against the latest tag

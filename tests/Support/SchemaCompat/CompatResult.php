@@ -24,6 +24,7 @@ final readonly class CompatResult
      * @param array<string, array{break: SchemaBreak, files: list<string>}>                 $unaccepted breaks no exception covers, by id
      * @param array<string, array{break: SchemaBreak, files: list<string>, reason: string}> $accepted   breaks an exception covers, by id
      * @param list<string>                                                                  $stale      exceptions that name no break
+     * @param list<string>                                                                  $otherTags  tags other than the base that still list exceptions
      */
     public function __construct(
         public string $baseTag,
@@ -31,11 +32,12 @@ final readonly class CompatResult
         public array $unaccepted,
         public array $accepted,
         public array $stale,
+        public array $otherTags = [],
     ) {}
 
     public function passed(): bool
     {
-        return $this->unaccepted === [] && $this->stale === [];
+        return $this->unaccepted === [] && $this->stale === [] && $this->otherTags === [];
     }
 
     public function report(): string
@@ -61,6 +63,12 @@ final readonly class CompatResult
         $lines[] = sprintf('stale exceptions (%d)', count($this->stale));
         foreach ($this->stale as $id) {
             $lines[] = sprintf('  [stale] %s -- the exception matches no break; remove it', $id);
+        }
+
+        $lines[] = '';
+        $lines[] = sprintf('exceptions keyed to another tag (%d)', count($this->otherTags));
+        foreach ($this->otherTags as $tag) {
+            $lines[] = sprintf('  [stale] exceptions keyed to %s, but the base is %s; remove them', $tag, $this->baseTag);
         }
 
         $lines[] = '';

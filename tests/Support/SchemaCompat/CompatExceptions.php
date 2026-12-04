@@ -19,17 +19,19 @@ use InvalidArgumentException;
  * were measured against.
  *
  * File shape: `{"<base tag>": [{"break": "<kind> <pointer>", "reason": "<one line>"}]}`.
- * Entries under another tag are ignored: once a newer tag is published the
- * old acceptance no longer applies.
+ * Exceptions fail closed: an entry keyed to a tag other than the current base
+ * does not apply and fails the gate (`otherTags()`), so a stale acceptance is
+ * removed when a newer tag is published instead of lingering unseen.
  *
  * @internal
  */
 final readonly class CompatExceptions
 {
     /**
-     * @param array<string, string> $reasons reason by break id, for one base tag
+     * @param array<string, string> $reasons   reason by break id, for one base tag
+     * @param list<string>          $otherTags tags other than the base that still list exceptions
      */
-    private function __construct(private array $reasons) {}
+    private function __construct(private array $reasons, private array $otherTags = []) {}
 
     public static function none(): self
     {
@@ -64,7 +66,31 @@ final readonly class CompatExceptions
             $reasons[$id] = $reason;
         }
 
-        return new self($reasons);
+        $otherTags = [];
+        foreach ($decoded as $tag => $others) {
+            $tag = (string) $tag;
+            if ($tag === $baseTag) {
+                continue;
+            }
+
+            if (!is_array($others) || !array_is_list($others)) {
+                throw new InvalidArgumentException(sprintf('Exceptions of "%s" must be a list of {"break", "reason"} objects.', $tag));
+            }
+
+            if ($others !== []) {
+                $otherTags[] = $tag;
+            }
+        }
+
+        return new self($reasons, $otherTags);
+    }
+
+    /**
+     * @return list<string> the tags, other than the base, that still list exceptions
+     */
+    public function otherTags(): array
+    {
+        return $this->otherTags;
     }
 
     public function reason(SchemaBreak $break): ?string

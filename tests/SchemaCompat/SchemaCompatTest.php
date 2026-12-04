@@ -191,7 +191,7 @@ final class SchemaCompatTest extends TestCase
     }
 
     #[Test]
-    public function exceptionKeyedToAnotherTagIsIgnored(): void
+    public function exceptionKeyedToAnotherTagFails(): void
     {
         $result = $this->check(
             'v2.0.0-rc.7',
@@ -202,7 +202,30 @@ final class SchemaCompatTest extends TestCase
 
         self::assertFalse($result->passed());
         self::assertSame(['property-removed #/$defs/Thing/properties/old'], array_keys($result->unaccepted));
-        self::assertSame([], $result->stale);
+        self::assertSame(['v2.0.0-rc.6'], $result->otherTags);
+        self::assertStringContainsString('exceptions keyed to v2.0.0-rc.6, but the base is v2.0.0-rc.7; remove them', $result->report());
+    }
+
+    #[Test]
+    public function exceptionKeyedToAnotherTagFailsEvenWhenNoBreakRemains(): void
+    {
+        $result = $this->check(
+            'v2.0.0-rc.7',
+            $this->thing(['id' => ['type' => 'string']]),
+            $this->thing(['id' => ['type' => 'string']]),
+            ['v2.0.0-rc.6' => [['break' => 'property-removed #/$defs/Thing/properties/old', 'reason' => 'Renamed.']]],
+        );
+
+        self::assertFalse($result->passed());
+        self::assertSame(['v2.0.0-rc.6'], $result->otherTags);
+    }
+
+    #[Test]
+    public function emptyListKeyedToAnotherTagIsHarmless(): void
+    {
+        $result = $this->check('v2.0.0-rc.7', $this->thing([]), $this->thing([]), ['v2.0.0-rc.6' => []]);
+
+        self::assertTrue($result->passed());
     }
 
     #[Test]
