@@ -187,12 +187,14 @@ class PageBuilder implements PageBuilderInterface
      *
      * @param array<string, string> $map
      *
-     * Patterns are validated when the page is built: a pattern that uses a
-     * javascript:, data: or vbscript: scheme makes build() throw an
-     * InvalidArgumentException. Nothing is thrown by this setter.
+     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
      */
     public function entities(array $map): static
     {
+        foreach ($map as $type => $pattern) {
+            UrlSchemeGuard::assertSafe($pattern, sprintf('entities[%s]', $type));
+        }
+
         $this->entityMap = $map;
 
         return $this;

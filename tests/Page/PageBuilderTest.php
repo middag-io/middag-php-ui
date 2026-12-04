@@ -281,6 +281,6 @@ final class PageBuilderTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        PageBuilder::page('home')->entities(['user' => 'javascript:alert(1)'])->build();
+        PageBuilder::page('home')->entities(['user' => 'javascript:alert(1)']);
     }
 }

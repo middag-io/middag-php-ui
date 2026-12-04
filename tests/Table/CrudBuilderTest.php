@@ -555,6 +555,6 @@ final class CrudBuilderTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        CrudBuilder::for('App\Entity\Invoice')->entities(['user' => 'data:text/html,x'])->build('index');
+        CrudBuilder::for('App\Entity\Invoice')->entities(['user' => 'data:text/html,x']);
     }
 }
