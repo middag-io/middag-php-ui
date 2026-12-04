@@ -33,6 +33,11 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * Provides shorthand methods for common block types. Used via callback
  * in PageBuilder::region().
  *
+ * Every block method takes the optional heading `$title` as its last
+ * parameter (`string|Translatable|null`); the same name and position in
+ * BlockBuilder, RegionBuilder and RegionBuilderInterface. Without it the
+ * block has no `title` key.
+ *
  * Call surface: see API-STABILITY.md, Builders are a call surface.
  *
  * @api
@@ -47,9 +52,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
-    public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null): static
+    public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::metricCard($key, $value, $label, $delta, $icon, $href, $deltaDirection);
+        $this->blocks[] = BlockBuilder::metricCard($key, $value, $label, $delta, $icon, $href, $deltaDirection, $title);
 
         return $this;
     }
@@ -61,9 +66,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @param array<int, mixed> $items
      */
-    public function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): static
+    public function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::statusStrip($key, $items, $tone, $score);
+        $this->blocks[] = BlockBuilder::statusStrip($key, $items, $tone, $score, $title);
 
         return $this;
     }
@@ -75,9 +80,9 @@ class RegionBuilder implements RegionBuilderInterface
      * @param array<string, mixed> $meta Block-level meta (e.g. `clientSide` to
      *                                   filter/sort/paginate in the browser)
      */
-    public function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = []): static
+    public function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::denseTable($key, $columns, $rows, $data, $meta);
+        $this->blocks[] = BlockBuilder::denseTable($key, $columns, $rows, $data, $meta, $title);
 
         return $this;
     }
@@ -87,9 +92,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @param array<string, mixed> $data Extra data merged into the block payload
      */
-    public function detailPanel(string $key, array $sections, array $data = []): static
+    public function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::detailPanel($key, $sections, $data);
+        $this->blocks[] = BlockBuilder::detailPanel($key, $sections, $data, $title);
 
         return $this;
     }
@@ -99,9 +104,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @throws InvalidArgumentException when $loadMoreHref uses a javascript:, data: or vbscript: scheme
      */
-    public function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): static
+    public function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::activityTimeline($key, $groups, $hasMore, $loadMoreHref, $limit);
+        $this->blocks[] = BlockBuilder::activityTimeline($key, $groups, $hasMore, $loadMoreHref, $limit, $title);
 
         return $this;
     }
@@ -132,9 +137,9 @@ class RegionBuilder implements RegionBuilderInterface
      * @param null|array<int, FormStep>     $steps  Wizard steps, outside the support promise: emitted as `steps` and `multiStep`, but not rendered by the first-party client
      * @param array<string, mixed>          $data   Extra data merged into the block payload
      */
-    public function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): static
+    public function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = [], string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::formPanel($key, $action, $method, $schema, $values, $steps, $data);
+        $this->blocks[] = BlockBuilder::formPanel($key, $action, $method, $schema, $values, $steps, $data, $title);
 
         return $this;
     }
@@ -142,9 +147,9 @@ class RegionBuilder implements RegionBuilderInterface
     /**
      * Add a markdown panel block.
      */
-    public function markdownPanel(string $key, string $content, ?int $maxHeight = null): static
+    public function markdownPanel(string $key, string $content, ?int $maxHeight = null, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::markdownPanel($key, $content, $maxHeight);
+        $this->blocks[] = BlockBuilder::markdownPanel($key, $content, $maxHeight, $title);
 
         return $this;
     }
@@ -154,9 +159,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @param array<string, mixed> $data Extra data merged into the block payload
      */
-    public function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = []): static
+    public function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::cardGrid($key, $columns, $rows, $variant, $data);
+        $this->blocks[] = BlockBuilder::cardGrid($key, $columns, $rows, $variant, $data, $title);
 
         return $this;
     }
@@ -171,9 +176,9 @@ class RegionBuilder implements RegionBuilderInterface
      * @param array<int, array<string, mixed>>           $items
      * @param null|array{success: bool, message: string} $flash
      */
-    public function actionGrid(string $key, array $items, ?array $flash = null): static
+    public function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::actionGrid($key, $items, $flash);
+        $this->blocks[] = BlockBuilder::actionGrid($key, $items, $flash, $title);
 
         return $this;
     }
@@ -185,9 +190,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
-    public function linkList(string $key, array $items): static
+    public function linkList(string $key, array $items, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::linkList($key, $items);
+        $this->blocks[] = BlockBuilder::linkList($key, $items, $title);
 
         return $this;
     }
@@ -200,9 +205,9 @@ class RegionBuilder implements RegionBuilderInterface
      *                                                  categoryKey field plus one field per series key
      * @param array<string, mixed>             $options extra display options (showLegend, showGrid, …)
      */
-    public function chart(string $key, ChartType $type, array $series, string $categoryKey, array $data, array $options = []): static
+    public function chart(string $key, ChartType $type, array $series, string $categoryKey, array $data, array $options = [], string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::chart($key, $type, $series, $categoryKey, $data, $options);
+        $this->blocks[] = BlockBuilder::chart($key, $type, $series, $categoryKey, $data, $options, $title);
 
         return $this;
     }
@@ -212,9 +217,9 @@ class RegionBuilder implements RegionBuilderInterface
      *
      * @param Tab[] $tabs
      */
-    public function tabs(string $key, array $tabs, ?string $defaultTab = null): static
+    public function tabs(string $key, array $tabs, ?string $defaultTab = null, string|Translatable|null $title = null): static
     {
-        $this->blocks[] = BlockBuilder::tabs($key, $tabs, $defaultTab);
+        $this->blocks[] = BlockBuilder::tabs($key, $tabs, $defaultTab, $title);
 
         return $this;
     }

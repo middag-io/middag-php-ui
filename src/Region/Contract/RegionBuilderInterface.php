@@ -28,6 +28,11 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 /**
  * Fluent region builder: one method per block type.
  *
+ * Every block method takes the optional heading `$title` as its last
+ * parameter (`string|Translatable|null`); the same name and position in
+ * BlockBuilder, RegionBuilder and RegionBuilderInterface. Without it the
+ * block has no `title` key.
+ *
  * Call surface: see API-STABILITY.md, Builders are a call surface.
  *
  * @api
@@ -39,31 +44,31 @@ interface RegionBuilderInterface
      *
      * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
-    public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null): static;
+    public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): static;
 
     /**
      * @param array<int, mixed> $items
      */
-    public function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): static;
+    public function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null, string|Translatable|null $title = null): static;
 
     /**
      * @param array<string, mixed> $data Extra data merged into the block payload
      * @param array<string, mixed> $meta Block-level meta (e.g. `clientSide` to
      *                                   filter/sort/paginate in the browser)
      */
-    public function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = []): static;
+    public function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): static;
 
     /**
      * @param array<string, mixed> $data Extra data merged into the block payload
      */
-    public function detailPanel(string $key, array $sections, array $data = []): static;
+    public function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): static;
 
     /**
      * Add an activity timeline block.
      *
      * @throws InvalidArgumentException when $loadMoreHref uses a javascript:, data: or vbscript: scheme
      */
-    public function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): static;
+    public function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): static;
 
     /**
      * Add an empty state block. `$cta` is the button label and `$ctaHref`
@@ -84,14 +89,14 @@ interface RegionBuilderInterface
      * @param null|array<int, FormStep>     $steps  Wizard steps, outside the support promise: emitted as `steps` and `multiStep`, but not rendered by the first-party client
      * @param array<string, mixed>          $data   Extra data merged into the block payload
      */
-    public function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): static;
+    public function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = [], string|Translatable|null $title = null): static;
 
-    public function markdownPanel(string $key, string $content, ?int $maxHeight = null): static;
+    public function markdownPanel(string $key, string $content, ?int $maxHeight = null, string|Translatable|null $title = null): static;
 
     /**
      * @param array<string, mixed> $data Extra data merged into the block payload
      */
-    public function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = []): static;
+    public function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): static;
 
     /**
      * Each item is an action card: the fields of {@see Action::jsonSerialize()}
@@ -101,14 +106,14 @@ interface RegionBuilderInterface
      * @param array<int, array<string, mixed>>           $items
      * @param null|array{success: bool, message: string} $flash
      */
-    public function actionGrid(string $key, array $items, ?array $flash = null): static;
+    public function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): static;
 
     /**
      * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
-    public function linkList(string $key, array $items): static;
+    public function linkList(string $key, array $items, string|Translatable|null $title = null): static;
 
     /**
      * @param ChartSeries[]                    $series  one entry per plotted series
@@ -116,12 +121,12 @@ interface RegionBuilderInterface
      *                                                  categoryKey field plus one field per series key
      * @param array<string, mixed>             $options extra display options (showLegend, showGrid, …)
      */
-    public function chart(string $key, ChartType $type, array $series, string $categoryKey, array $data, array $options = []): static;
+    public function chart(string $key, ChartType $type, array $series, string $categoryKey, array $data, array $options = [], string|Translatable|null $title = null): static;
 
     /**
      * @param Tab[] $tabs
      */
-    public function tabs(string $key, array $tabs, ?string $defaultTab = null): static;
+    public function tabs(string $key, array $tabs, ?string $defaultTab = null, string|Translatable|null $title = null): static;
 
     /**
      * @param array<string, mixed> $data Block payload

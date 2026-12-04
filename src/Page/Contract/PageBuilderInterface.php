@@ -36,6 +36,17 @@ interface PageBuilderInterface
      */
     public function meta(array $meta): static;
 
+    /**
+     * Set the entity route map: entity type to route pattern, where `{id}` is
+     * the placeholder for the entity id (e.g. `['user' => '/users/{id}']`).
+     * Blocks resolve entity refs against it. Replaces any map set before.
+     *
+     * @param array<string, string> $map
+     *
+     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
+     */
+    public function entities(array $map): static;
+
     public function region(string $name, array|Closure $blocks): static;
 
     public function breadcrumbs(Closure $callback): static;

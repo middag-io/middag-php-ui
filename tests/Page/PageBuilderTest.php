@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Page;
 
+use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockBuilder;
@@ -247,5 +248,39 @@ final class PageBuilderTest extends TestCase
 
         self::assertSame($page, $result);
         self::assertInstanceOf(PageContract::class, $page->build());
+    }
+
+    #[Test]
+    public function testEntitiesEmitTheRouteMap(): void
+    {
+        $map = ['user' => '/users/{id}', 'course' => '/courses/{id}'];
+        $page = PageBuilder::page('home');
+
+        self::assertSame($page, $page->entities($map));
+        self::assertSame($map, $page->build()->jsonSerialize()['entities']);
+        self::assertSame($map, $page->build()->entities);
+    }
+
+    #[Test]
+    public function testEntitiesAreOmittedWhenNotSet(): void
+    {
+        self::assertArrayNotHasKey('entities', PageBuilder::page('home')->build()->jsonSerialize());
+        self::assertArrayNotHasKey('entities', PageBuilder::page('home')->entities([])->build()->jsonSerialize());
+    }
+
+    #[Test]
+    public function testEntitiesReplaceThePreviousMapAndTravelInToProps(): void
+    {
+        $page = PageBuilder::page('home')->entities(['user' => '/old/{id}'])->entities(['user' => '/users/{id}']);
+
+        self::assertSame(['user' => '/users/{id}'], $page->toProps()['contract']->entities);
+    }
+
+    #[Test]
+    public function testEntitiesRejectAnUnsafeScheme(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        PageBuilder::page('home')->entities(['user' => 'javascript:alert(1)']);
     }
 }

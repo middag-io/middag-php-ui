@@ -517,4 +517,44 @@ final class CrudBuilderTest extends TestCase
 
         self::assertSame($url, $contract->layout->regions['content'][0]->jsonSerialize()['data']['rowHref']);
     }
+
+    #[Test]
+    public function testEntitiesEmitTheRouteMapOnEveryAction(): void
+    {
+        $map = ['user' => '/users/{id}'];
+        $crud = CrudBuilder::for('App\Entity\Invoice');
+
+        self::assertSame($crud, $crud->entities($map));
+
+        foreach (['index', 'create', 'edit', 'show'] as $action) {
+            self::assertSame($map, $crud->build($action)->jsonSerialize()['entities'], $action);
+        }
+    }
+
+    #[Test]
+    public function testEntitiesAreOmittedWhenNotSet(): void
+    {
+        self::assertArrayNotHasKey('entities', CrudBuilder::for('App\Entity\Invoice')->build('index')->jsonSerialize());
+    }
+
+    #[Test]
+    public function testPageConfiguratorMayReplaceTheEntities(): void
+    {
+        $contract = CrudBuilder::for('App\Entity\Invoice')
+            ->entities(['user' => '/users/{id}'])
+            ->page(static function ($page): void {
+                $page->entities(['team' => '/teams/{id}']);
+            })
+            ->build('index');
+
+        self::assertSame(['team' => '/teams/{id}'], $contract->entities);
+    }
+
+    #[Test]
+    public function testEntitiesRejectAnUnsafeScheme(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        CrudBuilder::for('App\Entity\Invoice')->entities(['user' => 'data:text/html,x']);
+    }
 }
