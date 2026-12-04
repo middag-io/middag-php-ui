@@ -136,6 +136,8 @@ jobs:
           php-version: "8.3"
           static-checks: "false"
           test-script: check:schema-compat
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
 
   # The @api backward-compatibility report against the latest tag. A report,
   # not a gate: this job is not in the needs of "CI required". It runs on the

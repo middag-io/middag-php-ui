@@ -35,13 +35,28 @@ final readonly class CompatResult
         public array $otherTags = [],
     ) {}
 
-    public function passed(): bool
+    /**
+     * @param bool $lenient a stale exception or one keyed to another tag only warns (push, schedule, manual run);
+     *                      a break no exception covers fails either way
+     */
+    public function passed(bool $lenient = false): bool
     {
-        return $this->unaccepted === [] && $this->stale === [] && $this->otherTags === [];
+        if ($this->unaccepted !== []) {
+            return false;
+        }
+
+        return $lenient || ($this->stale === [] && $this->otherTags === []);
     }
 
-    public function report(): string
+    /**
+     * @param bool $lenient report a stale exception as a GitHub `::warning::` annotation instead of a failure
+     */
+    public function report(bool $lenient = false): string
     {
+        // A GitHub annotation must start the line.
+        $marker = $lenient ? '::warning::schema-compat: ' : '  ';
+        $hint = $lenient ? 'clear it before the next pull request' : 'remove it';
+
         $lines = [
             sprintf('schema-compat: working tree against %s', $this->baseTag),
             'files compared: ' . implode(', ', $this->files),
@@ -62,17 +77,17 @@ final readonly class CompatResult
         $lines[] = '';
         $lines[] = sprintf('stale exceptions (%d)', count($this->stale));
         foreach ($this->stale as $id) {
-            $lines[] = sprintf('  [stale] %s -- the exception matches no break; remove it', $id);
+            $lines[] = sprintf('%s[stale] %s -- the exception matches no break; %s', $marker, $id, $hint);
         }
 
         $lines[] = '';
         $lines[] = sprintf('exceptions keyed to another tag (%d)', count($this->otherTags));
         foreach ($this->otherTags as $tag) {
-            $lines[] = sprintf('  [stale] exceptions keyed to %s, but the base is %s; remove them', $tag, $this->baseTag);
+            $lines[] = sprintf('%s[stale] exceptions keyed to %s, but the base is %s; %s', $marker, $tag, $this->baseTag, $lenient ? 'clear them before the next pull request' : 'remove them');
         }
 
         $lines[] = '';
-        $lines[] = $this->passed() ? 'result: PASS' : 'result: FAIL';
+        $lines[] = $this->passed($lenient) ? 'result: PASS' : 'result: FAIL';
 
         return implode("\n", $lines) . "\n";
     }

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\SchemaCompat;
 
 use InvalidArgumentException;
+use Middag\Ui\Tests\Support\SchemaCompat\CompatEvent;
 use Middag\Ui\Tests\Support\SchemaCompat\CompatExceptions;
 use Middag\Ui\Tests\Support\SchemaCompat\CompatResult;
 use Middag\Ui\Tests\Support\SchemaCompat\GitSchemaSource;
@@ -269,6 +270,88 @@ final class SchemaCompatTest extends TestCase
         self::assertFalse($result->passed());
         self::assertSame(['property-removed #/$defs/Thing/properties/gone'], $result->stale);
         self::assertStringContainsString('result: FAIL', $result->report());
+    }
+
+    #[Test]
+    #[DataProvider('strictEvents')]
+    public function staleExceptionsFailOnAStrictEvent(?string $event): void
+    {
+        $lenient = CompatEvent::isLenient($event);
+        $otherTag = $this->check(
+            'v2.0.0-rc.7',
+            $this->thing(['id' => ['type' => 'string']]),
+            $this->thing(['id' => ['type' => 'string']]),
+            ['v2.0.0-rc.6' => [['break' => 'property-removed #/$defs/Thing/properties/old', 'reason' => 'Renamed.']]],
+        );
+        $unused = $this->check(
+            'v2.0.0-rc.6',
+            $this->thing(['id' => ['type' => 'string']]),
+            $this->thing(['id' => ['type' => 'string']]),
+            ['v2.0.0-rc.6' => [['break' => 'property-removed #/$defs/Thing/properties/gone', 'reason' => 'Stale.']]],
+        );
+
+        self::assertFalse($lenient);
+        self::assertFalse($otherTag->passed($lenient));
+        self::assertFalse($unused->passed($lenient));
+        self::assertStringNotContainsString('::warning::', $otherTag->report($lenient));
+        self::assertStringContainsString('result: FAIL', $unused->report($lenient));
+    }
+
+    /**
+     * @return array<string, array{0: ?string}>
+     */
+    public static function strictEvents(): array
+    {
+        return ['pull_request' => ['pull_request'], 'absent' => [null], 'unknown' => ['merge_group']];
+    }
+
+    #[Test]
+    #[DataProvider('lenientEvents')]
+    public function staleExceptionsOnlyWarnOnPushScheduleAndManualRuns(string $event): void
+    {
+        $lenient = CompatEvent::isLenient($event);
+        $otherTag = $this->check(
+            'v2.0.0-rc.7',
+            $this->thing(['id' => ['type' => 'string']]),
+            $this->thing(['id' => ['type' => 'string']]),
+            ['v2.0.0-rc.6' => [['break' => 'property-removed #/$defs/Thing/properties/old', 'reason' => 'Renamed.']]],
+        );
+        $unused = $this->check(
+            'v2.0.0-rc.6',
+            $this->thing(['id' => ['type' => 'string']]),
+            $this->thing(['id' => ['type' => 'string']]),
+            ['v2.0.0-rc.6' => [['break' => 'property-removed #/$defs/Thing/properties/gone', 'reason' => 'Stale.']]],
+        );
+
+        self::assertTrue($lenient);
+        self::assertTrue($otherTag->passed($lenient));
+        self::assertTrue($unused->passed($lenient));
+        self::assertStringContainsString('::warning::schema-compat: [stale] exceptions keyed to v2.0.0-rc.6, but the base is v2.0.0-rc.7', $otherTag->report($lenient));
+        self::assertStringContainsString('::warning::schema-compat: [stale] property-removed #/$defs/Thing/properties/gone', $unused->report($lenient));
+        self::assertStringContainsString('result: PASS', $unused->report($lenient));
+    }
+
+    #[Test]
+    #[DataProvider('lenientEvents')]
+    public function aRealBreakFailsOnEveryEvent(string $event): void
+    {
+        $result = $this->check(
+            'v2.0.0-rc.7',
+            $this->thing(['old' => ['type' => 'string']]),
+            $this->thing([]),
+            ['v2.0.0-rc.6' => [['break' => 'property-removed #/$defs/Thing/properties/old', 'reason' => 'Renamed.']]],
+        );
+
+        self::assertFalse($result->passed(CompatEvent::isLenient($event)));
+        self::assertStringContainsString('result: FAIL', $result->report(CompatEvent::isLenient($event)));
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function lenientEvents(): array
+    {
+        return ['push' => ['push'], 'schedule' => ['schedule'], 'workflow_dispatch' => ['workflow_dispatch']];
     }
 
     #[Test]

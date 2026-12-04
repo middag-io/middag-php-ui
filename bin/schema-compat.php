@@ -13,12 +13,20 @@ declare(strict_types=1);
  * tightened or propertyNames added. The accepted breaks of one release
  * candidate are listed in .github/schema-compat-exceptions.json, keyed by the
  * base tag; an entry keyed to another tag and an entry that matches no break
- * both fail the gate (remove them).
+ * both fail the gate on a pull request (remove them).
+ *
+ * The event decides how strict the stale entries are. On pull_request (and on
+ * an unknown or absent event) they fail. On push, schedule and
+ * workflow_dispatch they only print a `::warning::` annotation and the gate
+ * passes, so a release tag does not turn main red: after a release tag the
+ * first pull request must clear the exceptions of the previous base. A real
+ * break fails on every event.
  *
  * Usage:
  *   php bin/schema-compat.php                       # against the latest tag
  *   php bin/schema-compat.php --base=v2.0.0-rc.6    # against a given tag
  *   php bin/schema-compat.php --exceptions=<file>   # another exceptions file
+ *   php bin/schema-compat.php --event=push          # event name; default: $GITHUB_EVENT_NAME
  *
  * The checkout needs the git tags (CI: fetch-depth 0).
  * Exit: 0 compatible, 1 breaks or stale exceptions, 2 the gate could not run.
@@ -26,6 +34,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Bin;
 
+use Middag\Ui\Tests\Support\SchemaCompat\CompatEvent;
 use Middag\Ui\Tests\Support\SchemaCompat\CompatExceptions;
 use Middag\Ui\Tests\Support\SchemaCompat\GitSchemaSource;
 use Middag\Ui\Tests\Support\SchemaCompat\SchemaCompatChecker;
@@ -39,9 +48,12 @@ if (!is_file($autoload)) {
 }
 require $autoload;
 
-$options = getopt('', ['base::', 'exceptions::']);
+$options = getopt('', ['base::', 'exceptions::', 'event::']);
 $base = isset($options['base']) && is_string($options['base']) ? $options['base'] : null;
 $exceptionsFile = isset($options['exceptions']) && is_string($options['exceptions']) ? $options['exceptions'] : $root . '/.github/schema-compat-exceptions.json';
+
+$event = isset($options['event']) && is_string($options['event']) ? $options['event'] : (getenv('GITHUB_EVENT_NAME') ?: null);
+$lenient = CompatEvent::isLenient($event);
 
 try {
     $source = new GitSchemaSource($root);
@@ -73,5 +85,6 @@ try {
     exit(2);
 }
 
-fwrite($result->passed() ? STDOUT : STDERR, $result->report());
-exit($result->passed() ? 0 : 1);
+$passed = $result->passed($lenient);
+fwrite($passed ? STDOUT : STDERR, $result->report($lenient));
+exit($passed ? 0 : 1);
