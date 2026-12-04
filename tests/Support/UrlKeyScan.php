@@ -21,6 +21,9 @@ namespace Middag\Ui\Tests\Support;
  */
 final class UrlKeyScan
 {
+    /** URL keys whose name says nothing about a URL. */
+    private const array EXTRA_KEYS = ['FormPanelBlockData.action'];
+
     private function __construct() {}
 
     /**
@@ -66,7 +69,8 @@ final class UrlKeyScan
                 foreach ($value as $property => $schema) {
                     $property = (string) $property;
                     $isUri = is_array($schema) && ($schema['format'] ?? null) === 'uri';
-                    if ($isUri || preg_match('/^(href|url|endpoint)$|(Href|Url|Endpoint)$/i', $property) === 1) {
+                    $named = preg_match('/^(href|url|endpoint|redirect|learnMore)$|(Href|Url|Endpoint)$/i', $property) === 1;
+                    if ($isUri || $named || in_array($path . '.' . $property, self::EXTRA_KEYS, true)) {
                         $found[] = $path . '.' . $property;
                     }
 

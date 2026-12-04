@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Support;
 
 use Closure;
+use Middag\Ui\Action\ActionResult;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockBuilder;
 use Middag\Ui\Block\BlockDescriptor;
@@ -22,6 +23,7 @@ use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Inspector\InspectorDescriptor;
 use Middag\Ui\Navigation\Breadcrumb;
 use Middag\Ui\Navigation\NavigationNode;
+use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\ValueObject\Identity;
@@ -49,6 +51,10 @@ final class UrlKeyProbes
         $entry = static fn (string $key): Closure => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [['label' => 'Today', 'entries' => [['id' => '1', $key => $url]]]]);
 
         return [
+            'ActionResult.redirect' => static fn (string $url): ActionResult => new ActionResult(redirect: $url),
+            'FormPanelBlockData.action' => static fn (string $url): BlockDescriptor => new BlockDescriptor('form_panel', 'k', ['action' => $url, 'method' => 'POST']),
+            'PageContract.help.learnMore' => static fn (string $url): PageBuilder => PageBuilder::page('p')->help('T', 'B', $url),
+            'PageProps.help.learnMore' => static fn (string $url): PageBuilder => PageBuilder::page('p')->help('T', 'B', $url),
             'ActionTarget.endpoint' => static fn (string $url): ActionTarget => ActionTarget::request($url),
             'ActionTarget.href' => static fn (string $url): ActionTarget => ActionTarget::link($url),
             'ActivityTimelineBlockData.loadMoreHref' => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [], true, $url),

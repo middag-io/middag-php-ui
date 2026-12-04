@@ -34,7 +34,7 @@ final class UrlSchemeGuard
     private const array UNSAFE_SCHEMES = ['javascript:', 'data:', 'vbscript:'];
 
     /** A key that names a URL on the wire: `href`, `url`, `endpoint` and any `...Href`, `...Url`, `...Endpoint`. */
-    private const string URL_KEY = '/(href|url|endpoint)$/i';
+    private const string URL_KEY = '/(href|url|endpoint)$|^(redirect|learnMore)$/i';
 
     private function __construct() {}
 

@@ -88,6 +88,11 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
     ) {
         UrlSchemeGuard::assertTree($data, $type . ' block data');
         UrlSchemeGuard::assertTree($meta, $type . ' block meta');
+
+        // The form panel posts to `action`, a URL whose key the tree walk does not match.
+        if ($type === 'form_panel' && is_string($data['action'] ?? null)) {
+            UrlSchemeGuard::assertSafe($data['action'], 'form_panel block data.action');
+        }
     }
 
     /** @return array<string, mixed> */
