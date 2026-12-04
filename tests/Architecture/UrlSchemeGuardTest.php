@@ -13,10 +13,13 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Architecture;
 
 use InvalidArgumentException;
+use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Tests\Fixtures\UrlGuard\GuardedUrlField;
 use Middag\Ui\Tests\Fixtures\UrlGuard\UnguardedUrlBuilder;
 use Middag\Ui\Tests\Fixtures\UrlGuard\UnguardedUrlField;
+use Middag\Ui\Tests\Support\UrlKeyProbes;
+use Middag\Ui\Tests\Support\UrlKeyScan;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -36,9 +39,19 @@ use Throwable;
  * Every URL field of the contract refuses `javascript:`, `data:` and
  * `vbscript:`. The scan reflects over each concrete class in `src/`, takes the
  * parameters of the public constructor and of the public methods whose name
- * matches `/href|url/i`, calls each one with an unsafe URL and requires an
- * {@see InvalidArgumentException}. A new URL parameter without a guard fails
- * here, and the fixture classes prove that the scan reports one.
+ * matches `/href|url|endpoint|learnMore/i`, calls each one with an unsafe URL and
+ * requires an {@see InvalidArgumentException}.
+ *
+ * Parameters are not the only way a URL reaches the wire: loose arrays and
+ * property bags carry them too. So a second check reads the published schema,
+ * takes every URL key of every `$def` (`href`, `url`, `endpoint`, `...Href`,
+ * `...Url`, `...Endpoint`, `format: uri`), and requires a probe for each one in
+ * {@see UrlKeyProbes}, which puts a `javascript:` value through the public
+ * surface. A schema URL key without a probe fails, and so does a probe for a
+ * key the schema no longer has.
+ *
+ * A new URL parameter or key without a guard fails here, and the fixture
+ * classes and a synthetic `$defs` prove that the checks report one.
  *
  * Interfaces and abstract methods are not probed: the class that implements
  * them is. The guard itself is not probed either.
@@ -48,7 +61,7 @@ use Throwable;
 #[CoversNothing]
 final class UrlSchemeGuardTest extends TestCase
 {
-    private const string URL_NAME = '/href|url/i';
+    private const string URL_NAME = '/href|url|endpoint|learnMore/i';
 
     /** The unsafe values every probe sends. */
     private const array UNSAFE = ['javascript:alert(1)', ' JaVaScRiPt:x', 'data:text/html,x', 'vbscript:x'];
@@ -73,6 +86,52 @@ final class UrlSchemeGuardTest extends TestCase
 
         self::assertGreaterThanOrEqual(self::MINIMUM_PROBED, count($probed), 'the scan probed too few URL parameters: it is broken (' . implode(', ', $probed) . ')');
         self::assertSame([], $unguarded, "a URL parameter must go through Middag\\Ui\\Shared\\UrlSchemeGuard:\n" . implode("\n", $unguarded));
+    }
+
+    #[Test]
+    public function everyUrlKeyOfTheSchemaHasAGuardedProbe(): void
+    {
+        $probes = UrlKeyProbes::all();
+        $keys = UrlKeyScan::keys(SchemaRegistry::defs());
+
+        self::assertGreaterThanOrEqual(25, count($keys), 'the schema scan found too few URL keys: it is broken');
+        self::assertSame([], UrlKeyScan::missing(SchemaRegistry::defs(), array_keys($probes)), 'a URL key of the schema has no probe in tests/Support/UrlKeyProbes.php');
+        self::assertSame([], array_values(array_diff(array_keys($probes), $keys)), 'a probe names a key the schema no longer has');
+
+        $unguarded = [];
+        foreach ($probes as $key => $probe) {
+            $probe('/path');
+            $probe('https://x');
+
+            foreach (self::UNSAFE as $url) {
+                try {
+                    $probe($url);
+                } catch (InvalidArgumentException) {
+                    continue;
+                }
+
+                $unguarded[] = sprintf('%s accepted "%s"', $key, $url);
+            }
+        }
+
+        self::assertSame([], $unguarded, "a URL key of the schema must refuse an unsafe scheme:\n" . implode("\n", $unguarded));
+    }
+
+    #[Test]
+    public function aNewSchemaUrlKeyWithoutAProbeIsReported(): void
+    {
+        $defs = SchemaRegistry::defs();
+        $defs['Synthetic'] = ['type' => 'object', 'properties' => [
+            'fooHref' => ['type' => 'string'],
+            'docs' => ['type' => 'string', 'format' => 'uri'],
+            'nested' => ['type' => 'object', 'properties' => ['barUrl' => ['type' => 'string']]],
+            'label' => ['type' => 'string'],
+        ]];
+
+        self::assertSame(
+            ['Synthetic.docs', 'Synthetic.fooHref', 'Synthetic.nested.barUrl'],
+            UrlKeyScan::missing($defs, array_keys(UrlKeyProbes::all())),
+        );
     }
 
     #[Test]

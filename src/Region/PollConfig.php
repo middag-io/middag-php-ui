@@ -12,7 +12,9 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Region;
 
+use InvalidArgumentException;
 use JsonSerializable;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * Polling / live-refresh configuration for a block or inspector.
@@ -24,12 +26,17 @@ use JsonSerializable;
  */
 final readonly class PollConfig implements JsonSerializable
 {
+    /**
+     * @throws InvalidArgumentException when $endpoint uses a javascript:, data: or vbscript: scheme
+     */
     public function __construct(
         public string $endpoint,
         public int $intervalMs,
         public ?int $stopAfterMs = null,
         public bool $pauseWhenHidden = true,
-    ) {}
+    ) {
+        UrlSchemeGuard::assertSafe($endpoint, 'PollConfig endpoint');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

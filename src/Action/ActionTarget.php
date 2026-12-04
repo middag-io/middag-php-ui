@@ -80,8 +80,13 @@ final readonly class ActionTarget implements JsonSerializable
         return new self(kind: ActionTargetKind::Route, route: $name, params: $params);
     }
 
+    /**
+     * @throws InvalidArgumentException when $endpoint uses a javascript:, data: or vbscript: scheme
+     */
     public static function request(string $endpoint, HttpMethod $method = HttpMethod::Post): self
     {
+        UrlSchemeGuard::assertSafe($endpoint, 'ActionTarget endpoint');
+
         return new self(kind: ActionTargetKind::Request, endpoint: $endpoint, method: $method);
     }
 

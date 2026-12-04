@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Middag\Ui\Shared;
 
 use InvalidArgumentException;
+use JsonSerializable;
+use stdClass;
 
 /**
  * The one guard every URL field of the contract goes through.
@@ -31,7 +33,56 @@ final class UrlSchemeGuard
     /** Schemes that run code or embed content in the client. */
     private const array UNSAFE_SCHEMES = ['javascript:', 'data:', 'vbscript:'];
 
+    /** A key that names a URL on the wire: `href`, `url`, `endpoint` and any `...Href`, `...Url`, `...Endpoint`. */
+    private const string URL_KEY = '/(href|url|endpoint)$|^(redirect|learnMore)$/i';
+
     private function __construct() {}
+
+    /**
+     * Whether a map key names a URL on the wire.
+     */
+    public static function isUrlKey(string $key): bool
+    {
+        return preg_match(self::URL_KEY, $key) === 1;
+    }
+
+    /**
+     * Check every URL field of loose data, however deep it sits.
+     *
+     * Walks arrays, `stdClass` and {@see JsonSerializable} values; a string
+     * under a URL key (see {@see self::isUrlKey()}) goes through
+     * {@see self::assertSafe()}. Other values are not read.
+     *
+     * @param string $field names the data in the exception message, e.g. `dense_table block data`
+     *
+     * @throws InvalidArgumentException when a URL field uses an unsafe scheme
+     */
+    public static function assertTree(mixed $data, string $field): void
+    {
+        if ($data instanceof JsonSerializable) {
+            $data = $data->jsonSerialize();
+        }
+
+        if ($data instanceof stdClass) {
+            $data = get_object_vars($data);
+        }
+
+        if (!is_array($data)) {
+            return;
+        }
+
+        foreach ($data as $key => $value) {
+            $path = $field . (is_int($key) ? '[' . $key . ']' : '.' . $key);
+
+            if (is_string($key) && is_string($value) && self::isUrlKey($key)) {
+                self::assertSafe($value, $path);
+
+                continue;
+            }
+
+            self::assertTree($value, $path);
+        }
+    }
 
     /**
      * @param null|string $url   the value to check; null is accepted (the field is absent)

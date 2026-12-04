@@ -12,9 +12,11 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\FormComponent;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * A single field node in a form schema tree, discriminated by `component`.
@@ -35,12 +37,17 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
 {
     /**
      * @param array<string, mixed> $props
+     *
+     * @throws InvalidArgumentException when a URL field of `$props` (such as `autocompleteHref`)
+     *                                  uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $key,
         public FormComponent $component,
         public array $props = [],
-    ) {}
+    ) {
+        UrlSchemeGuard::assertTree($props, 'FormFieldNode props');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

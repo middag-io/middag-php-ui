@@ -69,8 +69,10 @@ final readonly class FlashMessages implements JsonSerializable
     /**
      * Build from a raw flash map, for example the array a session flash bag
      * returns for all levels (`array<string, list<string>>`). Keys outside
-     * {@see self::KEYS}, a level that is not a list and items that are not
-     * non-blank strings are discarded, not rejected.
+     * {@see self::KEYS} are discarded, and so is a level that is not an array.
+     * A level that is an array is reindexed in order (`array_values`), so its
+     * keys are dropped, and only its non-blank string items are kept; none of
+     * this is rejected.
      *
      * @param array<array-key, mixed> $raw
      */
