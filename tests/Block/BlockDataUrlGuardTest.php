@@ -147,6 +147,10 @@ final class BlockDataUrlGuardTest extends TestCase
 
         yield 'BlockDescriptor empty_state lottieUrl' => [static fn (string $url): mixed => new BlockDescriptor('empty_state', 'e', ['lottieUrl' => $url])];
 
+        yield 'cardGrid href in a card row' => [static fn (string $url): mixed => BlockBuilder::cardGrid('c', [], [['title' => 'T', 'editHref' => $url]])];
+
+        yield 'denseTable endpoint in a table row' => [static fn (string $url): mixed => BlockBuilder::denseTable('d', [], [['id' => 1, 'toggleEndpoint' => $url]])];
+
         yield 'link_group href in a table row' => [static fn (string $url): mixed => BlockBuilder::denseTable('d', [], [['links' => [['icon' => 'x', 'href' => $url, 'label' => 'L']]]])];
 
         yield 'a nested object under a URL key path' => [static fn (string $url): mixed => new BlockDescriptor('custom', 'x', ['a' => (object) ['b' => ['endpoint' => $url]]])];

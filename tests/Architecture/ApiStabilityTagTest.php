@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Architecture;
 
+use Middag\Ui\Region\Fragment;
 use PhpToken;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
@@ -88,6 +89,49 @@ final class ApiStabilityTagTest extends TestCase
     }
 
     #[Test]
+    public function everyTypeInTheProvisionalTableExistsAndCarriesTheProvisionalMark(): void
+    {
+        $listed = $this->provisionalTypes();
+        self::assertCount(6, $listed, 'the Provisional wire shapes table must list the six provisional types');
+
+        $violations = [];
+        foreach ($listed as $name) {
+            $doc = $this->docOfType($name);
+            if (null === $doc) {
+                $violations[] = $name . ' is listed but does not exist';
+
+                continue;
+            }
+
+            if (1 !== preg_match('/@internal\b/', $doc) || 1 === preg_match('/@api\b/', $doc)) {
+                $violations[] = $name . ' must carry @internal and not @api';
+            }
+
+            if (1 !== preg_match('/outside the support promise/i', $doc)) {
+                $violations[] = $name . ' must say in its docblock that it is outside the support promise';
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
+
+    #[Test]
+    public function aListedTypeThatDoesNotExistFailsTheProvisionalCheck(): void
+    {
+        self::assertNull($this->docOfType('Middag\Ui\Region\NoSuchProvisionalShape'));
+        self::assertNotNull($this->docOfType(Fragment::class));
+    }
+
+    #[Test]
+    public function provisionalTypesAreAlsoInTheInternalPrefixList(): void
+    {
+        foreach ($this->provisionalTypes() as $name) {
+            $path = str_replace('\\', '/', substr($name, strlen('Middag\Ui\\'))) . '.php';
+            self::assertContains($path, self::INTERNAL_PREFIXES, $name);
+        }
+    }
+
+    #[Test]
     public function jsonSchemaIsTaggedApiOnEveryApiTypeThatHasIt(): void
     {
         $checked = 0;
@@ -142,6 +186,57 @@ final class ApiStabilityTagTest extends TestCase
 
         self::assertGreaterThan(100, $checked, 'the scan found too few parameters: it is broken');
         self::assertSame([], $violations, 'parameter names of @api methods are part of the contract and use camelCase');
+    }
+
+    /**
+     * The PHP types of the "Provisional wire shapes" table of API-STABILITY.md,
+     * as fully qualified names.
+     *
+     * @return list<class-string|string>
+     */
+    private function provisionalTypes(): array
+    {
+        $doc = file_get_contents(dirname(__DIR__, 2) . '/API-STABILITY.md');
+        self::assertIsString($doc);
+
+        $start = strpos($doc, '### Provisional wire shapes');
+        self::assertNotFalse($start, 'the Provisional wire shapes section is missing from API-STABILITY.md');
+
+        $types = [];
+        $inTable = false;
+        foreach (explode("\n", substr($doc, $start + 1)) as $line) {
+            if (str_starts_with($line, '###')) {
+                break;
+            }
+
+            if (!str_starts_with($line, '|')) {
+                if ($inTable) {
+                    break;
+                }
+
+                continue;
+            }
+
+            $inTable = true;
+            $cells = explode(' | ', trim($line, "| \t"));
+            if (1 === preg_match('/^`([A-Za-z\\\]+)`$/', trim($cells[1] ?? ''), $match) && str_contains($match[1], '\\')) {
+                $types[] = 'Middag\Ui\\' . $match[1];
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The docblock of a class-like type, '' when it has none, null when the type does not exist.
+     */
+    private function docOfType(string $name): ?string
+    {
+        if (!class_exists($name) && !enum_exists($name) && !interface_exists($name)) {
+            return null;
+        }
+
+        return (new ReflectionClass($name))->getDocComment() ?: '';
     }
 
     /**

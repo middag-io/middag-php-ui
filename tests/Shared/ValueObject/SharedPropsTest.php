@@ -128,7 +128,7 @@ final class SharedPropsTest extends TestCase
     public function testSchemaAcceptsAnUnknownProductKey(): void
     {
         $this->assertValidAgainst('SharedProps', ['middag.x' => ['anything' => true], 'scope' => new stdClass()]);
-        $this->assertValidAgainst('SharedProps', ['middag.licensing' => 'ok']);
+        $this->assertValidAgainst('SharedProps', ['middag.example' => 'ok']);
     }
 
     #[Test]

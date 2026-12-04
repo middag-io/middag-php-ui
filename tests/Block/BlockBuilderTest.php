@@ -361,6 +361,14 @@ final class BlockBuilderTest extends TestCase
     }
 
     #[Test]
+    public function testMarkdownPanelEscapesNothing(): void
+    {
+        $html = '<script>alert(1)</script> <b>x</b> & "q"';
+
+        self::assertSame($html, BlockBuilder::markdownPanel('md', $html)->jsonSerialize()['data']['content']);
+    }
+
+    #[Test]
     public function testCardGrid(): void
     {
         $block = BlockBuilder::cardGrid('cg', [], []);
