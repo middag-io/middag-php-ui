@@ -12,10 +12,12 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Action;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Form\FieldMessage;
 use Middag\Ui\Form\FormErrors;
 use Middag\Ui\Region\Fragment;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Notification;
 
 /**
@@ -44,6 +46,8 @@ final readonly class ActionResult implements JsonSerializable
      * @param string[]                                                                                                                                                                                                                           $refreshBlocks Block keys to reload (pull)
      * @param array<string, array{message: string, key: string, domain: string, params?: array<string, mixed>}|FieldMessage|list<array{message: string, key: string, domain: string, params?: array<string, mixed>}|FieldMessage|string>|string> $errors        Validation errors keyed by field (see FormErrors); the reserved "_" key carries form-level errors
      * @param Fragment[]                                                                                                                                                                                                                         $fragments     Ready pieces to swap in (push)
+     *
+     * @throws InvalidArgumentException when $redirect uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public bool $success = true,
@@ -52,7 +56,9 @@ final readonly class ActionResult implements JsonSerializable
         public array $refreshBlocks = [],
         public array $errors = [],
         public array $fragments = [],
-    ) {}
+    ) {
+        UrlSchemeGuard::assertSafe($redirect, 'ActionResult redirect');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

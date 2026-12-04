@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * The `data` of a `form_panel` block, as {@see BlockBuilder::formPanel()} emits it.
  *
@@ -21,6 +23,9 @@ namespace Middag\Ui\Block;
  * serialize as `[]`) and `steps` the
  * wizard steps when the form is multi-step. `meta` is open: it carries
  * `validation`, `multiStep` and `cancelHref` among other display options.
+ *
+ * Submission rule: an optional empty field is sent as `null` or omitted, never
+ * as `''` in JSON.
  *
  * A schema-only value shape (no instances): it types block data for schema
  * consumers. {@see BlockBuilder} keeps taking plain arrays and value objects.
@@ -40,10 +45,11 @@ final class FormPanelBlockData
     {
         return [
             'type' => 'object',
+            'description' => 'A form panel. Submission rule: an optional empty field is sent as null or omitted, never as an empty string in JSON.',
             'required' => ['action', 'method', 'schema', 'values', 'errors', 'meta'],
             'properties' => [
                 'action' => ['type' => 'string'],
-                'method' => ['type' => 'string', 'enum' => ['post', 'put', 'patch']],
+                'method' => ['type' => 'string', 'enum' => ['post', 'put', 'patch']] + EnumPolicy::inline('FormPanelBlockData.method'),
                 'schema' => [
                     'type' => 'array',
                     'items' => ['$ref' => '#/$defs/FormSchemaNode'],

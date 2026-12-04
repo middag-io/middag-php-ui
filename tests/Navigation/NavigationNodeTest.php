@@ -249,5 +249,7 @@ final class NavigationNodeTest extends TestCase
         yield 'https' => ['https://docs.example/guide'];
 
         yield 'relative path that mentions data' => ['/data:export'];
+
+        yield 'mailto' => ['mailto:a@example.test'];
     }
 }

@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * The `data` of an `empty_state` block: a variant, icon or animation,
  * description and up to two calls to action.
@@ -47,6 +49,7 @@ final class EmptyStateBlockData
                         'href' => ['type' => 'string'],
                         'method' => [
                             'enum' => ['get', 'post'],
+                            ...EnumPolicy::inline('EmptyStateBlockData cta.method'),
                         ],
                     ],
                     'additionalProperties' => false,

@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use stdClass;
 
 /**
  * @internal
@@ -41,69 +42,133 @@ final class FlashMessagesTest extends TestCase
     }
 
     #[Test]
-    public function testEmitsOnlySetKeys(): void
+    public function testEmitsAListPerLevelAndOnlyTheLevelsThatHaveText(): void
     {
-        $flash = new FlashMessages(success: 'Saved', warning: 'Careful');
+        $flash = new FlashMessages(success: ['Saved'], warning: ['Careful', 'Really']);
 
-        self::assertSame('{"success":"Saved","warning":"Careful"}', json_encode($flash));
+        self::assertSame('{"success":["Saved"],"warning":["Careful","Really"]}', json_encode($flash));
         $this->assertValidAgainst('FlashMessages', $flash);
     }
 
     #[Test]
-    public function testFromArrayDiscardsUnknownKeysAndNonStringValues(): void
+    public function testFromArrayKeepsListsPerLevelWithoutLoss(): void
+    {
+        $flash = FlashMessages::fromArray(['success' => ['a', 'b'], 'error' => ['x']]);
+
+        self::assertSame(['success' => ['a', 'b'], 'error' => ['x']], $flash->jsonSerialize());
+    }
+
+    #[Test]
+    public function testFlashBagAllShapeCrossesFromArrayWithoutLoss(): void
+    {
+        // The literal mirrors what Symfony's FlashBag::all() returns
+        // (vendor/symfony/http-foundation/Session/Flash/FlashBag.php, FlashBag::all(),
+        // array<string, list<string>>): the shape is written here, no dependency is pulled.
+        $flashBagAll = [
+            'success' => ['Saved', 'Sent'],
+            'error' => ['Nope'],
+            'info' => ['Heads up'],
+            'warning' => ['Careful'],
+        ];
+
+        $flash = FlashMessages::fromArray($flashBagAll);
+
+        self::assertSame($flashBagAll, $flash->jsonSerialize());
+        $this->assertValidAgainst('FlashMessages', $flash);
+    }
+
+    #[Test]
+    public function testFromArrayDiscardsUnknownKeys(): void
     {
         $flash = FlashMessages::fromArray([
-            'success' => 'Saved',
-            'error' => ['not', 'a', 'string'],
-            'info' => 42,
-            'toast' => 'dropped',
-            'webhooks_secret_reveal' => 'dropped',
-            'warning' => 'Careful',
+            'success' => ['Saved'],
+            'toast' => ['dropped'],
+            'webhooks_secret_reveal' => ['dropped'],
+            'warning' => ['Careful'],
         ]);
 
-        self::assertSame('{"success":"Saved","warning":"Careful"}', json_encode($flash));
+        self::assertSame('{"success":["Saved"],"warning":["Careful"]}', json_encode($flash));
     }
 
     #[Test]
-    public function testFromArrayDiscardsEmptyAndWhitespaceOnlyValues(): void
+    public function testABareStringLevelIsNotEmitted(): void
+    {
+        $flash = FlashMessages::fromArray(['success' => 'x', 'error' => ['kept']]);
+
+        self::assertSame('{"error":["kept"]}', json_encode($flash));
+        self::assertSame('{}', json_encode(FlashMessages::fromArray(['success' => 'x'])));
+    }
+
+    #[Test]
+    public function testNonStringItemsAreDroppedWithoutAnArrayCast(): void
     {
         $flash = FlashMessages::fromArray([
-            'success' => '',
-            'error' => "  \t\n ",
-            'info' => 'Heads up',
-            'warning' => ' ',
+            'success' => ['Saved', 42, null, ['nested'], new stdClass(), true, 'Sent'],
+            'error' => [['nested'], 7],
         ]);
 
-        self::assertSame('{"info":"Heads up"}', json_encode($flash));
+        self::assertSame('{"success":["Saved","Sent"]}', json_encode($flash));
+        self::assertStringNotContainsString('Array', json_encode($flash));
     }
 
     #[Test]
-    public function testConstructorDiscardsEmptyAndWhitespaceOnlyValues(): void
+    public function testBlankOnlyListsAreDropped(): void
     {
-        $flash = new FlashMessages(success: '', error: '   ', info: 'Heads up');
+        $flash = FlashMessages::fromArray([
+            'success' => ['', '   '],
+            'error' => ["  \t\n "],
+            'info' => ['Heads up', ' '],
+            'warning' => [],
+        ]);
 
-        self::assertSame('{"info":"Heads up"}', json_encode($flash));
-        self::assertNull($flash->success);
-        self::assertNull($flash->error);
-        self::assertSame('{}', json_encode(new FlashMessages(success: '', warning: " \n")));
+        self::assertSame('{"info":["Heads up"]}', json_encode($flash));
     }
 
     #[Test]
-    public function testTextIsKeptVerbatimWhenItHasContent(): void
+    public function testConstructorNormalizesAndReindexesLists(): void
     {
-        self::assertSame('{"success":" Saved "}', json_encode(new FlashMessages(success: ' Saved ')));
+        $flash = new FlashMessages(success: [3 => 'a', 9 => '', 12 => 'b'], error: ['   ']);
+
+        self::assertSame(['a', 'b'], $flash->success);
+        self::assertSame([], $flash->error);
+        self::assertSame('{}', json_encode(new FlashMessages(success: [''], warning: [" \n"])));
+    }
+
+    #[Test]
+    public function testTextIsDataKeptVerbatim(): void
+    {
+        $raw = ' <b>Saved</b> & "done" ';
+
+        self::assertSame([$raw], (new FlashMessages(success: [$raw]))->success);
+        self::assertSame('{"success":[" <b>Saved<\/b> & \"done\" "]}', json_encode(new FlashMessages(success: [$raw])));
     }
 
     #[Test]
     public function testFromArrayOfNothingUsableIsAnEmptyObject(): void
     {
-        self::assertSame('{}', json_encode(FlashMessages::fromArray(['x' => 'y', 'error' => null])));
+        self::assertSame('{}', json_encode(FlashMessages::fromArray(['x' => ['y'], 'error' => null])));
     }
 
     #[Test]
-    public function testSchemaRejectsToastAndNonStringValues(): void
+    public function testSchemaDescribesAListPerLevel(): void
     {
-        $this->assertInvalidAgainst('FlashMessages', ['toast' => ['severity' => 'info']]);
+        $schema = FlashMessages::jsonSchema();
+
+        foreach (FlashMessages::KEYS as $key) {
+            self::assertSame(['type' => 'array', 'items' => ['type' => 'string'], 'minItems' => 1], $schema['properties'][$key]);
+        }
+
+        self::assertFalse($schema['additionalProperties']);
+    }
+
+    #[Test]
+    public function testSchemaRejectsABareStringAnEmptyListToastsAndNonStringItems(): void
+    {
+        $this->assertValidAgainst('FlashMessages', ['success' => ['texto']]);
+        $this->assertInvalidAgainst('FlashMessages', ['success' => 'texto']);
+        $this->assertInvalidAgainst('FlashMessages', ['success' => []]);
+        $this->assertInvalidAgainst('FlashMessages', ['success' => [1]]);
         $this->assertInvalidAgainst('FlashMessages', ['success' => 1]);
+        $this->assertInvalidAgainst('FlashMessages', ['toast' => ['severity' => 'info']]);
     }
 }

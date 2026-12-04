@@ -15,6 +15,7 @@ namespace Middag\Ui\Shared\ValueObject;
 use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\Concerns\AssertsStringList;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * The authenticated user as seen by the client shell: the identity fields, the
@@ -32,7 +33,8 @@ final readonly class SharedAuth implements JsonSerializable
     /**
      * @param list<string> $capabilities Opaque authorization tokens held by the user
      *
-     * @throws InvalidArgumentException when `capabilities` is not a list of strings
+     * @throws InvalidArgumentException when `capabilities` is not a list of strings, or when
+     *                                  `logoutUrl` uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public Identity $identity,
@@ -40,6 +42,7 @@ final readonly class SharedAuth implements JsonSerializable
         public ?string $logoutUrl = null,
     ) {
         self::assertStringList($capabilities, 'SharedAuth::$capabilities');
+        UrlSchemeGuard::assertSafe($logoutUrl, 'SharedAuth logoutUrl');
     }
 
     /** @return array<string, mixed> */

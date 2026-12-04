@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\Enum\Emphasis;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -33,9 +34,6 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  */
 final readonly class NavigationNode implements JsonSerializable
 {
-    /** Schemes that run code or embed content in the client; refused in `href`. */
-    private const array UNSAFE_SCHEMES = ['javascript:', 'data:', 'vbscript:'];
-
     /**
      * @param string              $key           Unique dot-notation key (e.g. 'audience.segments.index')
      * @param string|Translatable $label         Display label (i18n intent or raw literal)
@@ -75,7 +73,7 @@ final readonly class NavigationNode implements JsonSerializable
         public ?Tone $tone = null,
         public ?string $target = null,
     ) {
-        $this->assertSafeHref($href);
+        UrlSchemeGuard::assertSafe($href, 'NavigationNode href');
     }
 
     /**
@@ -152,20 +150,5 @@ final readonly class NavigationNode implements JsonSerializable
         return ['type' => 'object', 'required' => ['key', 'label'],
             'properties' => ['key' => ['type' => 'string'], 'label' => ['$ref' => '#/$defs/Label'], 'icon' => ['type' => 'string'], 'href' => ['type' => 'string'], 'badge' => ['type' => 'string'], 'entityType' => ['type' => 'string'], 'badgeEmphasis' => ['$ref' => '#/$defs/Emphasis'], 'tone' => ['$ref' => '#/$defs/Tone'], 'target' => ['type' => 'string'], 'active' => ['const' => true], 'drilldown' => ['const' => true], 'collapsible' => ['const' => true], 'defaultOpen' => ['const' => true], 'children' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/NavigationNode']]],
             'additionalProperties' => false];
-    }
-
-    private function assertSafeHref(?string $href): void
-    {
-        if ($href === null) {
-            return;
-        }
-
-        $normalized = strtolower((string) preg_replace('/[\x00-\x20\x7F]+/', '', $href));
-
-        foreach (self::UNSAFE_SCHEMES as $scheme) {
-            if (str_starts_with($normalized, $scheme)) {
-                throw new InvalidArgumentException(sprintf('NavigationNode href must not use the %s scheme.', rtrim($scheme, ':')));
-            }
-        }
     }
 }

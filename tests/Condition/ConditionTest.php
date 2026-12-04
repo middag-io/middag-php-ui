@@ -66,10 +66,10 @@ final class ConditionTest extends TestCase
     #[Test]
     public function testKindConstants(): void
     {
-        self::assertSame('visible_when', Condition::KIND_VISIBLE_WHEN);
-        self::assertSame('hidden_when', Condition::KIND_HIDDEN_WHEN);
-        self::assertSame('required_when', Condition::KIND_REQUIRED_WHEN);
-        self::assertSame('disabled_when', Condition::KIND_DISABLED_WHEN);
+        self::assertSame('visibleWhen', Condition::KIND_VISIBLE_WHEN);
+        self::assertSame('hiddenWhen', Condition::KIND_HIDDEN_WHEN);
+        self::assertSame('requiredWhen', Condition::KIND_REQUIRED_WHEN);
+        self::assertSame('disabledWhen', Condition::KIND_DISABLED_WHEN);
     }
 
     #[Test]

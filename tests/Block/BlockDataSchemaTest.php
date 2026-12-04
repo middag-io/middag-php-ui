@@ -113,10 +113,10 @@ final class BlockDataSchemaTest extends TestCase
         self::assertValidAgainst('ConditionalAction', [
             ...$action,
             'variant' => 'icon',
-            'visible_when' => ['field' => 'status', 'operator' => 'equals', 'value' => 'active'],
-            'disabled_when' => ['field' => 'locked', 'operator' => 'in', 'value' => ['1']],
-            'loading_when' => ['field' => 'busy', 'operator' => 'equals', 'value' => '1'],
-            'disabled_reason_field' => 'locked_reason',
+            'visibleWhen' => ['field' => 'status', 'operator' => 'equals', 'value' => 'active'],
+            'disabledWhen' => ['field' => 'locked', 'operator' => 'in', 'value' => ['1']],
+            'loadingWhen' => ['field' => 'busy', 'operator' => 'equals', 'value' => '1'],
+            'disabledReasonField' => 'locked_reason',
         ]);
         self::assertInvalidAgainst('ConditionalAction', [...$action, 'variant' => 'menu']);
         self::assertInvalidAgainst('ConditionalAction', [...$action, 'extra' => true]);
@@ -326,7 +326,7 @@ final class BlockDataSchemaTest extends TestCase
         $defs = SchemaRegistry::defs();
 
         foreach ($expected as $name => $values) {
-            self::assertSame(['type' => 'string', 'enum' => $values], $defs[$name] ?? null, $name);
+            self::assertSame(['type' => 'string', 'enum' => $values, 'x-enum-policy' => 'open'], $defs[$name] ?? null, $name);
         }
 
         self::assertInvalidAgainst('MetricCardBlockData', ['value' => 1, 'label' => 'A', 'deltaDirection' => 'sideways']);

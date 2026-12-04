@@ -14,6 +14,7 @@ namespace Middag\Ui\Form;
 
 use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
+use Middag\Ui\Schema\EnumPolicy;
 
 /**
  * A horizontal group laying its child nodes out in 1 or 2 columns.
@@ -74,7 +75,7 @@ final readonly class FormGroupNode implements FormSchemaNodeInterface
             'properties' => [
                 'kind' => ['const' => 'group'],
                 'id' => ['type' => 'string'],
-                'columns' => ['enum' => [1, 2]],
+                'columns' => ['enum' => [1, 2]] + EnumPolicy::inline('FormGroupNode.columns'),
                 'children' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/FormSchemaNode']],
             ],
             'additionalProperties' => false,

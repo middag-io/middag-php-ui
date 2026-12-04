@@ -20,6 +20,7 @@ use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
@@ -41,6 +42,9 @@ class BlockBuilder
      *                                   `clientSide` (filter/sort/paginate in the
      *                                   browser on the supplied rows),
      *                                   `partialReloadKey`, `rowKey`, `loading`.
+     *
+     * @throws InvalidArgumentException when a URL field (the `href` of a column, `rowHref`, any key
+     *                                  ending in `Href`, `Url` or `Endpoint`) uses a javascript:, data: or vbscript: scheme
      */
     public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = []): BlockDescriptor
     {
@@ -61,9 +65,12 @@ class BlockBuilder
      *
      * @throws InvalidArgumentException when `$method` is not POST, PUT or PATCH (case-insensitive)
      * @throws InvalidArgumentException when a schema element is not a FormSchemaNodeInterface
+     * @throws InvalidArgumentException when `$action`, or a URL field of `$data` or of the schema, uses a javascript:, data: or vbscript: scheme
      */
     public static function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): BlockDescriptor
     {
+        UrlSchemeGuard::assertSafe($action, 'formPanel action');
+
         $method = strtolower($method);
 
         if (!in_array($method, ['post', 'put', 'patch'], true)) {
@@ -99,6 +106,12 @@ class BlockBuilder
         );
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $sections
+     * @param array<string, mixed>             $data     Extra data merged into the block payload
+     *
+     * @throws InvalidArgumentException when the `href` of a field, or any other URL field, uses a javascript:, data: or vbscript: scheme
+     */
     public static function detailPanel(string $key, array $sections, array $data = []): BlockDescriptor
     {
         return new BlockDescriptor(
@@ -113,9 +126,13 @@ class BlockBuilder
      *
      * `$deltaDirection` tells the client how to colour `$delta`: `positive`,
      * `negative` or `neutral`.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
     public static function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null): BlockDescriptor
     {
+        UrlSchemeGuard::assertSafe($href, 'metricCard href');
+
         return new BlockDescriptor(
             type: 'metric_card',
             key: $key,
@@ -137,9 +154,14 @@ class BlockBuilder
      * it the client shows its own default heading for the variant.
      *
      * @param null|array{label: string, href: string} $ctaSecondary
+     *
+     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
      */
     public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
     {
+        UrlSchemeGuard::assertSafe($ctaHref, 'emptyState ctaHref');
+        UrlSchemeGuard::assertSafe($ctaSecondary['href'] ?? null, 'emptyState ctaSecondary href');
+
         $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (?string $v): bool => $v !== null);
 
         return new BlockDescriptor(
@@ -155,6 +177,8 @@ class BlockBuilder
      *
      * `$tone` is the optional accent of the whole strip. `$score` is the
      * optional overall score the strip shows next to its items.
+     *
+     * @throws InvalidArgumentException when the `href` of an item uses a javascript:, data: or vbscript: scheme
      */
     public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): BlockDescriptor
     {
@@ -181,9 +205,14 @@ class BlockBuilder
      * `$limit` is a display hint carried on the wire: a client may use it to
      * cap how many entries it shows before it offers more. The library does
      * not enforce it, and a client may ignore it.
+     *
+     * @throws InvalidArgumentException when $loadMoreHref, or the `actorHref` or `markReadHref` of an entry,
+     *                                  uses a javascript:, data: or vbscript: scheme
      */
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): BlockDescriptor
     {
+        UrlSchemeGuard::assertSafe($loadMoreHref, 'activityTimeline loadMoreHref');
+
         return new BlockDescriptor(
             type: 'activity_timeline',
             key: $key,
@@ -211,6 +240,8 @@ class BlockBuilder
      * @param null|string          $variant A {@see CardGridVariant} value or any other
      *                                      string; a client renders an unknown variant as the default card
      * @param array<string, mixed> $data    Extra data merged into the block payload
+     *
+     * @throws InvalidArgumentException when a URL field (such as `editHref`) uses a javascript:, data: or vbscript: scheme
      */
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = []): BlockDescriptor
     {
@@ -244,9 +275,15 @@ class BlockBuilder
 
     /**
      * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
+     *
+     * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
     public static function linkList(string $key, array $items): BlockDescriptor
     {
+        foreach ($items as $item) {
+            UrlSchemeGuard::assertSafe($item['href'] ?? null, 'linkList item href');
+        }
+
         return new BlockDescriptor(type: 'link_list', key: $key, data: ['items' => $items]);
     }
 

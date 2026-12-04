@@ -30,6 +30,7 @@ use Middag\Ui\Region\RegionBuilder;
 use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\NotificationLevel;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
@@ -240,9 +241,13 @@ class PageBuilder implements PageBuilderInterface
      * The title, body and optional link travel in the page props as a hint;
      * what the client does with them (a help panel, a tooltip, nothing) is up
      * to its shell. The contract does not guarantee any rendering.
+     *
+     * @throws InvalidArgumentException when $learnMore uses a javascript:, data: or vbscript: scheme
      */
     public function help(string $title, string $body, ?string $learnMore = null): static
     {
+        UrlSchemeGuard::assertSafe($learnMore, 'PageBuilder help learnMore');
+
         $this->helpData = [
             'title' => $title,
             'body' => $body,
@@ -260,6 +265,8 @@ class PageBuilder implements PageBuilderInterface
      *
      * @param string $endpoint API endpoint URL with {id} placeholder
      * @param int    $width    Panel width in pixels (default 440)
+     *
+     * @throws InvalidArgumentException when $endpoint uses a javascript:, data: or vbscript: scheme
      */
     public function inspector(string $endpoint, int $width = 440): static
     {
@@ -284,7 +291,8 @@ class PageBuilder implements PageBuilderInterface
      * @param HttpMethod  $submitMethod   Save method (post | put | patch)
      * @param int         $width          Panel width in pixels (default 440); a row action's `ActionTarget::panel()` size, when present, prevails over it
      *
-     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
+     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE, or when `$endpoint` or
+     *                                  `$submitEndpoint` uses a javascript:, data: or vbscript: scheme
      */
     public function editablePanel(
         string $endpoint,

@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use Middag\Ui\Schema\EnumPolicy;
+
 /**
  * One field shown on each card of a `card_grid` block: the row `key` it reads,
  * its `label`, and an optional display `kind`.
@@ -38,7 +40,7 @@ final class CardGridColumnDef
             'properties' => [
                 'key' => ['type' => 'string'],
                 'label' => ['type' => 'string'],
-                'kind' => ['enum' => ['text', 'status', 'badge', 'boolean', 'timestamp', 'number']],
+                'kind' => ['enum' => ['text', 'status', 'badge', 'boolean', 'timestamp', 'number']] + EnumPolicy::inline('CardGridColumnDef.kind'),
             ],
             'additionalProperties' => false,
         ];

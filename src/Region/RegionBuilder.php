@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Region;
 
+use InvalidArgumentException;
 use LogicException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Block\BlockBuilder;
@@ -43,6 +44,8 @@ class RegionBuilder implements RegionBuilderInterface
 
     /**
      * Add a metric card block.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
     public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null): static
     {
@@ -93,6 +96,8 @@ class RegionBuilder implements RegionBuilderInterface
 
     /**
      * Add an activity timeline block.
+     *
+     * @throws InvalidArgumentException when $loadMoreHref uses a javascript:, data: or vbscript: scheme
      */
     public function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): static
     {
@@ -109,6 +114,8 @@ class RegionBuilder implements RegionBuilderInterface
      * without it the client shows its default heading for the variant.
      *
      * @param null|array{label: string, href: string} $ctaSecondary
+     *
+     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
      */
     public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): static
     {
@@ -175,6 +182,8 @@ class RegionBuilder implements RegionBuilderInterface
      * Add a link list block.
      *
      * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
+     *
+     * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
     public function linkList(string $key, array $items): static
     {

@@ -12,9 +12,11 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Page;
 
+use InvalidArgumentException;
 use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\Inspector\Contract\InspectorDescriptorInterface;
 use Middag\Ui\Page\Contract\PageContractInterface;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Notification;
 
 /**
@@ -33,6 +35,8 @@ final readonly class PageContract implements PageContractInterface
      * @param Notification[]                                                   $notifications
      * @param array<string, string>                                            $entities      entity type → route pattern map; `{id}` in a pattern is the placeholder for the entity id, and blocks resolve entity refs against it (e.g. `['user' => '/users/{id}']`)
      * @param null|array{title: string, body: string, learnMore?: null|string} $help          contextual help (title, body, optional learn-more link)
+     *
+     * @throws InvalidArgumentException when a value of $entities, or the `learnMore` link of $help, uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $shell,
@@ -42,7 +46,13 @@ final readonly class PageContract implements PageContractInterface
         public array $entities = [],
         public ?array $help = null,
         public ?InspectorDescriptorInterface $inspector = null,
-    ) {}
+    ) {
+        foreach ($entities as $type => $pattern) {
+            UrlSchemeGuard::assertSafe($pattern, sprintf('PageContract entities[%s]', $type));
+        }
+
+        UrlSchemeGuard::assertSafe($help['learnMore'] ?? null, 'PageContract help learnMore');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

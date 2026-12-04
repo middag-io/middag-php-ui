@@ -26,6 +26,7 @@ use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,6 +39,8 @@ use TypeError;
 #[CoversClass(BlockBuilder::class)]
 final class BlockBuilderTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     #[Test]
     public function testDenseTable(): void
     {
@@ -412,5 +415,85 @@ final class BlockBuilderTest extends TestCase
         self::assertSame('link_list', $payload['type']);
         self::assertSame('ll', $payload['key']);
         self::assertSame([['label' => 'Link', 'href' => '/']], $payload['data']['items']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAMetricCardHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        BlockBuilder::metricCard('m', 1, 'M', href: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAMetricCardHrefWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, BlockBuilder::metricCard('m', 1, 'M', href: $url)->jsonSerialize()['data']['href']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnEmptyStateCtaHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        BlockBuilder::emptyState('e', cta: 'Go', ctaHref: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnEmptyStateCtaHrefWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, BlockBuilder::emptyState('e', cta: 'Go', ctaHref: $url)->jsonSerialize()['data']['cta']['href']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnEmptyStateSecondaryHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'More', 'href' => $url]);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnEmptyStateSecondaryHrefWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'More', 'href' => $url])->jsonSerialize()['data']['ctaSecondary']['href']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnActivityTimelineLoadMoreHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        BlockBuilder::activityTimeline('t', [], loadMoreHref: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnActivityTimelineLoadMoreHrefWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, BlockBuilder::activityTimeline('t', [], loadMoreHref: $url)->jsonSerialize()['data']['loadMoreHref']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsALinkListItemHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        BlockBuilder::linkList('l', [['label' => 'Ok', 'href' => '/ok'], ['label' => 'Bad', 'href' => $url]]);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsALinkListItemHrefWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, BlockBuilder::linkList('l', [['label' => 'Ok', 'href' => $url]])->jsonSerialize()['data']['items'][0]['href']);
     }
 }

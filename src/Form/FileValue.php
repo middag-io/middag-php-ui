@@ -12,7 +12,9 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use InvalidArgumentException;
 use JsonSerializable;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * The wire value of a single file in a file-upload field.
@@ -34,6 +36,9 @@ use JsonSerializable;
  */
 final readonly class FileValue implements JsonSerializable
 {
+    /**
+     * @throws InvalidArgumentException when `url` uses a javascript:, data: or vbscript: scheme
+     */
     public function __construct(
         public string $url,
         public ?string $name = null,
@@ -41,7 +46,9 @@ final readonly class FileValue implements JsonSerializable
         public ?string $type = null,
         public ?string $id = null,
         public ?string $uploadToken = null,
-    ) {}
+    ) {
+        UrlSchemeGuard::assertSafe($url, 'FileValue url');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

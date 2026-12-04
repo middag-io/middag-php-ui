@@ -23,7 +23,9 @@ use JsonSerializable;
  * namespace (`domain`) and the placeholder values, so a client that owns the
  * translations can render the message in the user's language.
  *
- * Wire: `{message, key, domain, params?}`; `params` is omitted when empty.
+ * Wire: `{message, key, domain, params?}`; `params` is omitted when empty and is
+ * name-keyed, without delimiter: the key is the bare placeholder name (`count`),
+ * never `%count%` or `{{ count }}`.
  *
  * @api
  */
@@ -33,7 +35,7 @@ final readonly class FieldMessage implements JsonSerializable
      * @param string               $message Server-resolved message, used as the fallback
      * @param string               $key     Translation key
      * @param string               $domain  Host i18n namespace (the host's translation grouping)
-     * @param array<string, mixed> $params  Placeholder values for interpolation, keyed by name
+     * @param array<string, mixed> $params  Placeholder values for interpolation, name-keyed, without delimiter (`count`, not `%count%` or `{{ count }}`)
      *
      * @throws InvalidArgumentException when $params is a non-empty list (it would not encode as a JSON object)
      */
@@ -77,7 +79,7 @@ final readonly class FieldMessage implements JsonSerializable
                 'message' => ['type' => 'string'],
                 'key' => ['type' => 'string'],
                 'domain' => ['type' => 'string'],
-                'params' => ['type' => 'object', 'additionalProperties' => true],
+                'params' => ['type' => 'object', 'additionalProperties' => true, 'description' => "Placeholder values for interpolation: an object that is name-keyed, without delimiter ('count', not '%count%' or '{{ count }}'). The ui does not resolve translations."],
             ],
             'additionalProperties' => false,
         ];

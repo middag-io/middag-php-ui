@@ -12,8 +12,10 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Inspector;
 
+use InvalidArgumentException;
 use Middag\Ui\Inspector\Contract\InspectorDescriptorInterface;
 use Middag\Ui\Region\PollConfig;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * Inspector side-panel descriptor: endpoint (with {id} placeholder), width,
@@ -25,12 +27,16 @@ final readonly class InspectorDescriptor implements InspectorDescriptorInterface
 {
     /**
      * @param int $width Exact panel width in pixels, not a size request
+     *
+     * @throws InvalidArgumentException when $endpoint uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $endpoint,
         public int $width = 440,
         public ?PollConfig $poll = null,
-    ) {}
+    ) {
+        UrlSchemeGuard::assertSafe($endpoint, 'InspectorDescriptor endpoint');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

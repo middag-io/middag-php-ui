@@ -14,7 +14,9 @@ namespace Middag\Ui\EditablePanel;
 
 use InvalidArgumentException;
 use Middag\Ui\EditablePanel\Contract\EditablePanelDescriptorInterface;
+use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * Editable-panel side-drawer descriptor: the GET `endpoint` (with `{id}`
@@ -33,7 +35,8 @@ final readonly class EditablePanelDescriptor implements EditablePanelDescriptorI
      *                                 `panel` that opens the drawer carries a
      *                                 `size`, that size prevails over this width
      *
-     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
+     * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE, or when `$endpoint` or
+     *                                  `$submitEndpoint` uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $endpoint,
@@ -41,6 +44,9 @@ final readonly class EditablePanelDescriptor implements EditablePanelDescriptorI
         public HttpMethod $submitMethod = HttpMethod::Post,
         public int $width = 440,
     ) {
+        UrlSchemeGuard::assertSafe($endpoint, 'EditablePanelDescriptor endpoint');
+        UrlSchemeGuard::assertSafe($submitEndpoint, 'EditablePanelDescriptor submitEndpoint');
+
         if ($submitMethod === HttpMethod::Get || $submitMethod === HttpMethod::Delete) {
             throw new InvalidArgumentException(sprintf('An editable panel saves with POST, PUT or PATCH, %s given.', strtoupper($submitMethod->value)));
         }
@@ -75,7 +81,7 @@ final readonly class EditablePanelDescriptor implements EditablePanelDescriptorI
             'properties' => [
                 'endpoint' => ['type' => 'string'],
                 'submitEndpoint' => ['type' => 'string'],
-                'submitMethod' => ['enum' => ['post', 'put', 'patch']],
+                'submitMethod' => ['enum' => ['post', 'put', 'patch']] + EnumPolicy::inline('EditablePanelDescriptor.submitMethod'),
                 'width' => ['type' => 'integer'],
             ],
             'additionalProperties' => false,

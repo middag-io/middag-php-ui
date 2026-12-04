@@ -23,6 +23,10 @@ use JsonSerializable;
  * a raw `string`, never a Translatable — the client distinguishes by type
  * (object → resolve, string → print literally).
  *
+ * `params` is name-keyed, without delimiter: the key is the bare placeholder
+ * name (`count`), never `%count%` or `{{ count }}`. The client puts its own
+ * delimiter around the name when it interpolates.
+ *
  * @api
  */
 final readonly class Translatable implements JsonSerializable
@@ -30,7 +34,7 @@ final readonly class Translatable implements JsonSerializable
     /**
      * @param string               $key    Translation key
      * @param string               $domain Host i18n namespace (the host's translation grouping)
-     * @param array<string, mixed> $params Placeholder values for interpolation
+     * @param array<string, mixed> $params Placeholder values for interpolation, name-keyed, without delimiter (`count`, not `%count%` or `{{ count }}`)
      */
     public function __construct(
         public string $key,
@@ -77,8 +81,8 @@ final readonly class Translatable implements JsonSerializable
             'properties' => [
                 'key' => ['type' => 'string'],
                 'domain' => ['type' => 'string'],
-                // params: free-form interpolation map, omit-empty.
-                'params' => ['type' => 'object', 'additionalProperties' => true],
+                // params: interpolation map, omit-empty.
+                'params' => ['type' => 'object', 'additionalProperties' => true, 'description' => "Placeholder values for interpolation: an object that is name-keyed, without delimiter ('count', not '%count%' or '{{ count }}'). The ui does not resolve translations."],
             ],
             'additionalProperties' => false,
         ];

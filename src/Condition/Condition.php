@@ -15,19 +15,19 @@ namespace Middag\Ui\Condition;
 use Middag\Ui\Shared\Enum\ConditionOperator;
 
 /**
- * Conditional rule attached to a field (visible_when, required_when, etc.).
+ * Conditional rule attached to a field (visibleWhen, requiredWhen, etc.).
  *
  * @api
  */
 final readonly class Condition
 {
-    public const string KIND_VISIBLE_WHEN = 'visible_when';
+    public const string KIND_VISIBLE_WHEN = 'visibleWhen';
 
-    public const string KIND_HIDDEN_WHEN = 'hidden_when';
+    public const string KIND_HIDDEN_WHEN = 'hiddenWhen';
 
-    public const string KIND_REQUIRED_WHEN = 'required_when';
+    public const string KIND_REQUIRED_WHEN = 'requiredWhen';
 
-    public const string KIND_DISABLED_WHEN = 'disabled_when';
+    public const string KIND_DISABLED_WHEN = 'disabledWhen';
 
     public function __construct(
         public string $field,

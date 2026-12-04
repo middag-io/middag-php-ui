@@ -22,6 +22,10 @@ use Middag\Ui\Form\FormState;
  * Covers the full lifecycle: schema declaration → hydration → validation → submission.
  * The host resolver chain hydrates and validates the form before the controller executes.
  *
+ * Submission rule: an optional empty field is sent as null or omitted, never
+ * as an empty string in JSON. An implementation reads a missing key and `null` the same
+ * way.
+ *
  * @api
  */
 interface FormInterface
@@ -40,6 +44,9 @@ interface FormInterface
 
     /**
      * Validated, normalized data ready for the service layer.
+     *
+     * Returns only the keys declared by the schema (flattened across sections
+     * and groups), never an extra key the payload carried.
      *
      * @return array<string, mixed>
      */

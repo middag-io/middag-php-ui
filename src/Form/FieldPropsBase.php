@@ -42,6 +42,7 @@ final class FieldPropsBase
         return [
             'type' => 'object',
             'required' => ['label'],
+            'propertyNames' => ['pattern' => '^[a-z][A-Za-z0-9]*$', 'description' => 'Every field prop key is camelCase.'],
             'properties' => [
                 'label' => ['type' => 'string'],
                 'placeholder' => ['type' => 'string'],
@@ -50,10 +51,10 @@ final class FieldPropsBase
                 'disabled' => ['type' => 'boolean'],
                 'readOnly' => ['type' => 'boolean'],
                 'validation' => ['$ref' => '#/$defs/FormFieldValidation'],
-                'visible_when' => ['$ref' => '#/$defs/FormCondition'],
-                'hidden_when' => ['$ref' => '#/$defs/FormCondition'],
-                'disabled_when' => ['$ref' => '#/$defs/FormCondition'],
-                'required_when' => ['$ref' => '#/$defs/FormCondition'],
+                'visibleWhen' => ['$ref' => '#/$defs/FormCondition'],
+                'hiddenWhen' => ['$ref' => '#/$defs/FormCondition'],
+                'disabledWhen' => ['$ref' => '#/$defs/FormCondition'],
+                'requiredWhen' => ['$ref' => '#/$defs/FormCondition'],
             ],
         ];
     }

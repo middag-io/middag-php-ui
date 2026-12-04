@@ -12,8 +12,11 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
+use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\FormComponent;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * A single field node in a form schema tree, discriminated by `component`.
@@ -34,12 +37,17 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
 {
     /**
      * @param array<string, mixed> $props
+     *
+     * @throws InvalidArgumentException when a URL field of `$props` (such as `autocompleteHref`)
+     *                                  uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $key,
         public FormComponent $component,
         public array $props = [],
-    ) {}
+    ) {
+        UrlSchemeGuard::assertTree($props, 'FormFieldNode props');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
@@ -80,7 +88,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 // otp — base + segmented-input props.
                 self::branch('otp', self::baseWith([
                     'maxLength' => $int,
-                    'pattern' => ['enum' => ['digits', 'alphanumeric']],
+                    'pattern' => ['enum' => ['digits', 'alphanumeric']] + EnumPolicy::inline('FormFieldNode.props.pattern'),
                     'groupSize' => $int,
                 ])),
                 // int | float — base + numeric bounds.
@@ -127,7 +135,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 // document — base + national-document props.
                 self::branch('document', self::baseWith([
                     'documentType' => $str,
-                    'documentScope' => ['enum' => ['person', 'company', 'any']],
+                    'documentScope' => ['enum' => ['person', 'company', 'any']] + EnumPolicy::inline('FormFieldNode.props.documentScope'),
                     'documentMasks' => [
                         'type' => 'object',
                         'additionalProperties' => ['$ref' => '#/$defs/FormFieldDocumentMask'],
@@ -189,7 +197,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
             'properties' => [
                 'kind' => ['const' => 'field'],
                 'key' => ['type' => 'string'],
-                'component' => is_array($component) ? ['enum' => $component] : ['const' => $component],
+                'component' => is_array($component) ? ['enum' => $component] + EnumPolicy::inline('FormFieldNode.component') : ['const' => $component],
                 'props' => $props,
             ],
             'additionalProperties' => false,

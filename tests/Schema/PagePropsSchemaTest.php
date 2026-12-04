@@ -97,7 +97,7 @@ final class PagePropsSchemaTest extends TestCase
     #[Test]
     public function aHostMayMergeItsOwnProps(): void
     {
-        $props = PageBuilder::page('p')->toProps() + ['locale' => 'en', 'csrf_token' => 'token'];
+        $props = PageBuilder::page('p')->toProps() + ['locale' => 'en', 'csrfToken' => 'token'];
 
         $this->assertValid($props);
     }

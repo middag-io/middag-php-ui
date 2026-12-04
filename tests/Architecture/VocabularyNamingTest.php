@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  *   (except the theme mode of `SharedTheme`) or `color` (except the free CSS
  *   colour of a `ChartSeries`).
  * - Every string value of an `enum` or a `const` is snake_case.
+ * - Every key of an object on the wire is camelCase: no `properties` map declares
+ *   a snake_case key (`csrfToken`, not `csrf_token`).
  * - A `width` is an exact width in pixels, only on the page-level drawers
  *   (`EditablePanelDescriptor`, `InspectorDescriptor`); a dimension request
  *   is a `size` with `$ref` `Size`, except the byte count of a `FileValue`.
@@ -54,6 +56,8 @@ final class VocabularyNamingTest extends TestCase
 
     /** `$def` paths whose `size` is a byte count (an integer), not a `Size`. */
     private const array BYTE_COUNT_SIZE_PATHS = ['FileValue/oneOf/1'];
+
+    private const string CAMEL_CASE = '/^[a-z][a-zA-Z0-9]*$/';
 
     private const string SNAKE_CASE = '/^[a-z0-9]+(_[a-z0-9]+)*$/';
 
@@ -101,6 +105,20 @@ final class VocabularyNamingTest extends TestCase
                 if (is_string($value) && preg_match(self::SNAKE_CASE, $value) !== 1) {
                     $violations[] = sprintf('%s%s: "%s" is not snake_case', $def, $path, $value);
                 }
+            }
+        }
+
+        self::assertSame([], $violations, implode("\n", $violations));
+    }
+
+    #[Test]
+    public function objectKeysAreCamelCase(): void
+    {
+        $violations = [];
+
+        foreach ($this->propertyNames() as [$def, $path, $name]) {
+            if (preg_match(self::CAMEL_CASE, $name) !== 1) {
+                $violations[] = sprintf('%s%s: key "%s" is not camelCase', $def, $path, $name);
             }
         }
 

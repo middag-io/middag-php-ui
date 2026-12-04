@@ -36,7 +36,11 @@ interface CrudBuilderInterface
      */
     public function rowActions(array $actions): static;
 
-    /** Make each index row a link; the client replaces `{field}` placeholders with the row values. */
+    /**
+     * Make each index row a link; the client replaces `{field}` placeholders with the row values.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
+     */
     public function rowHref(string $href): static;
 
     /**

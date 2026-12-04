@@ -18,8 +18,8 @@ use Middag\Ui\Form\FormCondition;
  * A row-level action: the canonical {@see Action} plus per-row conditions,
  * evaluated by the client against each row of a table or card grid.
  *
- * `visible_when`, `disabled_when` and `loading_when` take a
- * {@see FormCondition}; `disabled_reason_field` names the row
+ * `visibleWhen`, `disabledWhen` and `loadingWhen` take a
+ * {@see FormCondition}; `disabledReasonField` names the row
  * field that holds the tooltip shown while the action is disabled; `variant`
  * draws it as an icon or a button.
  *
@@ -43,10 +43,10 @@ final class ConditionalAction
         $schema['properties'] = [
             ...$schema['properties'],
             'variant' => ['$ref' => '#/$defs/ConditionalActionVariant'],
-            'visible_when' => ['$ref' => '#/$defs/FormCondition'],
-            'disabled_when' => ['$ref' => '#/$defs/FormCondition'],
-            'loading_when' => ['$ref' => '#/$defs/FormCondition'],
-            'disabled_reason_field' => ['type' => 'string'],
+            'visibleWhen' => ['$ref' => '#/$defs/FormCondition'],
+            'disabledWhen' => ['$ref' => '#/$defs/FormCondition'],
+            'loadingWhen' => ['$ref' => '#/$defs/FormCondition'],
+            'disabledReasonField' => ['type' => 'string'],
         ];
 
         return $schema;

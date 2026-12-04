@@ -41,10 +41,10 @@ This means PHP never renders HTML for pages — it declares structure, and React
 | **3 levels of composition** | Convention (`CrudBuilder`) → convention + overrides → free composition (`PageBuilder`). |
 | **CRUD convention builder** | `index`/`create`/`edit`/`show` pages from an entity class: i18n titles, filters, search, per-action `capability` gating. |
 | **Block types** | `denseTable`, `formPanel`, `detailPanel`, `metricCard`, `emptyState`, `statusStrip`, `activityTimeline`, `markdownPanel`, `cardGrid`, `actionGrid`, `linkList`, `chart`, `tabs` — via `BlockBuilder` or the fluent `RegionBuilder`. |
-| **Typed value objects** | `final readonly` + `JsonSerializable`. camelCase wire keys (the exceptions are `csrf_token` and the snake_case condition keys `visible_when`, `hidden_when`, `disabled_when`, `required_when` and `loading_when`, plus `disabled_reason_field`), omit-empty payloads, immutable witters. |
+| **Typed value objects** | `final readonly` + `JsonSerializable`. camelCase wire keys, omit-empty payloads, immutable witters. |
 | **Partial fragments** | Server-push slices: `Fragment`, `RegionUpdate`, `ActionResult` (push + pull). Provisional: `@internal` until a first-party client reads them. |
 | **Navigation tree** | 3-level `NavigationNode` (group / section / item), capability-filtered, drill-down, collapsible and badge are data hints a client shell may honour (a shell that does not implement them renders the tree flat), delivered as a `NavigationTree` (`tree`, `activeKey`, `footer`). |
-| **Shared props** | `SharedProps` describes the props shared with every page (`auth`, `theme`, `flash`, `errors`, `csrf_token`, `locale`, `scope`, `navigation`), published as `schema/shared-props.json`. |
+| **Shared props** | `SharedProps` describes the props shared with every page (`auth`, `theme`, `flash`, `errors`, `csrfToken`, `locale`, `scope`, `navigation`), published as `schema/shared-props.json`. |
 | **Form system** | Contracts + VOs (`FieldDefinition`, `Condition`, `FormState`, `Section`, `Group`). Renderers live in adapters. |
 | **i18n intents** | `Translatable` `{key, domain, params}`. The library never resolves translations — the client does. |
 | **Quality gates** | CI runs the test suite, PHPStan level 6, php-cs-fixer and Rector (dry run) on every pull request. No coverage threshold is enforced. |
@@ -273,9 +273,9 @@ $navigation = new NavigationTree(tree: [$node], activeKey: 'audience.segments.in
 |------|------|------------|
 | `auth` | `SharedAuth` | Flat: `id` (string), `name`, optional `email`, `avatarUrl`, `roles`; `capabilities` (`list<string>`, always emitted); optional `logoutUrl`. |
 | `theme` | `SharedTheme` | Optional `appearance` (`ThemeMode`) and a `strings` map, `{}` when empty. |
-| `flash` | `FlashMessages` | At most one string per key; the only keys are `success`, `error`, `info`, `warning`. Empty and whitespace-only values are dropped; `fromArray()` also drops other keys and non-string values. `{}` when empty. |
+| `flash` | `FlashMessages` | A non-empty list of strings per level, the shape a session flash bag returns; the only levels are `success`, `error`, `info`, `warning`. A bare string is not a valid level. Blank items and levels left empty are dropped; `fromArray()` also drops other keys and non-string items. `{}` when empty. |
 | `errors` | `FormErrors` or `FormErrorBags` | With the `X-Inertia-Error-Bag` header, bag name to a `FormErrors` map; otherwise field name to a message, a structured message or a list of either (`string \| FieldMessage \| (string\|FieldMessage)[]`); `_` is form-level. `{}` when empty. |
-| `csrf_token` | string | |
+| `csrfToken` | string | |
 | `locale` | string | |
 | `scope` | object | Open object, `{}` when empty. |
 | `navigation` | `NavigationTree` | See [Navigation](#navigation). |
@@ -288,10 +288,10 @@ use Middag\Ui\Shared\ValueObject\SharedProps;
 
 $shared = new SharedProps(
     auth: new SharedAuth(new Identity(id: '42', name: 'Ada'), capabilities: ['orders.view']),
-    flash: new FlashMessages(success: 'Saved.'),
+    flash: new FlashMessages(success: ['Saved.']),
     navigation: $navigation,
 );
-// {auth: {id: '42', name: 'Ada', capabilities: ['orders.view']}, flash: {success: 'Saved.'}, scope: {}, navigation: {...}}
+// {auth: {id: '42', name: 'Ada', capabilities: ['orders.view']}, flash: {success: ['Saved.']}, scope: {}, navigation: {...}}
 ```
 
 `ui` defines these shapes only; filling them is the host adapter's job. Identity, capabilities, theme and locale travel in the shared props.
@@ -316,7 +316,7 @@ This library provides contracts and value objects only — renderers live in `mi
 | Class             | Notes                                                                                                                               |
 |-------------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `FieldDefinition` | Immutable boundary object between DSL and renderers. No `JsonSerializable` — renderers map manually.                                |
-| `Condition`       | `field + operator (ConditionOperator enum) + value + kind`. Kinds: `visible_when`, `hidden_when`, `required_when`, `disabled_when`. |
+| `Condition`       | `field + operator (ConditionOperator enum) + value + kind`. Kinds: `visibleWhen`, `hiddenWhen`, `requiredWhen`, `disabledWhen`. |
 | `FormState`       | Immutable readonly VO. `withValues()` / `withErrors()` return a new instance. Carries `values`, `errors`, `submitted`.              |
 | `RendererOutput`  | Static factories `::html()` and `::props()` for the two render targets. `html()` carries a body a renderer downstream produced, as opaque data; no ui contract produces markup.                                                             |
 | `FileValue`       | A file field value: `url` plus optional `name`, `size`, `type`, `id` and `uploadToken`, an opaque string the host adapter maps to its pending-upload storage. |

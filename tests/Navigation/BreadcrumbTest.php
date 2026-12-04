@@ -12,9 +12,12 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Navigation;
 
+use InvalidArgumentException;
 use Middag\Ui\Navigation\Breadcrumb;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +27,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Breadcrumb::class)]
 final class BreadcrumbTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     use ValidatesAgainstSchema;
 
     #[Test]
@@ -100,5 +105,21 @@ final class BreadcrumbTest extends TestCase
     public function testSchemaRejectsAnUnknownProperty(): void
     {
         $this->assertInvalidAgainst('Breadcrumb', ['label' => 'Home', 'target' => '_blank']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsABreadcrumbWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Breadcrumb(label: 'Home', href: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsABreadcrumbWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, (new Breadcrumb(label: 'Home', href: $url))->jsonSerialize()['href']);
     }
 }

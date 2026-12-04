@@ -14,7 +14,9 @@ namespace Middag\Ui\Tests\Shared\ValueObject;
 
 use InvalidArgumentException;
 use Middag\Ui\Shared\ValueObject\Identity;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -25,6 +27,8 @@ use ReflectionClass;
 #[CoversClass(Identity::class)]
 final class IdentityTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     #[Test]
     public function testIsReadonlyClass(): void
     {
@@ -81,5 +85,21 @@ final class IdentityTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         (new ReflectionClass(Identity::class))->newInstanceArgs(['id' => '1', 'name' => 'Ada', 'roles' => ['admin' => 'x']]);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnAvatarUrlWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Identity(id: '1', name: 'Ada', avatarUrl: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnAvatarUrlWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, (new Identity(id: '1', name: 'Ada', avatarUrl: $url))->jsonSerialize()['avatarUrl']);
     }
 }
