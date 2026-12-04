@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Thing": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ],
+          "x-enum-policy": "open"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

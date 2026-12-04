@@ -23,6 +23,10 @@ namespace Middag\Ui\Tests\Support\SchemaCompat;
  * stricter size, pattern or format constraint, and an alternative of
  * `anyOf`/`oneOf` that no longer has a match.
  *
+ * An `x-enum-policy` change is judged by direction: `control` to `open` loosens
+ * the contract (an addition), `open` to `control` (or dropping the annotation,
+ * which reads as `control`) tightens it and is a break.
+ *
  * Compatible: a new `$def`, a new optional property, a new value in an `open`
  * enum, a wider type, a looser constraint and any change to a description, a
  * title, a default, an example or an `x-*` annotation other than the enum
@@ -31,6 +35,10 @@ namespace Middag\Ui\Tests\Support\SchemaCompat;
  *
  * When the type of a node changes the node is reported once and its other
  * keywords are not compared: the shape was replaced.
+ *
+ * `compare()` returns the breaks; `diff()` returns the breaks and the additions
+ * (a new `$def`, a new optional property, a new value in an open enum, a policy
+ * loosened), which the shared conformance vectors assert too.
  *
  * @internal
  */
@@ -58,6 +66,13 @@ final class SchemaComparer
     private const array UPPER_BOUNDS = ['maximum', 'exclusiveMaximum', 'maxLength', 'maxItems', 'maxProperties'];
 
     /**
+     * Additions found by the comparison in progress, as SchemaBreak records of an addition kind.
+     *
+     * @var list<SchemaBreak>
+     */
+    private array $additions = [];
+
+    /**
      * @param array<string, mixed> $base the schema of the base tag
      * @param array<string, mixed> $head the schema of the working tree
      *
@@ -65,10 +80,22 @@ final class SchemaComparer
      */
     public function compare(array $base, array $head): array
     {
+        return $this->diff($base, $head)['breaks'];
+    }
+
+    /**
+     * @param array<string, mixed> $base the schema of the base tag
+     * @param array<string, mixed> $head the schema of the working tree
+     *
+     * @return array{breaks: list<SchemaBreak>, additions: list<SchemaBreak>}
+     */
+    public function diff(array $base, array $head): array
+    {
         $breaks = [];
+        $this->additions = [];
         $this->node($base, $head, '#', $breaks);
 
-        return $breaks;
+        return ['breaks' => $breaks, 'additions' => $this->additions];
     }
 
     /**
@@ -169,8 +196,13 @@ final class SchemaComparer
             $breaks[] = new SchemaBreak('enum-added', $pointer, 'enum added where the base tag accepted other values');
         }
 
-        if (($base[self::POLICY_KEYWORD] ?? null) === 'control' && ($head[self::POLICY_KEYWORD] ?? null) === 'open') {
-            $breaks[] = new SchemaBreak('enum-policy-loosened', $pointer, 'x-enum-policy control -> open');
+        // A const that replaced an enum narrows it to that one value.
+        if ($baseEnum !== null && $headEnum === null && $hasHeadConst) {
+            foreach ($baseEnum as $key => $value) {
+                if ($this->canonical($value) !== $this->canonical($head['const'])) {
+                    $breaks[] = new SchemaBreak('enum-value-removed', $pointer . '/enum/' . $this->escape((string) $key), 'enum value ' . $this->show($value) . ' removed (the enum became a const)');
+                }
+            }
         }
 
         if ($baseEnum === null || $headEnum === null) {
@@ -181,13 +213,23 @@ final class SchemaComparer
             $breaks[] = new SchemaBreak('enum-value-removed', $pointer . '/enum/' . $this->escape((string) $key), 'enum value ' . $this->show($value) . ' removed');
         }
 
-        $open = ($head[self::POLICY_KEYWORD] ?? null) === 'open';
-        if ($open) {
-            return;
+        // A missing annotation reads as `control` (fail closed).
+        $baseOpen = ($base[self::POLICY_KEYWORD] ?? null) === 'open';
+        $headOpen = ($head[self::POLICY_KEYWORD] ?? null) === 'open';
+
+        if ($baseOpen && !$headOpen) {
+            $breaks[] = new SchemaBreak('enum-policy-tightened', $pointer, 'x-enum-policy open -> control');
+        } elseif (!$baseOpen && $headOpen) {
+            $this->additions[] = new SchemaBreak('enum-policy-loosened', $pointer, 'x-enum-policy control -> open');
         }
 
         foreach (array_diff_key($headEnum, $baseEnum) as $key => $value) {
-            $breaks[] = new SchemaBreak('enum-value-added', $pointer . '/enum/' . $this->escape((string) $key), 'new value ' . $this->show($value) . ' in a control enum');
+            $pointerOfValue = $pointer . '/enum/' . $this->escape((string) $key);
+            if ($headOpen) {
+                $this->additions[] = new SchemaBreak('enum-value-added', $pointerOfValue, 'new value ' . $this->show($value) . ' in an open enum');
+            } else {
+                $breaks[] = new SchemaBreak('enum-value-added', $pointerOfValue, 'new value ' . $this->show($value) . ' in a control enum');
+            }
         }
     }
 
@@ -241,8 +283,15 @@ final class SchemaComparer
             $this->child($schema, $headProperties[$name], $path, $breaks);
         }
 
+        $headRequired = $this->strings($head['required'] ?? null);
+        foreach (array_diff_key($headProperties, $baseProperties) as $name => $schema) {
+            if (!in_array((string) $name, $headRequired, true)) {
+                $this->additions[] = new SchemaBreak('property-added', $pointer . '/properties/' . $this->escape((string) $name), 'optional property added');
+            }
+        }
+
         $baseRequired = $this->strings($base['required'] ?? null);
-        foreach (array_diff($this->strings($head['required'] ?? null), $baseRequired) as $name) {
+        foreach (array_diff($headRequired, $baseRequired) as $name) {
             $breaks[] = new SchemaBreak('newly-required', $pointer . '/required/' . $this->escape($name), 'property is now required');
         }
 
@@ -381,12 +430,15 @@ final class SchemaComparer
                 }
 
                 $scratch = [];
+                $kept = $this->additions;
                 $this->node($schema, $headList[$candidate], $path, $scratch);
                 if ($scratch === []) {
                     $same = $candidate;
 
                     break;
                 }
+
+                $this->additions = $kept;
             }
 
             if ($same !== null) {
@@ -427,6 +479,10 @@ final class SchemaComparer
             }
 
             $this->child($schema, $headDefs[$name], $path, $breaks);
+        }
+
+        foreach (array_diff_key($headDefs, $baseDefs) as $name => $schema) {
+            $this->additions[] = new SchemaBreak('def-added', $pointer . '/$defs/' . $this->escape((string) $name), '$def added');
         }
     }
 

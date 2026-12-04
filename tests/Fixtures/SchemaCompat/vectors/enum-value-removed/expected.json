@@ -1,0 +1,6 @@
+{
+  "verdict": "break",
+  "kinds": [
+    "enum-value-removed"
+  ]
+}

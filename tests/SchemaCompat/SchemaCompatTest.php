@@ -68,11 +68,38 @@ final class SchemaCompatTest extends TestCase
     }
 
     #[Test]
-    public function enumPolicyLoosenedFromControlToOpenFails(): void
+    public function enumPolicyLoosenedFromControlToOpenIsAnAddition(): void
     {
-        $ids = $this->ids($this->withEnum(['a'], 'control'), $this->withEnum(['a'], 'open'));
+        $base = $this->withEnum(['a'], 'control');
+        $head = $this->withEnum(['a'], 'open');
+        $diff = (new SchemaComparer())->diff($base, $head);
 
-        self::assertSame(['enum-policy-loosened #/$defs/Thing/properties/kind'], $ids);
+        self::assertSame([], $this->ids($base, $head));
+        self::assertSame(['enum-policy-loosened #/$defs/Thing/properties/kind'], array_map(static fn (SchemaBreak $found): string => $found->id(), $diff['additions']));
+    }
+
+    #[Test]
+    public function enumPolicyTightenedFromOpenToControlFails(): void
+    {
+        $ids = $this->ids($this->withEnum(['a'], 'open'), $this->withEnum(['a'], 'control'));
+
+        self::assertSame(['enum-policy-tightened #/$defs/Thing/properties/kind'], $ids);
+    }
+
+    #[Test]
+    public function enumPolicyAnnotationDroppedFailsAsTightened(): void
+    {
+        $ids = $this->ids($this->withEnum(['a'], 'open'), $this->withEnum(['a'], null));
+
+        self::assertSame(['enum-policy-tightened #/$defs/Thing/properties/kind'], $ids);
+    }
+
+    #[Test]
+    public function enumNarrowedToAConstFails(): void
+    {
+        $ids = $this->ids($this->withEnum(['a', 'b'], 'open'), $this->thing(['kind' => ['type' => 'string', 'const' => 'a']]));
+
+        self::assertSame(['enum-value-removed #/$defs/Thing/properties/kind/enum/"b"'], $ids);
     }
 
     #[Test]
