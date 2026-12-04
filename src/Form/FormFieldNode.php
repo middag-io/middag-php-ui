@@ -83,8 +83,8 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
         $bool = ['type' => 'boolean'];
         $dateBound = [
             'type' => 'string',
-            'pattern' => '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$',
-            'description' => 'ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`.',
+            'pattern' => '^(?!0000)\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$',
+            'description' => 'ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component.',
         ];
 
         return [
@@ -120,10 +120,13 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 // The hints sit beside the `$ref`, not in the allOf of baseWith(): wrapping the
                 // `$ref` in an allOf changes the shape published in 2.0.0-rc.7 and fails the
                 // schema compat gate (ref-changed). Keep this form; do not "harmonize" it.
+                // The per-component narrowing (date-only bounds and whole-day step for `date`,
+                // date-time bounds for `datetime`) is not in the schema either: an if/then in
+                // this branch fails the same gate (allOf-tightened). DateHintGuard enforces it.
                 self::branch(['date', 'datetime'], self::base() + ['properties' => [
                     'min' => $dateBound,
                     'max' => $dateBound,
-                    'step' => ['type' => 'number', 'exclusiveMinimum' => 0, 'description' => 'Step of the native input: whole days for `date`, seconds for `datetime`.'],
+                    'step' => ['type' => 'number', 'exclusiveMinimum' => 0, 'description' => 'Step of the native input: a whole number of days (at least 1) for `date`, a finite number of seconds for `datetime`. The schema accepts any positive number on both; the producer (FormFieldNode) refuses a fractional step on `date`.'],
                 ]]),
                 // duration — base + unit sizes in seconds.
                 self::branch('duration', self::baseWith([

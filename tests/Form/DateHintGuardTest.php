@@ -96,6 +96,32 @@ final class DateHintGuardTest extends TestCase
         yield 'datetime step zero' => [FormComponent::DateTime, ['step' => 0], 'props.step'];
 
         yield 'datetime step as string' => [FormComponent::DateTime, ['step' => '60'], 'props.step'];
+
+        yield 'datetime infinite step' => [FormComponent::DateTime, ['step' => INF], 'props.step'];
+
+        yield 'datetime NAN step' => [FormComponent::DateTime, ['step' => NAN], 'props.step'];
+
+        yield 'date year 0000' => [FormComponent::Date, ['min' => '0000-01-01'], 'props.min'];
+
+        yield 'datetime year 0000' => [FormComponent::DateTime, ['max' => '0000-01-01T00:00'], 'props.max'];
+
+        yield 'date trailing newline' => [FormComponent::Date, ['min' => "2026-01-01\n"], 'props.min'];
+
+        yield 'datetime trailing newline' => [FormComponent::DateTime, ['min' => "2026-01-01T10:00\n"], 'props.min'];
+
+        yield 'date month 13' => [FormComponent::Date, ['max' => '2026-13-01'], 'props.max'];
+
+        yield 'date February 30' => [FormComponent::Date, ['max' => '2026-02-30'], 'props.max'];
+
+        yield 'datetime hour 24' => [FormComponent::DateTime, ['min' => '2026-01-01T24:00'], 'props.min'];
+
+        yield 'datetime minute 60' => [FormComponent::DateTime, ['min' => '2026-01-01T23:60'], 'props.min'];
+
+        yield 'datetime second 60' => [FormComponent::DateTime, ['min' => '2026-01-01T23:59:60'], 'props.min'];
+
+        yield 'date step 1.0' => [FormComponent::Date, ['step' => 1.0], 'props.step'];
+
+        yield 'date step as string' => [FormComponent::Date, ['step' => '1'], 'props.step'];
     }
 
     #[Test]
@@ -103,7 +129,9 @@ final class DateHintGuardTest extends TestCase
     public function testSchemaRefusesMalformedHints(array $props): void
     {
         foreach (['date', 'datetime'] as $component) {
-            self::assertInvalidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'when', 'component' => $component, 'props' => $props]);
+            // The label makes the payload valid but for the hint, so only the hint can fail it.
+            self::assertValidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'when', 'component' => $component, 'props' => ['label' => 'L']]);
+            self::assertInvalidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'when', 'component' => $component, 'props' => ['label' => 'L'] + $props]);
         }
     }
 
@@ -119,6 +147,10 @@ final class DateHintGuardTest extends TestCase
         yield 'negative step' => [['step' => -1]];
 
         yield 'step as string' => [['step' => '1']];
+
+        yield 'year 0000 min' => [['min' => '0000-01-01']];
+
+        yield 'year 0000 max' => [['max' => '0000-12-31T10:00']];
     }
 
     #[Test]

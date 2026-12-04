@@ -27,6 +27,7 @@ use Middag\Ui\Shared\Enum\FormComponent;
  *   (`YYYY-MM-DDTHH:MM` or `YYYY-MM-DDTHH:MM:SS`); `step` is a number of
  *   seconds greater than 0.
  *
+ * The year 0000 is refused, because the native input drops such a bound.
  * `min` must not be after `max`; the two are compared as dates, not as
  * strings, so `T10:00` and `T10:00:00` are the same instant. These are client
  * hints: the server validates the submission on its own terms. Any other
@@ -69,14 +70,14 @@ final class DateHintGuard
         $step = $props['step'];
         $valid = FormComponent::Date === $component
             ? \is_int($step) && $step >= 1
-            : (\is_int($step) || \is_float($step)) && $step > 0;
+            : (\is_int($step) || (\is_float($step) && \is_finite($step))) && $step > 0;
 
         if (!$valid) {
             throw new InvalidArgumentException(\sprintf(
                 'Field "%s": props.step of a %s field must be %s.',
                 $key,
                 $component->value,
-                FormComponent::Date === $component ? 'a whole number of days, at least 1' : 'a number of seconds greater than 0',
+                FormComponent::Date === $component ? 'a whole number of days, at least 1' : 'a finite number of seconds greater than 0',
             ));
         }
     }
@@ -96,7 +97,8 @@ final class DateHintGuard
             foreach ($formats as $format) {
                 $parsed = DateTimeImmutable::createFromFormat('!' . $format, $value, new DateTimeZone('UTC'));
                 // UTC has no DST gap, so every wall-clock time exists. Round-trip rejects an overflowed date such as 2026-02-30.
-                if ($parsed instanceof DateTimeImmutable && $parsed->format($format) === $value) {
+                // Year 0000 is refused: the native input drops a bound outside 0001-9999.
+                if ($parsed instanceof DateTimeImmutable && $parsed->format($format) === $value && !str_starts_with($value, '0000')) {
                     return $parsed;
                 }
             }
