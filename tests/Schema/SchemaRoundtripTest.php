@@ -75,6 +75,19 @@ use stdClass;
 #[CoversClass(SchemaRegistry::class)]
 final class SchemaRoundtripTest extends TestCase
 {
+    // ── Wire keys ────────────────────────────────────────────────────────────
+
+    /** @var array<string, string> old snake_case key => camelCase key */
+    private const array RENAMED_KEYS = [
+        'csrf_token' => 'csrfToken',
+        'visible_when' => 'visibleWhen',
+        'hidden_when' => 'hiddenWhen',
+        'required_when' => 'requiredWhen',
+        'disabled_when' => 'disabledWhen',
+        'loading_when' => 'loadingWhen',
+        'disabled_reason_field' => 'disabledReasonField',
+    ];
+
     // ── ActionTarget — the discriminated union ───────────────────────────────
 
     #[Test]
@@ -229,6 +242,36 @@ final class SchemaRoundtripTest extends TestCase
         );
         $this->assertValidAgainst('TableConfig', $table);
         $this->assertValidAgainst('Pagination', new Pagination(1, 25, 100, 4));
+    }
+
+    #[Test]
+    public function testConditionalActionRejectsTheSnakeCaseKeysAndAcceptsTheCamelCaseOnes(): void
+    {
+        $action = (new Action(id: 'a', label: 'A', target: ActionTarget::link('/x')))->jsonSerialize();
+        $condition = ['field' => 'f', 'operator' => 'equals', 'value' => 'v'];
+
+        foreach (['visible_when', 'disabled_when', 'loading_when', 'disabled_reason_field'] as $old) {
+            $value = $old === 'disabled_reason_field' ? 'col' : $condition;
+            self::assertInvalidAgainst('ConditionalAction', [...$action, $old => $value]);
+            self::assertValidAgainst('ConditionalAction', [...$action, self::RENAMED_KEYS[$old] => $value]);
+        }
+    }
+
+    #[Test]
+    public function testOpenObjectsDeclareTheCamelCaseKeysAndNoSnakeCaseOne(): void
+    {
+        $declared = [
+            'SharedProps' => ['csrf_token'],
+            'FieldPropsBase' => ['visible_when', 'hidden_when', 'required_when', 'disabled_when'],
+        ];
+
+        foreach ($declared as $def => $olds) {
+            $properties = SchemaRegistry::defs()[$def]['properties'];
+            foreach ($olds as $old) {
+                self::assertArrayNotHasKey($old, $properties, $def);
+                self::assertArrayHasKey(self::RENAMED_KEYS[$old], $properties, $def);
+            }
+        }
     }
 
     // ── Shared props ─────────────────────────────────────────────────────────

@@ -357,7 +357,7 @@ final class SchemaRegistry
             'SharedProps',
             'shared-props.json',
             'MIDDAG Shared Props',
-            'Wire contract for the shared props sent with every page: auth, theme, flash, errors, csrf_token, locale, scope and navigation. The root is open so hosts and products can add their own keys. Generated from middag-io/ui PHP value objects (jsonSchema()).',
+            'Wire contract for the shared props sent with every page: auth, theme, flash, errors, csrfToken, locale, scope and navigation. The root is open so hosts and products can add their own keys. Generated from middag-io/ui PHP value objects (jsonSchema()).',
         );
     }
 

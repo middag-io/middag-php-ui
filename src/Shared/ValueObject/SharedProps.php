@@ -72,7 +72,7 @@ final readonly class SharedProps implements JsonSerializable
         }
 
         if ($this->csrfToken !== null) {
-            $payload['csrf_token'] = $this->csrfToken;
+            $payload['csrfToken'] = $this->csrfToken;
         }
 
         if ($this->locale !== null) {
@@ -104,7 +104,7 @@ final readonly class SharedProps implements JsonSerializable
                     'description' => 'Validation errors of the current request: a FormErrors map or, when the request carried the X-Inertia-Error-Bag header, a FormErrorBags map of bag name to FormErrors. The wire is not self-describing: the reader that sent the header reads errors[bag]; any other reader treats the map as flat.',
                     'anyOf' => [['$ref' => '#/$defs/FormErrors'], ['$ref' => '#/$defs/FormErrorBags']],
                 ],
-                'csrf_token' => ['type' => 'string'],
+                'csrfToken' => ['type' => 'string'],
                 'locale' => ['type' => 'string'],
                 'scope' => ['type' => 'object', 'additionalProperties' => true],
                 'navigation' => ['$ref' => '#/$defs/NavigationTree'],

@@ -61,7 +61,7 @@ final class FieldPropsBaseTest extends TestCase
         $this->assertValidAgainst('FieldPropsBase', [
             'label' => 'Secret',
             'validation' => ['minLength' => 8],
-            'visible_when' => ['field' => 'type', 'operator' => 'equals', 'value' => 'b'],
+            'visibleWhen' => ['field' => 'type', 'operator' => 'equals', 'value' => 'b'],
         ]);
     }
 

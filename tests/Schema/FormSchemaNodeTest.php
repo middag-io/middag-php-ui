@@ -85,7 +85,7 @@ final class FormSchemaNodeTest extends TestCase
         $this->assertValidAgainst('FormFieldNode', new FormFieldNode('secret', FormComponent::Password, [
             'label' => 'Secret',
             'validation' => ['minLength' => 8],
-            'visible_when' => ['field' => 'type', 'operator' => 'equals', 'value' => 'b'],
+            'visibleWhen' => ['field' => 'type', 'operator' => 'equals', 'value' => 'b'],
         ]));
     }
 

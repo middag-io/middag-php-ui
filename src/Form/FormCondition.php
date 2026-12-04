@@ -16,7 +16,7 @@ use Middag\Ui\Shared\Enum\ConditionOperator;
 
 /**
  * A reactive condition on a form field: visibility/state driven by another
- * field's value (`visible_when`, `hidden_when`, `disabled_when`, `required_when`).
+ * field's value (`visibleWhen`, `hiddenWhen`, `disabledWhen`, `requiredWhen`).
  *
  * A schema-only value shape (no instances) — it is referenced from
  * {@see FieldPropsBase}. `operator` takes every value of the

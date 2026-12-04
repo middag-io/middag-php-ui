@@ -67,7 +67,7 @@ final class SharedPropsTest extends TestCase
         self::assertSame(
             '{"auth":{"id":"7","name":"Ada","capabilities":["a:view"],"logoutUrl":"\/logout"},'
             . '"theme":{"appearance":"dark","strings":{}},"flash":{"success":["Saved"]},'
-            . '"errors":{"email":"Required"},"csrf_token":"tok","locale":"pt-BR","scope":{"org":"x"},'
+            . '"errors":{"email":"Required"},"csrfToken":"tok","locale":"pt-BR","scope":{"org":"x"},'
             . '"navigation":{"tree":[{"key":"home","label":"Home"}],"activeKey":"home","footer":[]}}',
             json_encode($props),
         );
@@ -137,7 +137,7 @@ final class SharedPropsTest extends TestCase
         $this->assertInvalidAgainst('SharedProps', ['navigation' => ['tree' => [], 'activeKey' => '', 'footer' => [], 'extra' => 1]]);
         $this->assertInvalidAgainst('SharedProps', ['flash' => ['toast' => ['x']]]);
         $this->assertInvalidAgainst('SharedProps', ['auth' => null]);
-        $this->assertInvalidAgainst('SharedProps', ['csrf_token' => 1]);
+        $this->assertInvalidAgainst('SharedProps', ['csrfToken' => 1]);
     }
 
     #[Test]
@@ -148,7 +148,7 @@ final class SharedPropsTest extends TestCase
         self::assertTrue($schema['additionalProperties']);
         self::assertArrayNotHasKey('required', $schema);
         self::assertSame(
-            ['auth', 'theme', 'flash', 'errors', 'csrf_token', 'locale', 'scope', 'navigation'],
+            ['auth', 'theme', 'flash', 'errors', 'csrfToken', 'locale', 'scope', 'navigation'],
             array_keys($schema['properties']),
         );
     }
