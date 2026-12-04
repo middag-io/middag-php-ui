@@ -1788,7 +1788,24 @@
                             "x-enum-policy": "open"
                         },
                         "props": {
-                            "$ref": "#/$defs/FieldPropsBase"
+                            "$ref": "#/$defs/FieldPropsBase",
+                            "properties": {
+                                "min": {
+                                    "type": "string",
+                                    "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$",
+                                    "description": "ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component."
+                                },
+                                "max": {
+                                    "type": "string",
+                                    "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$",
+                                    "description": "ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component."
+                                },
+                                "step": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Step of the native input: a whole number of days (at least 1) for `date`, a finite number of seconds for `datetime`. The schema accepts any positive number on both; the producer (FormFieldNode) refuses a fractional step on `date`."
+                                }
+                            }
                         }
                     },
                     "additionalProperties": false

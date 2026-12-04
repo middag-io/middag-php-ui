@@ -158,4 +158,24 @@ final class FormFieldNodeTest extends TestCase
 
         self::assertSame(['duration', 'richtext|time', 'autocomplete'], $described);
     }
+
+    #[Test]
+    public function testNumericBranchesKeepAllOfAndDateBranchKeepsRef(): void
+    {
+        $props = [];
+        foreach (FormFieldNode::jsonSchema()['oneOf'] as $branch) {
+            $component = $branch['properties']['component'];
+            $props[implode('|', $component['enum'] ?? [$component['const']])] = $branch['properties']['props'];
+        }
+
+        // int, float and slider keep the allOf shape published in 2.0.0-rc.7.
+        foreach (['int|float', 'slider'] as $name) {
+            self::assertSame(['$ref' => '#/$defs/FieldPropsBase'], $props[$name]['allOf'][0]);
+        }
+
+        // date|datetime keep the published `$ref` and add the hints beside it (schema compat gate).
+        self::assertSame('#/$defs/FieldPropsBase', $props['date|datetime']['$ref']);
+        self::assertArrayNotHasKey('allOf', $props['date|datetime']);
+        self::assertSame(['min', 'max', 'step'], array_keys($props['date|datetime']['properties']));
+    }
 }
