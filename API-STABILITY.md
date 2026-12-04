@@ -20,10 +20,6 @@ pages as a `PageContract` (JSON).
 ## Lifecycle
 
 - **`2.0.0` is the first supported release.** Support starts there.
-- **The `1.x` line is pre-stable and unsupported.** It carries no compatibility
-  promise, no deprecation cycle, no backports and no security fixes.
-- **The cut to `2.0.0` is clean.** There is no upgrade path from `1.x`; the
-  `CHANGELOG` continues across the cut.
 
 ## Stability levels
 
@@ -57,7 +53,7 @@ Schema registry) are `@internal`: they support schema export inside the
 package and are not part of the public surface. So is the `Shared/Concerns/ProvidesJsonSchema`
 trait as a type, but the method it provides is not: see below.
 
-The partial-update types (`Region\Fragment`, `Region\RegionUpdate`, `Action\ActionResult`, `Shared\Enum\FragmentKind` and `Shared\Enum\RegionUpdateMode`) are `@internal` too: see [Provisional wire shapes](#provisional-wire-shapes).
+The partial-update types (`Region\Fragment`, `Region\RegionUpdate`, `Action\ActionResult`, `Shared\Enum\FragmentKind` and `Shared\Enum\RegionUpdateMode`) and `Form\FormStep` are `@internal` too: see [Provisional wire shapes](#provisional-wire-shapes).
 
 Two interfaces under `Contract/` are `@internal` as well:
 `Page\Contract\PageMetaInterface` and `Block\Contract\LayoutDescriptorInterface`.
@@ -103,7 +99,11 @@ The `errors` slot carries the validation errors of the current request: a `FormE
 
 Each value in a `FormErrors` map is a `FieldError`: one message, a list of messages or structured messages, or one structured message. The structured message is `Form\FieldMessage` (`@api`), serialized as `{message, key, domain, params?}`: the server-resolved `message` is the fallback, and `key`, `domain` and `params` let the client translate it. `params` is omitted when empty. A structured message given as its array form (for example rebuilt from the session) is serialized through `FieldMessage` too, so the same rules apply to it. `FormErrors::jsonSerialize()` and `FormErrorBags::jsonSerialize()` return `stdClass`, so a map always encodes as a JSON object, even with numeric field names.
 
-Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Whether a new value of an enum or discriminator (`kind`, `type`) is a MINOR or a MAJOR depends on its group in [Enum evolution on the wire](#enum-evolution-on-the-wire): a new value of an open vocabulary, such as a custom block `type`, is a MINOR; a new value of a closed control enum or discriminator, such as `ActionTarget.kind`, is a MAJOR. Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/`, ships the TypeScript types and zod schemas generated from it, and versions on its own line.
+The `flash` slot is `Shared\ValueObject\FlashMessages`: a map from level (`success`, `error`, `info`, `warning`) to a non-empty list of strings, one entry per message, which is the shape a session flash bag returns (`FlashBag::all()`). A bare string is not a valid level value. Blank items, non-string items and levels left empty are dropped, and an empty set encodes as `{}`. The text is data, kept as given. A test pins the list shape, the flash bag literal and the schema (`tests/Shared/ValueObject/FlashMessagesTest.php`).
+
+Every object key on the wire is camelCase (`^[a-z][A-Za-z0-9]*$`), and enum values and discriminators are snake_case. The two open objects that carry host keys state it in the schema: `SharedProps` and `FieldPropsBase` declare `propertyNames` (a shared prop key set by a host may be namespaced with dots, such as `middag.example`). `tests/Architecture/VocabularyNamingTest.php` fails on any key that breaks the rule, and `tests/Form/FieldPropsBaseTest.php` and `tests/Shared/ValueObject/SharedPropsTest.php` cover the two `propertyNames` declarations.
+
+Adding an optional key or a new `$def` is additive and ships in a MINOR; clients ignore keys they do not know. Whether a new value of an enum or discriminator (`kind`, `type`) is a MINOR or a MAJOR depends on its group in [Enum evolution on the wire](#enum-evolution-on-the-wire): a new value of an open vocabulary, such as a custom block `type`, is a MINOR; a new value of a closed control enum or discriminator, such as `ActionTarget.kind`, is a MAJOR. Removing or renaming a key, removing an enum value, changing a type or making a key required is a breaking change: it ships in a MAJOR and raises `ContractEnvelopeInterface::VERSION` and `x-contract-version`. `@middag-io/ui-contracts` mirrors `schema/` and ships the TypeScript types and zod schemas generated from it; `@middag-io/react` is the client that renders the wire. Both version on their own line, in `0.x`, apart from this library. Each MINOR of `middag-io/ui` that changes `schema/` names, in its release notes, the version of the mirror that carries the change. The table that pairs the versions of the PHP libraries with the client packages is on the hub page [Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility).
 
 ### Consumer tolerance rules
 
@@ -125,6 +125,8 @@ If you validate against the published schema, treat a failure on an unknown key
 or an unknown value of an open enum as a warning, not as an error.
 
 ### Enum evolution on the wire
+
+Every enum `$def` of the published schema, and every inline enum, carries an `x-enum-policy` annotation with the value `open` (group (a)) or `control` (group (b)). The annotation is generated from one map (`Schema\EnumPolicy`), and `tests/Architecture/EnumPolicyTest.php` fails when an enum has no annotation or when the annotation and the lists and tables of this section disagree. Change both together.
 
 This section covers the enums that appear on the wire: the ones a `$def` of the published schema reaches with a `$ref`, and the enums written inline in the schema. Which rule applies depends on what a client does with a value it does not know. There are three groups.
 
@@ -191,6 +193,16 @@ The `@api` enums below are not reached by any `$ref` of the published schema, so
 | `Shared\Enum\RenderTarget` | control | Selects the output medium of a `FormRendererInterface` adapter (`html` or `props`). A new medium needs a new kind of adapter and a new branch in every caller that picks one. |
 | `Shared\Enum\ActionTargetKind` | control | The PHP side of `ActionTarget.kind`, group (b) above: one schema branch per kind. |
 
+### Form field rules
+
+These rules live in prose and in the `description` of the schema field they govern; `tests/Schema/WireRuleDescriptionTest.php` checks both.
+
+- **`pattern`.** `FormFieldValidation.pattern` and `FieldConstraints.pattern` are a regular expression without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator). The client tests it against the whole field value. A pattern written with delimiters (`/^a$/i`) is not valid. The `pattern` of a field's `props` (`digits`, `alphanumeric`) is a different key: a closed input mask.
+- **`validated()`.** `Form\Contract\FormInterface::validated()` returns only the keys declared by the schema, flattened across sections and groups, and never an extra key the payload carried. `ui` ships no form implementation, so the guarantee is the contract an implementation fulfils; the docblock and this text fix it.
+- **Empty optional fields.** An optional empty field is sent as `null` or omitted, never as an empty string in JSON. The same rule is in the `form_panel` schema description and in the `FormInterface` docblock.
+- **`FieldConstraints`.** They are hints for the client, in the style of HTML5 (`required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `step`). `ui` validates nothing: the server validates the submission.
+- **`params`.** The `params` of `Translatable` and `FieldMessage` are an object keyed by the bare placeholder name (`count`, not `%count%` or `{{ count }}`). `ui` resolves no translation.
+
 ### Block loading hints
 
 `BlockDescriptor` carries two optional flags, both omitted when false. They are renderer-neutral hints described by behaviour, not tied to a transport, and a client that does not support one renders the block as usual:
@@ -210,7 +222,7 @@ These keys are part of the wire contract: renaming one or changing what the firs
 
 ### Provisional wire shapes
 
-Some `$defs` of the published schema have no reader yet: no first-party client consumes them. They are outside the support promise until a reader exists, and may change or be removed in any release, including a MINOR. Their PHP types are `@internal`, and the description of each `$def` starts with `Provisional:`.
+Some `$defs` of the published schema have no reader yet: no first-party client consumes them. They are outside the support promise until a reader exists, and may change or be removed in any release, including a MINOR. Their PHP types are `@internal`, and the description of each `$def` says it is outside the promise (`Provisional:` for the partial-update shapes).
 
 | `$def` | PHP type |
 |---|---|
@@ -219,6 +231,9 @@ Some `$defs` of the published schema have no reader yet: no first-party client c
 | `ActionResult` | `Action\ActionResult` |
 | `FragmentKind` | `Shared\Enum\FragmentKind` |
 | `RegionUpdateMode` | `Shared\Enum\RegionUpdateMode` |
+| `FormStep` (the `steps` of a `form_panel`, see [Block data shapes](#block-data-shapes)) | `Form\FormStep` |
+
+`tests/Architecture/ApiStabilityTagTest.php` reads the table above: every PHP type in it must exist and carry `@internal` and the provisional docblock wording, and a listed type that does not exist fails the test.
 
 A shape leaves this list in a MINOR, together with a first-party client that reads it. From then on it follows the rules of [The wire contract](#the-wire-contract), and its enums join group (b) of [Enum evolution on the wire](#enum-evolution-on-the-wire).
 
@@ -250,7 +265,7 @@ Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Ac
 
 These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
 
-The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:, title:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`. `emptyState(title:)` sets the block heading (`BlockDescriptor::$title`, a string or a `Translatable`).
+The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`. Every block builder also takes an optional `title:`, the block heading (`BlockDescriptor::$title`, a string or a `Translatable`); `tests/Block/BlockTitleParameterTest.php` checks that none is missing. The first-party client does not read `activityTimeline(limit:)`: it renders every entry it receives, so cap the entries on the server.
 
 ### Default shell
 
@@ -266,7 +281,47 @@ The builders take the optional keys of these payloads as trailing optional param
 
 ### Page builder factories
 
+`PageBuilder::entities()` and `CrudBuilder::entities()` (and the `entities` argument of `PageContract`) take a map of entity type to route pattern, such as `['user' => '/users/{id}']`, where `{id}` stands for the entity id and blocks resolve their entity refs against it. A call replaces any map set before. The keys must be strings: a list such as `['/users/{id}']` would encode as a JSON array where the contract declares an object, so it throws `InvalidArgumentException`, and so does a pattern with an unsafe URL scheme (see [Security](#security)). An empty map is omitted from the wire.
+
 `PageBuilder::page()` and `CrudBuilder::for()` instantiate the called class and declare a `static` return type, so an empty pass-through subclass gets, and is typed as, an instance of itself. Their constructors are `protected`. The pages a `CrudBuilder` builds still start from `PageBuilder::page()`, so they are plain `PageBuilder` instances.
+
+## Security
+
+`middag-io/ui` builds data. What it promises about security is narrow, and each promise below names the test that pins it.
+
+### What the library guarantees
+
+**URL schemes.** Every URL field of the contract refuses a value that starts with `javascript:`, `data:` or `vbscript:`, ignoring case, whitespace and control characters, and throws `InvalidArgumentException` when the value is set or the block is built. This covers:
+
+- `Navigation\NavigationNode::$href` and the registry's `href` parameter (`tests/Navigation/NavigationNodeTest.php`);
+- the other value objects and builders that take a URL: `ActionTarget` (the link `href` and the request `endpoint`), `Breadcrumb` and `BreadcrumbListBuilder`, `LinkListItem`, `FileValue`, `Identity::$avatarUrl`, `SharedAuth::$logoutUrl`, `PollConfig`, `InspectorDescriptor`, `EditablePanelDescriptor`, `PageContract` (the `entities` patterns and the `learnMore` link of `help`), `PageBuilder` and `CrudBuilder` (`entities()`, `rowHref()`), and the block builders (`tests/Action/ActionTargetTest.php`, `tests/Navigation/BreadcrumbTest.php`, `tests/Block/LinkListItemTest.php`, `tests/Form/FileValueTest.php`, `tests/Shared/ValueObject/IdentityTest.php`, `tests/Shared/ValueObject/SharedAuthTest.php`, `tests/Page/PageContractTest.php`, `tests/Page/PageBuilderTest.php`, `tests/Table/CrudBuilderTest.php`, `tests/Region/RegionBuilderTest.php`);
+- block `data` and `meta`: `Shared\UrlSchemeGuard::assertTree()` walks both at any depth, through arrays, `stdClass` and `JsonSerializable` values, including the rows of a table or a card grid, so a `data:` or `javascript:` value under any key that ends in `href`, `url` or `endpoint` (any case), or under `redirect` or `learnMore`, throws when the block is built. The `action` of a `form_panel` is checked too (`tests/Block/BlockDataUrlGuardTest.php`);
+- completeness: a reflection scan of `src/` calls every URL parameter of every constructor and public method with an unsafe URL, and a second check requires a probe for every URL key of the published schema, so a new URL field without a guard fails the build (`tests/Architecture/UrlSchemeGuardTest.php`).
+
+**Entity route maps.** A map whose keys are not strings is refused instead of encoded as a list (`tests/Page/PageBuilderTest.php`, `tests/Table/CrudBuilderTest.php`, `tests/Page/PageContractTest.php`).
+
+**Flash text is data.** `FlashMessages` keeps the text as given: it neither interprets nor escapes it, and drops a value that is not a string instead of casting it (`tests/Shared/ValueObject/FlashMessagesTest.php`).
+
+### What stays outside the promise
+
+- **The library escapes nothing.** No label, message, flash text, error message or block value is HTML-escaped or sanitized by `ui`. Escaping on screen belongs to the client and to the templates of the host. `tests/Block/BlockBuilderTest.php` pins that `markdown_panel` content is kept as given.
+- **`markdown_panel` content is trusted HTML.** The client renders it as it is. A caller must not pass untrusted input to `BlockBuilder::markdownPanel()`, or to the `content` key of a `markdown_panel` block built any other way.
+- **The scheme guard names three schemes; it is not an allow-list.** A path, a relative URL, `http:`, `https:`, `mailto:`, `tel:` and any other scheme pass. The guard does not check where a URL leads, and it does not prevent an open redirect.
+- **A URL under another key is not checked.** A custom or third-party block that carries a URL in a key that does not follow the naming rule above, a URL inside free text, and a link inside markdown content are the caller's to check.
+- **No validation.** `ui` validates no submission and no payload at runtime. `FieldConstraints` and `FormFieldValidation` are hints for the client; the server validates what it receives.
+- **No authorization.** A `capability` is an opaque token the contract carries. `ui` never resolves it, and hiding a control on the client is not an access check.
+- **Transport and session.** The CSRF token, the session, the authentication and the transport belong to the host and the framework.
+- **Provisional shapes** ([Provisional wire shapes](#provisional-wire-shapes)).
+
+## Relation to Symfony
+
+`middag-io/ui` uses no Symfony component: its only runtime requirement is PHP (`tests/Architecture/RuntimeDependencyTest.php` fails on any other `require` entry, and on a Symfony class named in `src/`). Where a shape follows a Symfony one, it is on purpose and the library copies the shape, not the code: `FlashMessages` takes the array a session flash bag returns (`tests/Shared/ValueObject/FlashMessagesTest.php`). These are the exceptions, the places where a Symfony reader would assume something that does not hold:
+
+| Where | What differs from Symfony | Test |
+|---|---|---|
+| `Form\FieldConstraints` | They are HTML5-style hints for the client, not Symfony Validator constraints, and the ui validates nothing. They do not map to `Assert\*` classes. | `tests/Schema/WireRuleDescriptionTest.php`, `tests/Form/FieldConstraintsTest.php` |
+| `params` of `Shared\ValueObject\Translatable` and `Form\FieldMessage` | Keyed by the bare placeholder name (`count`), without a delimiter: not `%count%` and not `{{ count }}`. `domain` is required, so a translation intent is `{key, domain, params?}`. The ui resolves no translation. | `tests/Schema/WireRuleDescriptionTest.php`, `tests/Form/FieldMessageTest.php` |
+| `Form\FieldMessage` | It has the shape of a `ConstraintViolation` (a message, a translation key and placeholder values) without implementing `ConstraintViolationInterface`. It is a plain value object that serializes to `{message, key, domain, params?}`. | `tests/Form/FieldMessageTest.php` |
 
 ## Versioning from `2.0.0`
 
@@ -284,7 +339,7 @@ A removal or incompatible change of an `@api` element ships only in a MAJOR. Whe
 
 ## Support
 
-Fixes go to the latest MINOR of the current MAJOR, as PATCH releases. When the next MAJOR ships, the last MINOR of the previous MAJOR receives critical and high severity security fixes only, from an `N.x` branch opened at the cut, for 6 months or until the end of life of the PHP or host version that motivated the new MAJOR, whichever comes first. Releases before `2.0.0` are unsupported.
+Fixes go to the latest MINOR of the current MAJOR, as PATCH releases. When the next MAJOR ships, the last MINOR of the previous MAJOR receives critical and high severity security fixes only, from an `N.x` branch opened at the cut, for 6 months or until the end of life of the PHP or host version that motivated the new MAJOR, whichever comes first.
 
 ## Releases and contributing
 

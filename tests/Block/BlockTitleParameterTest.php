@@ -32,7 +32,7 @@ use ReflectionUnionType;
 /**
  * The optional `$title` of every block method: same name, same last position
  * and same type in BlockBuilder, RegionBuilder and RegionBuilderInterface, and
- * no other parameter moved or renamed since v2.0.0-rc.6.
+ * no other parameter moved or renamed since the last published tag.
  *
  * @internal
  */
@@ -41,11 +41,10 @@ use ReflectionUnionType;
 final class BlockTitleParameterTest extends TestCase
 {
     /**
-     * Parameter lists of the block methods at v2.0.0-rc.6 (`git show
-     * v2.0.0-rc.6:src/Block/BlockBuilder.php`; the region builder and its
+     * Parameter lists of the block methods at the last published tag (the region builder and its
      * interface carried the same lists). `emptyState` already ended with `$title`.
      */
-    private const array RC6_PARAMETERS = [
+    private const array PREVIOUS_PARAMETERS = [
         'denseTable' => 'string $key, array $columns, array $rows = [], array $data = [], array $meta = []',
         'formPanel' => "string \$key, string \$action, string \$method = 'POST', array \$schema = [], array \$values = [], ?array \$steps = null, array \$data = []",
         'detailPanel' => 'string $key, array $sections, array $data = []',
@@ -64,14 +63,14 @@ final class BlockTitleParameterTest extends TestCase
     #[Test]
     public function testTheCaseListCoversEveryBlockMethod(): void
     {
-        self::assertSame(array_keys(self::RC6_PARAMETERS), array_keys(self::blockMethods()));
+        self::assertSame(array_keys(self::PREVIOUS_PARAMETERS), array_keys(self::blockMethods()));
 
         // Every public static factory of BlockBuilder is a block method.
         $factories = array_map(
             static fn (ReflectionMethod $m): string => $m->getName(),
             (new ReflectionClass(BlockBuilder::class))->getMethods(ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_STATIC),
         );
-        self::assertEqualsCanonicalizing(array_keys(self::RC6_PARAMETERS), $factories);
+        self::assertEqualsCanonicalizing(array_keys(self::PREVIOUS_PARAMETERS), $factories);
         self::assertCount(13, $factories);
     }
 
@@ -93,13 +92,13 @@ final class BlockTitleParameterTest extends TestCase
 
     #[Test]
     #[DataProvider('blockMethodNames')]
-    public function testOtherParametersMatchTheRc6Signature(string $method): void
+    public function testOtherParametersMatchThePreviousSignature(string $method): void
     {
         foreach ([BlockBuilder::class, RegionBuilder::class, RegionBuilderInterface::class] as $class) {
             $parameters = (new ReflectionMethod($class, $method))->getParameters();
 
-            // The only addition since rc.6 is the trailing $title (emptyState already had it).
-            $expected = self::RC6_PARAMETERS[$method];
+            // The only addition since that tag is the trailing $title (emptyState already had it).
+            $expected = self::PREVIOUS_PARAMETERS[$method];
             if (!str_contains($expected, '$title')) {
                 $expected .= ($expected === '' ? '' : ', ') . 'Translatable|string|null $title = null';
             }

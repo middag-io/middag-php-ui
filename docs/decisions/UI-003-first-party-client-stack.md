@@ -9,7 +9,6 @@ deciders: [leadership]
 decision: 'The first-party client, @middag-io/react, is React + TypeScript over Inertia with ReUI as its design system.'
 related: [UI-001, UI-002]
 supersedes: []
-superseded_by: null
 enforced_by:
   mdgstan: []
   docs: [https://docs.middag.dev/framework/explanation/ui/architecture]

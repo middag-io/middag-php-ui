@@ -16,8 +16,8 @@ JSON) that a host/adapter or `@middag-io/react` turns into UI — over Inertia o
   capability calls, column names, or plugin conventions. Anything host-specific lives in the consuming
   adapter, never here.
 - **Closed by intent** — new public surface only lands with a real use case (no speculative contracts).
-- **Three builder levels** — L1 convention, L2 convention + overrides, L3 free composition. A fourth
-  level (L4, a dedicated frontend page) has no builder here: the consuming product owns it.
+- **Three builder levels** — level 1 convention, level 2 convention + overrides, level 3 free composition. A fourth
+  level (level 4, a dedicated frontend page) has no builder here: the consuming product owns it.
 
 ## Rule #1 — the OSS boundary (the invariant everything respects)
 
@@ -109,7 +109,6 @@ middag-io/ui (this repo)        ← zero deps, host-agnostic
 
 ## State
 
-Public on the **`1.x`** line (Apache-2.0). The 1.x line is pre-stable and unsupported: it gets no backports or security fixes, and the move to 2.0.0 is a clean cut. `2.0.0` is cut for the whole
-`middag-php-*` family at once, on the decision of the product owner; from then on a minor never
-breaks — the policy is [`CONTRIBUTING.md`](CONTRIBUTING.md) §Versioning. Technical docs live in **`docs/`** and
+Public under Apache-2.0. Support starts at 2.0.0. The `middag-php-*` family shares the MAJOR; from
+2.0.0 a minor never breaks — the policy is [`CONTRIBUTING.md`](CONTRIBUTING.md) §Versioning. Technical docs live in **`docs/`** and
 are published at **docs.middag.dev**.

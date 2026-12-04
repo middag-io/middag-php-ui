@@ -242,6 +242,18 @@ final class PageContractTest extends TestCase
         );
     }
 
+    #[Test]
+    public function testRejectsEntitiesWithoutStringKeys(): void
+    {
+        /** @var array<string, string> $list a list the caller took for a map */
+        $list = ['/users/{id}'];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('PageContract entities must be a map with string keys');
+
+        $this->contractWith($list);
+    }
+
     private function minimalContract(): PageContract
     {
         return new PageContract(

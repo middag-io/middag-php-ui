@@ -140,6 +140,14 @@ $contract = PageBuilder::page('invoices.show')
     ->build();
 ```
 
+`entities()` (on `PageBuilder` and on `CrudBuilder`) maps an entity type to a route pattern, where `{id}` stands for the entity id and blocks resolve their entity refs against it. The keys must be strings, and a pattern with a `javascript:`, `data:` or `vbscript:` scheme is refused:
+
+```php
+PageBuilder::page('orders.show')
+    ->entities(['user' => '/users/{id}', 'order' => '/orders/{id}'])
+    ->build();   // {..., entities: {user: '/users/{id}', order: '/orders/{id}'}}
+```
+
 ---
 
 ## Page Props
@@ -210,6 +218,8 @@ Static factories in `BlockBuilder::`:
 | `BlockBuilder::linkList($key, $items)`                                   | Link list              |
 | `BlockBuilder::chart($key, $type, ChartSeries[], ...)`                   | Chart (ChartType enum) |
 | `BlockBuilder::tabs($key, Tab[])`                                        | Tabs container         |
+
+Every factory also takes an optional trailing `title:`, the block heading (a string or a `Translatable`), for example `BlockBuilder::denseTable('orders', $columns, $rows, title: 'Orders')`.
 
 Or via `RegionBuilder` fluent API inside a `->region()` closure. Each method
 mirrors its `BlockBuilder` factory one-to-one, so the same block type produces
@@ -339,6 +349,8 @@ A backed enum of field types (`Text`, `Textarea`, `Select`, `Date`,
 `Richtext`, `Time`, `Autocomplete`, `Tags`, …; a new case ships in a MINOR release) — see `src/Shared/Enum/FieldType.php`
 for the full catalogue.
 
+Contract rules that apply to every form, spelled out in [`API-STABILITY.md`](API-STABILITY.md#form-field-rules): a `pattern` is a regular expression without delimiters or flags; `FormInterface::validated()` returns only the keys the schema declares; an optional empty field is sent as `null` or omitted, never as `''`; `FieldConstraints` are hints for the client, and the server validates.
+
 Adding a type requires a new field class, matching renderer-side mappers, and the client component — most of which live downstream.
 
 ---
@@ -360,6 +372,12 @@ $config = TableBuilder::make()
     ->options(new TableDisplayOptions(perPage: 25, sortColumn: 'name', selectable: true))
     ->build();
 ```
+
+---
+
+## Security and Symfony
+
+The library escapes nothing and validates nothing: `markdown_panel` content is trusted HTML, and escaping on screen belongs to the client and the host templates. Every URL field of the contract refuses `javascript:`, `data:` and `vbscript:`. What is and is not promised, with the test behind each guarantee, is in [`API-STABILITY.md`](API-STABILITY.md#security). The library uses no Symfony component; where a shape differs from what a Symfony reader expects, [`API-STABILITY.md`](API-STABILITY.md#relation-to-symfony) lists it.
 
 ---
 
@@ -409,20 +427,20 @@ Releases managed by [release-please](https://github.com/googleapis/release-pleas
 
 ## Versioning
 
-Support starts at `2.0.0`; the 1.x line is pre-stable and unsupported, and the cut to `2.0.0` is clean. From `2.0.0`, the open-source `middag-php-*` libraries form one version family that shares only the MAJOR: MINOR and PATCH releases are per library, a patch carries fixes only and a minor never breaks. Require `middag-io/ui` with `^2.0`, or with the MINOR whose features you use. The PHP API and the wire JSON follow the same rules; the wire evolution and enum policy are in [`API-STABILITY.md`](API-STABILITY.md#the-wire-contract). Support covers the `@api` surface only. Rules: https://docs.middag.dev/libraries/reference/versioning-and-compatibility. Details: [`API-STABILITY.md`](API-STABILITY.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) §Versioning.
+Support starts at `2.0.0`. The open-source `middag-php-*` libraries form one version family that shares only the MAJOR: MINOR and PATCH releases are per library, a patch carries fixes only and a minor never breaks. Require `middag-io/ui` with `^2.0`, or with the MINOR whose features you use. The PHP API and the wire JSON follow the same rules; the wire evolution and enum policy are in [`API-STABILITY.md`](API-STABILITY.md#the-wire-contract). Enum values follow the policy annotated in the schema (`x-enum-policy`: `open` or `control`). `@middag-io/ui-contracts` and `@middag-io/react` version on their own line, and each MINOR that changes `schema/` names the mirror version that carries it. Support covers the `@api` surface only. Rules: https://docs.middag.dev/libraries/reference/versioning-and-compatibility. Details: [`API-STABILITY.md`](API-STABILITY.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) §Versioning.
 
 ---
 
 ## Help and status
 
-- **Status:** the 1.x line is pre-stable and unsupported; support starts at 2.0.0. See https://docs.middag.dev/libraries/reference/versioning-and-compatibility
+- **Status:** support starts at 2.0.0. See https://docs.middag.dev/libraries/reference/versioning-and-compatibility
 - **Questions and bugs:** https://github.com/middag-io/middag-php-ui/issues
 - **Changes:** see [`CHANGELOG.md`](CHANGELOG.md).
 - **Security reports:** see [`SECURITY.md`](SECURITY.md) (do not open a public issue).
 
 ## Maintenance
 
-These libraries are maintained by MIDDAG for its own products. External issues and pull requests are handled on a best-effort basis. Security reports follow [`SECURITY.md`](SECURITY.md) (contact security@middag.io). For anything else, write to opensource@middag.io. The family versioning policy is at https://docs.middag.dev/libraries/reference/versioning-and-compatibility/
+These libraries are maintained by MIDDAG for its own products. External issues and pull requests are handled on a best-effort basis. Security reports follow [`SECURITY.md`](SECURITY.md) (contact security@middag.io). For open-source questions and contributions, write to opensource@middag.io; for services around these libraries, write to services@middag.io. The family versioning policy is at https://docs.middag.dev/libraries/reference/versioning-and-compatibility/
 
 ## License
 

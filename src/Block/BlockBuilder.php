@@ -212,9 +212,9 @@ class BlockBuilder
      *   (bool — current acknowledged state). Both are additive and passthrough;
      *   entries without them render unchanged.
      *
-     * `$limit` is a display hint carried on the wire: a client may use it to
-     * cap how many entries it shows before it offers more. The library does
-     * not enforce it, and a client may ignore it.
+     * `$limit` is carried on the wire and nothing more: the library does not
+     * enforce it, and the first-party client does not read it (it renders every
+     * entry it receives). Cap the entries on the server.
      *
      * @throws InvalidArgumentException when $loadMoreHref, or the `actorHref` or `markReadHref` of an entry,
      *                                  uses a javascript:, data: or vbscript: scheme
@@ -234,9 +234,10 @@ class BlockBuilder
     /**
      * Build a Markdown panel block.
      *
-     * SECURITY: `$content` is rendered as HTML by the client renderer. Callers
-     * MUST NOT pass untrusted input unless the renderer sanitizes it — this
-     * builder is a transport-agnostic serializer and does not escape markup.
+     * SECURITY: `$content` is trusted HTML that the client renders as it is.
+     * Callers MUST NOT pass untrusted input: this builder is a
+     * transport-agnostic serializer, and neither it nor the contract escapes or
+     * sanitizes markup.
      */
     public static function markdownPanel(string $key, string $content, ?int $maxHeight = null, string|Translatable|null $title = null): BlockDescriptor
     {

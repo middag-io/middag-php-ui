@@ -267,9 +267,9 @@ final class BlockBuilderTest extends TestCase
         self::assertSame('No segments yet', $payload['title']);
         self::assertArrayNotHasKey('title', $payload['data']);
 
-        $translated = BlockBuilder::emptyState('e', title: Translatable::of('segments_empty', 'local_middag'))->jsonSerialize();
+        $translated = BlockBuilder::emptyState('e', title: Translatable::of('segments_empty', 'app'))->jsonSerialize();
 
-        self::assertSame(['key' => 'segments_empty', 'domain' => 'local_middag'], array_intersect_key((array) json_decode((string) json_encode($translated['title']), true), ['key' => 1, 'domain' => 1]));
+        self::assertSame(['key' => 'segments_empty', 'domain' => 'app'], array_intersect_key((array) json_decode((string) json_encode($translated['title']), true), ['key' => 1, 'domain' => 1]));
     }
 
     #[Test]
@@ -358,6 +358,14 @@ final class BlockBuilderTest extends TestCase
         self::assertSame('md', $payload['key']);
         self::assertSame('# Hello', $payload['data']['content']);
         self::assertSame(400, $payload['data']['maxHeight']);
+    }
+
+    #[Test]
+    public function testMarkdownPanelEscapesNothing(): void
+    {
+        $html = '<script>alert(1)</script> <b>x</b> & "q"';
+
+        self::assertSame($html, BlockBuilder::markdownPanel('md', $html)->jsonSerialize()['data']['content']);
     }
 
     #[Test]

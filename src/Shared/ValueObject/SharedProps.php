@@ -109,7 +109,7 @@ final readonly class SharedProps implements JsonSerializable
                 'scope' => ['type' => 'object', 'additionalProperties' => true],
                 'navigation' => ['$ref' => '#/$defs/NavigationTree'],
             ],
-            'propertyNames' => ['pattern' => '^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)*$', 'description' => 'Every shared prop key is camelCase; a host-defined key may be namespaced with dots (middag.licensing).'],
+            'propertyNames' => ['pattern' => '^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)*$', 'description' => 'Every shared prop key is camelCase; a host-defined key may be namespaced with dots (middag.example).'],
             'additionalProperties' => true];
     }
 }

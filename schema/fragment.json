@@ -951,7 +951,7 @@
             },
             "propertyNames": {
                 "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$",
-                "description": "Every shared prop key is camelCase; a host-defined key may be namespaced with dots (middag.licensing)."
+                "description": "Every shared prop key is camelCase; a host-defined key may be namespaced with dots (middag.example)."
             },
             "additionalProperties": true
         },
