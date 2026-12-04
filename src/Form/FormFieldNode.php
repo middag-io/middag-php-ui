@@ -39,7 +39,9 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
      * @param array<string, mixed> $props
      *
      * @throws InvalidArgumentException when a URL field of `$props` (such as `autocompleteHref`)
-     *                                  uses a javascript:, data: or vbscript: scheme
+     *                                  uses a javascript:, data: or vbscript: scheme, or when
+     *                                  the `min`, `max` or `step` hint of a `date` or `datetime`
+     *                                  field is not in the format of the component (see {@see DateHintGuard})
      */
     public function __construct(
         public string $key,
@@ -47,6 +49,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
         public array $props = [],
     ) {
         UrlSchemeGuard::assertTree($props, 'FormFieldNode props');
+        DateHintGuard::assert($component, $props, $key);
     }
 
     /** @return array<string, mixed> */
@@ -78,6 +81,11 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
         $int = ['type' => 'integer'];
         $num = ['type' => 'number'];
         $bool = ['type' => 'boolean'];
+        $dateBound = [
+            'type' => 'string',
+            'pattern' => '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$',
+            'description' => 'ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`.',
+        ];
 
         return [
             'oneOf' => [
@@ -108,8 +116,15 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 self::branch('native_select', self::option()),
                 // checkbox | switch — base props only.
                 self::branch(['checkbox', 'switch'], self::base()),
-                // date | datetime — base props only.
-                self::branch(['date', 'datetime'], self::base()),
+                // date | datetime — base + HTML5 date hints in the format of the native input.
+                // The hints sit beside the `$ref`, not in the allOf of baseWith(): wrapping the
+                // `$ref` in an allOf changes the shape published in 2.0.0-rc.7 and fails the
+                // schema compat gate (ref-changed). Keep this form; do not "harmonize" it.
+                self::branch(['date', 'datetime'], self::base() + ['properties' => [
+                    'min' => $dateBound,
+                    'max' => $dateBound,
+                    'step' => ['type' => 'number', 'exclusiveMinimum' => 0, 'description' => 'Step of the native input: whole days for `date`, seconds for `datetime`.'],
+                ]]),
                 // duration — base + unit sizes in seconds.
                 self::branch('duration', self::baseWith([
                     'units' => ['type' => 'array', 'items' => ['type' => 'integer', 'minimum' => 1], 'minItems' => 1],
@@ -219,6 +234,10 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
     /**
      * Base props intersected with component-specific props (kept open under
      * `allOf` — see {@see FieldPropsBase} on the additionalProperties pitfall).
+     *
+     * Not used by `date|datetime`: those branches put their props beside the
+     * `$ref` of base(), because moving a published `$ref` into an allOf fails
+     * the schema compat gate against 2.0.0-rc.7.
      *
      * @param array<string, mixed> $extra
      *
