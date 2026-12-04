@@ -112,11 +112,13 @@ Commit history — there are no manual tags. The family rules are in
 https://docs.middag.dev/libraries/reference/versioning-and-compatibility and
 the public surface of this lib in [`API-STABILITY.md`](API-STABILITY.md).
 
-| Commit | On `2.0.0-rc.N` (now) | From `2.0.0` |
-| ------ | --------------------- | ------------ |
-| `fix:` | next release candidate | PATCH |
-| `feat:` | next release candidate, only while this repository's window is open | MINOR, per library: only the MAJOR is shared across the family; the maintainers open and close each repository's `2.N` release window |
-| `!` or `BREAKING CHANGE:` | not allowed | only in a MAJOR window, announced by a deprecation in an earlier MINOR where possible |
+Support starts at 2.0.0.
+
+| Commit | Release |
+| ------ | ------- |
+| `fix:` | PATCH |
+| `feat:` | MINOR, per library: only the MAJOR is shared across the family; the maintainers open and close each repository's `2.N` release window |
+| `!` or `BREAKING CHANGE:` | only in a MAJOR window, announced by a deprecation in an earlier MINOR where possible |
 
 The family policy (lifecycle, release windows, support) has one normative copy:
 <https://docs.middag.dev/libraries/reference/versioning-and-compatibility/>.
