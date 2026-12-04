@@ -36,7 +36,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
 
 /**
- * Fluent builder for PageContract (L3 API).
+ * Fluent builder for PageContract (level 3 API).
  *
  * Produces a PageContract from a chainable API.
  *
@@ -187,10 +187,12 @@ class PageBuilder implements PageBuilderInterface
      *
      * @param array<string, string> $map
      *
-     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when a key is not a string, or a pattern uses a javascript:, data: or vbscript: scheme
      */
     public function entities(array $map): static
     {
+        UrlSchemeGuard::assertStringKeys($map, 'entities');
+
         foreach ($map as $type => $pattern) {
             UrlSchemeGuard::assertSafe($pattern, sprintf('entities[%s]', $type));
         }

@@ -557,4 +557,16 @@ final class CrudBuilderTest extends TestCase
 
         CrudBuilder::for('App\Entity\Invoice')->entities(['user' => 'data:text/html,x']);
     }
+
+    #[Test]
+    public function testEntitiesRejectAMapWithoutStringKeys(): void
+    {
+        /** @var array<string, string> $list a list the caller took for a map */
+        $list = ['/users/{id}'];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('entities must be a map with string keys');
+
+        CrudBuilder::for('App\Entity\Invoice')->entities($list);
+    }
 }

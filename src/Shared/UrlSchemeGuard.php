@@ -85,6 +85,26 @@ final class UrlSchemeGuard
     }
 
     /**
+     * Check that a map has only string keys.
+     *
+     * A list such as `['/users/{id}']` has integer keys and would serialize
+     * as a JSON array where the contract declares an object.
+     *
+     * @param array<array-key, mixed> $map
+     * @param string                  $field names the map in the exception message
+     *
+     * @throws InvalidArgumentException when a key is not a string
+     */
+    public static function assertStringKeys(array $map, string $field): void
+    {
+        foreach (array_keys($map) as $key) {
+            if (!is_string($key)) {
+                throw new InvalidArgumentException(sprintf('%s must be a map with string keys; found the key %d.', $field, $key));
+            }
+        }
+    }
+
+    /**
      * @param null|string $url   the value to check; null is accepted (the field is absent)
      * @param string      $field names the field in the exception message, e.g. `Breadcrumb href`
      *

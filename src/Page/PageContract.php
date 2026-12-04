@@ -36,7 +36,7 @@ final readonly class PageContract implements PageContractInterface
      * @param array<string, string>                                            $entities      entity type → route pattern map; `{id}` in a pattern is the placeholder for the entity id, and blocks resolve entity refs against it (e.g. `['user' => '/users/{id}']`)
      * @param null|array{title: string, body: string, learnMore?: null|string} $help          contextual help (title, body, optional learn-more link)
      *
-     * @throws InvalidArgumentException when a value of $entities, or the `learnMore` link of $help, uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when a key of $entities is not a string, a value of $entities, or the `learnMore` link of $help, uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $shell,
@@ -47,6 +47,8 @@ final readonly class PageContract implements PageContractInterface
         public ?array $help = null,
         public ?InspectorDescriptorInterface $inspector = null,
     ) {
+        UrlSchemeGuard::assertStringKeys($entities, 'PageContract entities');
+
         foreach ($entities as $type => $pattern) {
             UrlSchemeGuard::assertSafe($pattern, sprintf('PageContract entities[%s]', $type));
         }
