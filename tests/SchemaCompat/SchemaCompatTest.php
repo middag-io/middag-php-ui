@@ -197,7 +197,8 @@ final class SchemaCompatTest extends TestCase
         $reordered = $this->bundle(['Thing' => ['oneOf' => [['$ref' => '#/$defs/B'], ['$ref' => '#/$defs/A'], ['$ref' => '#/$defs/C']]]]);
         $dropped = $this->bundle(['Thing' => ['oneOf' => [['$ref' => '#/$defs/A']]]]);
 
-        self::assertSame([], $this->ids($base, $reordered));
+        self::assertSame([], $this->ids($base, $this->bundle(['Thing' => ['oneOf' => [['$ref' => '#/$defs/B'], ['$ref' => '#/$defs/A']]]])));
+        self::assertSame(['oneOf-alternative-overlap #/$defs/Thing/oneOf/2'], $this->ids($base, $reordered));
         self::assertSame(['oneOf-removed #/$defs/Thing/oneOf/1'], $this->ids($base, $dropped));
     }
 

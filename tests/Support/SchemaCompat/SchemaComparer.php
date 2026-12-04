@@ -18,17 +18,19 @@ namespace Middag\Ui\Tests\Support\SchemaCompat;
  *
  * Breaking: an enum value removed, a new value in a `control` enum (an enum
  * without an `x-enum-policy` annotation counts as control), a `$def`, a
- * property or a file removed, a property newly required, a type changed or
- * narrowed, `additionalProperties` tightened, `propertyNames` added, a new or
+ * property or a file removed, a property newly required, a type changed,
+ * narrowed or widened, `additionalProperties` tightened, `propertyNames` added, a new or
  * stricter size, pattern or format constraint, and an alternative of
- * `anyOf`/`oneOf` that no longer has a match.
+ * `anyOf`/`oneOf` that no longer has a match, a wider type, a new `anyOf`
+ * alternative, a new `oneOf` alternative that may overlap another, and a new
+ * `allOf` entry other than an `if`/`then` bound to a new discriminator value.
  *
  * An `x-enum-policy` change is judged by direction: `control` to `open` loosens
  * the contract (an addition), `open` to `control` (or dropping the annotation,
  * which reads as `control`) tightens it and is a break.
  *
  * Compatible: a new `$def`, a new optional property, a new value in an `open`
- * enum, a wider type, a looser constraint and any change to a description, a
+ * enum, a provably disjoint new `oneOf` alternative, a looser constraint and any change to a description, a
  * title, a default, an example or an `x-*` annotation other than the enum
  * policy. A keyword the comparison does not model fails when it changes, so a
  * new kind of constraint is never ignored by accident.
@@ -148,6 +150,12 @@ final class SchemaComparer
                 $breaks[] = new SchemaBreak('type-changed', $pointer, sprintf('type %s -> %s', implode('|', $baseTypes), implode('|', $headTypes)));
 
                 return false;
+            }
+
+            // A wider type lets the producer emit a value a reader built on the base type never handles.
+            $added = array_values(array_diff($headTypes, $baseTypes));
+            if ($added !== []) {
+                $breaks[] = new SchemaBreak('type-widened', $pointer, sprintf('type %s -> %s', implode('|', $baseTypes), implode('|', $headTypes)));
             }
         }
 
@@ -379,7 +387,85 @@ final class SchemaComparer
             return;
         }
 
-        $this->matchList($keyword, $baseList, $headList, $pointer, $breaks);
+        $matched = $this->matchList($keyword, $baseList, $headList, $pointer, $breaks);
+
+        foreach ($headList as $index => $schema) {
+            if (in_array($index, $matched, true)) {
+                continue;
+            }
+
+            $path = $pointer . '/' . $keyword . '/' . $index;
+
+            if ($keyword === 'anyOf') {
+                // A new alternative widens what the producer may emit, like a wider type.
+                $breaks[] = new SchemaBreak('anyOf-alternative-added', $path, 'anyOf alternative added');
+
+                continue;
+            }
+
+            // oneOf: a value matching two alternatives no longer validates, so the new one must be provably disjoint.
+            $overlap = false;
+            foreach ($headList as $other => $otherSchema) {
+                if ($other !== $index && !$this->disjoint($schema, $otherSchema)) {
+                    $overlap = true;
+
+                    break;
+                }
+            }
+
+            if ($overlap) {
+                $breaks[] = new SchemaBreak('oneOf-alternative-overlap', $path, 'oneOf alternative added that may overlap an existing one');
+            } else {
+                $this->additions[] = new SchemaBreak('oneOf-alternative-added', $path, 'oneOf alternative added, disjoint from the others');
+            }
+        }
+    }
+
+    /**
+     * Whether no value can match both schemas, as far as it is provable here:
+     * disjoint types, or distinct const/enum values on a property both require.
+     *
+     * @param array<array-key, mixed> $first
+     * @param array<array-key, mixed> $second
+     */
+    private function disjoint(array $first, array $second): bool
+    {
+        $firstTypes = $this->types($first);
+        $secondTypes = $this->types($second);
+        if ($firstTypes !== null && $secondTypes !== null) {
+            $expand = static fn (array $types): array => in_array('integer', $types, true) ? [...$types, 'number'] : $types;
+            if (array_intersect($expand($firstTypes), $expand($secondTypes)) === []) {
+                return true;
+            }
+        }
+
+        $firstProperties = $this->map($first['properties'] ?? null);
+        $secondProperties = $this->map($second['properties'] ?? null);
+        $shared = array_intersect($this->strings($first['required'] ?? null), $this->strings($second['required'] ?? null));
+
+        foreach ($shared as $name) {
+            $firstValues = is_array($firstProperties[$name] ?? null) ? $this->valueSet($firstProperties[$name]) : null;
+            $secondValues = is_array($secondProperties[$name] ?? null) ? $this->valueSet($secondProperties[$name]) : null;
+            if ($firstValues !== null && $secondValues !== null && array_intersect_key($firstValues, $secondValues) === []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<array-key, mixed> $schema
+     *
+     * @return null|array<string, mixed> the values a const or an enum allows, keyed by canonical JSON
+     */
+    private function valueSet(array $schema): ?array
+    {
+        if (array_key_exists('const', $schema)) {
+            return [$this->canonical($schema['const']) => $schema['const']];
+        }
+
+        return $this->enumValues($schema);
     }
 
     /**
@@ -393,19 +479,52 @@ final class SchemaComparer
         $headList = $this->list($head['allOf'] ?? null);
 
         $matched = $this->matchList('allOf', $baseList, $headList, $pointer, $breaks);
+        $baseProperties = $this->map($base['properties'] ?? null);
 
         foreach ($headList as $index => $schema) {
             if (in_array($index, $matched, true)) {
                 continue;
             }
 
-            // An `if`/`then` entry binds the payload of one new discriminator value.
-            if (isset($schema['if'], $schema['then'])) {
+            // An `if`/`then` entry is accepted only when it binds the payload of a discriminator value that is new in this diff.
+            if (isset($schema['if'], $schema['then']) && $this->bindsNewValue($schema['if'], $baseProperties)) {
                 continue;
             }
 
             $breaks[] = new SchemaBreak('allOf-tightened', $pointer . '/allOf/' . $index, 'allOf constraint added');
         }
+    }
+
+    /**
+     * Whether an `if` condition only tests const/enum values of properties that did not allow
+     * those values in the base: the property is new, or its base const/enum lacks the value.
+     * A base property without a const or an enum accepted every value, so none is new.
+     *
+     * @param array<array-key, mixed> $properties the `properties` of the base node
+     */
+    private function bindsNewValue(mixed $condition, array $properties): bool
+    {
+        if (!is_array($condition) || !is_array($condition['properties'] ?? null) || $condition['properties'] === []) {
+            return false;
+        }
+
+        foreach ($condition['properties'] as $name => $schema) {
+            $values = is_array($schema) ? $this->valueSet($schema) : null;
+            if ($values === null) {
+                return false;
+            }
+
+            if (!array_key_exists($name, $properties)) {
+                continue;
+            }
+
+            $existing = is_array($properties[$name]) ? $this->valueSet($properties[$name]) : null;
+            if ($existing === null || array_intersect_key($values, $existing) !== []) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

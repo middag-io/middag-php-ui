@@ -84,7 +84,9 @@ final class SchemaCompatVectorsTest extends TestCase
             'enum-value-removed', 'def-removed', 'property-removed', 'newly-required', 'type-changed',
             'type-added', 'additional-properties-tightened', 'property-names-added',
             'policy-control-to-open', 'policy-open-to-control', 'description-change',
-            'new-optional-property', 'new-def',
+            'new-optional-property', 'new-def', 'type-widened', 'allof-if-then-new-value',
+            'allof-if-then-existing-value', 'oneof-alternative-overlapping', 'oneof-alternative-disjoint',
+            'anyof-alternative-added',
         ] as $rule) {
             self::assertContains($rule, $names, 'missing vector ' . $rule);
         }
