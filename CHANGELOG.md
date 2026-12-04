@@ -3,6 +3,12 @@
 ## [2.0.0-rc.8](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.7...v2.0.0-rc.8) (2026-12-04)
 
 
+### Consumer impact
+
+* **Date hints:** the `props` of a `date` or `datetime` field may carry `min`, `max` and `step` in the format of the native input (ISO bounds; `step` in days for `date`, in seconds for `datetime`). The change is additive on the wire; the schema compat gate against rc.7 passes without an exception.
+* **Behaviour change in `FormFieldNode`:** building a `date` or `datetime` field with a hint out of that format now throws `InvalidArgumentException`. That covers a numeric `min` or `max`, an ISO value with a zone (such as a trailing `Z`), the bound form of the other component, the year 0000, a non-finite or non-positive `step`, a fractional `step` on `date`, and a `min` after `max`. In rc.7 these props passed unchecked.
+
+
 ### Features
 
 * min, max and step date hints on date and datetime fields ([1936c5f](https://github.com/middag-io/middag-php-ui/commit/1936c5f6307b2df23ca4c98e80225337762dbebb))
