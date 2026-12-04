@@ -140,8 +140,14 @@ jobs:
   # The @api backward-compatibility report against the latest tag. A report,
   # not a gate: this job is not in the needs of "CI required". It runs on the
   # Release PR and on pushes to main (a schedule and a manual run too), in
-  # report mode while the latest tag is a pre-release; the composite has no
-  # continue-on-error, so a failure of the tool itself still fails the job.
+  # report mode while the latest tag is a pre-release (bc-mode auto). It is a
+  # job of this workflow, not the bc-check input of the reusable CI above: a
+  # called workflow reports one result for all its jobs, so a failure of the
+  # BC tool there would fail the "ci" job that "CI required" waits for.
+  #
+  # On the Release PR the report is also posted as a comment of the pull
+  # request (one comment, updated by each run); everywhere else it is in the
+  # summary of the run.
   bc-report:
     name: bc-report
     needs: changes
@@ -150,6 +156,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      pull-requests: write
     steps:
       - name: Check out the repository with its tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -158,12 +165,33 @@ jobs:
           persist-credentials: false
 
       - name: Report the @api breaking changes
+        id: bc
         uses: middag-io/actions/php-library-check@c959bf4c5d51e9f30fcd6b5adde212658f35279e # libs-oss/family-gates
         with:
           php-version: "8.3"
           static-checks: "false"
           test-script: ""
           bc-check: "true"
+
+      - name: Post the report on the Release PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.bc.outputs.bc-report != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ steps.bc.outputs.bc-report }}
+        run: |
+          set -euo pipefail
+          marker='<!-- bc-report -->'
+          body="$(mktemp)"
+          { echo "$marker"; cat "$REPORT"; } > "$body"
+          id="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\")))] | first | .id // empty")"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${id}" --field "body=@${body}" > /dev/null
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR}/comments" --field "body=@${body}" > /dev/null
+          fi
 
   # One stable check name for the branch rules. When the change needs the
   # checks, every job it lists must have succeeded; when it does not, they must

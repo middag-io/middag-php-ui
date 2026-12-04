@@ -5,7 +5,7 @@ name: Release
 # release.
 #
 # release-please runs through the release-please component of
-# middag-io/actions, called by its major tag, with the
+# middag-io/actions, pinned to a commit of its release tag, with the
 # token of the release GitHub App (client id in an organization variable,
 # private key in an organization secret). A release pull request opened or
 # updated with the App token triggers the pull request workflows of this
@@ -40,7 +40,7 @@ concurrency:
 jobs:
   release-please:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
-    uses: middag-io/actions/.github/workflows/release-please.yml@release-please-v1
+    uses: middag-io/actions/.github/workflows/release-please.yml@8559050a161a20cff812444404255829a8f1319a # release-please-v1.4.0
     # The component only checks out the configuration and the manifest; every
     # write (release branch, pull request, tag, release) uses the App token.
     permissions:

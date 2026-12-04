@@ -95,7 +95,7 @@ that block have passed.
 | ---- | -------------- | ----------------------- |
 | Drift | `composer check:schemas`: the committed `schema/*.json` equal the output of `SchemaRegistry` | yes |
 | Schema compat | `bin/schema-compat.php` (`composer check:schema-compat`) compares `schema/*.json` with the same files at the latest published tag and fails on an enum value removed, a new value in a control enum, a `$def` or property removed, a property newly required, a type changed or narrowed, `additionalProperties` tightened or `propertyNames` added. A new `$def`, an optional property or a new value in an open enum passes. | yes |
-| BC report | the `@api` backward-compatibility report against the latest tag, in the `bc-report` job of CI (on the release pull request and on pushes to `main`) | no, it reports |
+| BC report | the `@api` backward-compatibility report against the latest tag, in the `bc-report` job of CI (on the release pull request and on pushes to `main`); on the release pull request it is also posted as a comment | no, it reports |
 | Purity | the package, its scripts and its sources reach nothing of the proprietary packages, binaries or namespaces that the job lists | yes |
 | Release-tag guard | a pull request that changes a workflow file fails while a release of `main` is pending (its Release PR merged and the tag not created yet) | yes |
 
