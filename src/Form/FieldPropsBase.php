@@ -42,6 +42,7 @@ final class FieldPropsBase
         return [
             'type' => 'object',
             'required' => ['label'],
+            'propertyNames' => ['pattern' => '^[a-z][A-Za-z0-9]*$', 'description' => 'Every field prop key is camelCase.'],
             'properties' => [
                 'label' => ['type' => 'string'],
                 'placeholder' => ['type' => 'string'],

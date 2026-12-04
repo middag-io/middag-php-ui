@@ -274,6 +274,19 @@ final class SchemaRoundtripTest extends TestCase
         }
     }
 
+    #[Test]
+    public function testOpenObjectsRejectEachOldSnakeCaseKey(): void
+    {
+        $this->assertInvalidAgainst('SharedProps', ['csrf_token' => 't']);
+        $this->assertValidAgainst('SharedProps', ['csrfToken' => 't']);
+
+        foreach (['visible_when', 'hidden_when', 'required_when', 'disabled_when'] as $old) {
+            $condition = ['field' => 'f', 'operator' => 'equals', 'value' => 'v'];
+            $this->assertInvalidAgainst('FieldPropsBase', ['label' => 'L', $old => $condition]);
+            $this->assertValidAgainst('FieldPropsBase', ['label' => 'L', self::RENAMED_KEYS[$old] => $condition]);
+        }
+    }
+
     // ── Shared props ─────────────────────────────────────────────────────────
 
     #[Test]

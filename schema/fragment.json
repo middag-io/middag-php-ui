@@ -949,6 +949,10 @@
                     "$ref": "#/$defs/NavigationTree"
                 }
             },
+            "propertyNames": {
+                "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$",
+                "description": "Every shared prop key is camelCase; a host-defined key may be namespaced with dots (middag.licensing)."
+            },
             "additionalProperties": true
         },
         "SharedAuth": {
@@ -2431,6 +2435,10 @@
             "required": [
                 "label"
             ],
+            "propertyNames": {
+                "pattern": "^[a-z][A-Za-z0-9]*$",
+                "description": "Every field prop key is camelCase."
+            },
             "properties": {
                 "label": {
                     "type": "string"
