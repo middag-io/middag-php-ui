@@ -346,7 +346,9 @@ class CrudBuilder implements CrudBuilderInterface
      *
      * @param array<string, string> $map
      *
-     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
+     * Patterns are validated when the page is built: a pattern that uses a
+     * javascript:, data: or vbscript: scheme makes build() throw an
+     * InvalidArgumentException. Nothing is thrown by this setter.
      */
     public function entities(array $map): static
     {
