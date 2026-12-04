@@ -12,11 +12,13 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Action;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\Size;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -58,8 +60,15 @@ final readonly class ActionTarget implements JsonSerializable
         public ?Size $size = null,
     ) {}
 
+    /**
+     * @param string $href the destination URL; a javascript:, data: or vbscript: URL is rejected
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
+     */
     public static function link(string $href, bool $external = false): self
     {
+        UrlSchemeGuard::assertSafe($href, 'ActionTarget href');
+
         return new self(kind: ActionTargetKind::Link, href: $href, external: $external);
     }
 

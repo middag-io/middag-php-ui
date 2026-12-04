@@ -12,9 +12,12 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Navigation;
 
+use InvalidArgumentException;
 use Middag\Ui\Navigation\BreadcrumbListBuilder;
 use Middag\Ui\Navigation\Contract\BreadcrumbInterface;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +27,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BreadcrumbListBuilder::class)]
 final class BreadcrumbListBuilderTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     #[Test]
     public function testEmptyList(): void
     {
@@ -90,5 +95,23 @@ final class BreadcrumbListBuilderTest extends TestCase
         foreach ($items as $item) {
             self::assertInstanceOf(BreadcrumbInterface::class, $item);
         }
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsABreadcrumbItemWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new BreadcrumbListBuilder())->item('Home', $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsABreadcrumbItemWithASafeUrl(string $url): void
+    {
+        $items = (new BreadcrumbListBuilder())->item('Home', $url)->all();
+
+        self::assertSame($url, $items[0]->jsonSerialize()['href']);
     }
 }

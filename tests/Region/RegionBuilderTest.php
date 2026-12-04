@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Region;
 
+use InvalidArgumentException;
 use LogicException;
 use Middag\Ui\Block\BlockBuilder;
 use Middag\Ui\Block\ChartSeries;
@@ -21,8 +22,10 @@ use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Region\RegionBuilder;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RegionBuilder::class)]
 final class RegionBuilderTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     use ValidatesAgainstSchema;
 
     #[Test]
@@ -304,5 +309,95 @@ final class RegionBuilderTest extends TestCase
         $builder->linkList('ll', [['label' => 'Home', 'href' => '/']]);
 
         self::assertSame('link_list', $builder->all()[0]->jsonSerialize()['type']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAMetricCardHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new RegionBuilder())->metricCard('m', 1, 'M', href: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAMetricCardHrefWithASafeUrl(string $url): void
+    {
+        $blocks = (new RegionBuilder())->metricCard('m', 1, 'M', href: $url)->all();
+
+        self::assertSame($url, $blocks[0]->jsonSerialize()['data']['href']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnEmptyStateCtaHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new RegionBuilder())->emptyState('e', cta: 'Go', ctaHref: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnEmptyStateCtaHrefWithASafeUrl(string $url): void
+    {
+        $blocks = (new RegionBuilder())->emptyState('e', cta: 'Go', ctaHref: $url)->all();
+
+        self::assertSame($url, $blocks[0]->jsonSerialize()['data']['cta']['href']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnEmptyStateSecondaryHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new RegionBuilder())->emptyState('e', ctaSecondary: ['label' => 'More', 'href' => $url]);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnEmptyStateSecondaryHrefWithASafeUrl(string $url): void
+    {
+        $blocks = (new RegionBuilder())->emptyState('e', ctaSecondary: ['label' => 'More', 'href' => $url])->all();
+
+        self::assertSame($url, $blocks[0]->jsonSerialize()['data']['ctaSecondary']['href']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnActivityTimelineLoadMoreHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new RegionBuilder())->activityTimeline('t', [], loadMoreHref: $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnActivityTimelineLoadMoreHrefWithASafeUrl(string $url): void
+    {
+        $blocks = (new RegionBuilder())->activityTimeline('t', [], loadMoreHref: $url)->all();
+
+        self::assertSame($url, $blocks[0]->jsonSerialize()['data']['loadMoreHref']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsALinkListItemHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new RegionBuilder())->linkList('l', [['label' => 'Bad', 'href' => $url]]);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsALinkListItemHrefWithASafeUrl(string $url): void
+    {
+        $blocks = (new RegionBuilder())->linkList('l', [['label' => 'Ok', 'href' => $url]])->all();
+
+        self::assertSame($url, $blocks[0]->jsonSerialize()['data']['items'][0]['href']);
     }
 }

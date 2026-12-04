@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Navigation;
 
+use InvalidArgumentException;
 use Middag\Ui\Navigation\Contract\BreadcrumbInterface;
 use Middag\Ui\Navigation\Contract\BreadcrumbListBuilderInterface;
 use Middag\Ui\Shared\ValueObject\Translatable;
@@ -28,6 +29,8 @@ class BreadcrumbListBuilder implements BreadcrumbListBuilderInterface
 
     /**
      * Add a breadcrumb with a link.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
     public function item(string|Translatable $label, ?string $href = null): static
     {

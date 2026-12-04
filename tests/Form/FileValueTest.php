@@ -12,9 +12,12 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Form;
 
+use InvalidArgumentException;
 use Middag\Ui\Form\FileValue;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -25,6 +28,8 @@ use ReflectionClass;
 #[CoversClass(FileValue::class)]
 final class FileValueTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     use ValidatesAgainstSchema;
 
     #[Test]
@@ -110,5 +115,21 @@ final class FileValueTest extends TestCase
     public function testSchemaRejectsAnUnknownProperty(): void
     {
         $this->assertInvalidAgainst('FileValue', ['url' => 'https://cdn.example/f.pdf', 'evil' => 1]);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAFileUrlWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new FileValue($url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAFileUrlWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, (new FileValue($url))->jsonSerialize()['url']);
     }
 }

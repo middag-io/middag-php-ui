@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Action;
 
+use InvalidArgumentException;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Page\Contract\PageBuilderInterface;
@@ -19,8 +20,10 @@ use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\Size;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -32,6 +35,8 @@ use ReflectionMethod;
 #[CoversClass(ActionTarget::class)]
 final class ActionTargetTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     use ValidatesAgainstSchema;
 
     #[Test]
@@ -214,5 +219,21 @@ final class ActionTargetTest extends TestCase
             $doc = (string) (new ReflectionMethod($class, 'editablePanel'))->getDocComment();
             self::assertStringContainsString('`ActionTarget::panel()` size, when present, prevails over it', $doc, $class);
         }
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsALinkTargetWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::link($url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsALinkTargetWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, ActionTarget::link($url)->jsonSerialize()['href']);
     }
 }

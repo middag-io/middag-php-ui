@@ -15,8 +15,10 @@ namespace Middag\Ui\Tests\Shared\ValueObject;
 use InvalidArgumentException;
 use Middag\Ui\Shared\ValueObject\Identity;
 use Middag\Ui\Shared\ValueObject\SharedAuth;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -27,6 +29,8 @@ use ReflectionClass;
 #[CoversClass(SharedAuth::class)]
 final class SharedAuthTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     use ValidatesAgainstSchema;
 
     #[Test]
@@ -94,5 +98,21 @@ final class SharedAuthTest extends TestCase
         $this->assertInvalidAgainst('SharedAuth', ['id' => 1, 'name' => 'Ada', 'capabilities' => []]);
         $this->assertInvalidAgainst('SharedAuth', ['id' => '1', 'name' => 'Ada']);
         $this->assertInvalidAgainst('SharedAuth', ['id' => '1', 'name' => 'Ada', 'capabilities' => ['a'], 'email' => null]);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsALogoutUrlWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new SharedAuth(new Identity(id: '1', name: 'Ada'), [], $url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsALogoutUrlWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, (new SharedAuth(new Identity(id: '1', name: 'Ada'), [], $url))->jsonSerialize()['logoutUrl']);
     }
 }

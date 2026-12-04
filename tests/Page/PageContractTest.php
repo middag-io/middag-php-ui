@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Page;
 
+use InvalidArgumentException;
 use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\Envelope\Contract\ContractEnvelopeInterface;
@@ -19,8 +20,10 @@ use Middag\Ui\Page\PageContract;
 use Middag\Ui\Page\PageMeta;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\ValueObject\Notification;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -32,6 +35,8 @@ use ReflectionParameter;
 #[CoversClass(PageContract::class)]
 final class PageContractTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     use ValidatesAgainstSchema;
 
     #[Test]
@@ -207,12 +212,55 @@ final class PageContractTest extends TestCase
         $this->assertInvalidAgainst('PageContract', $payload);
     }
 
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAnEntityPatternWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->contractWith(['user' => '/users/{id}', 'link' => $url]);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsAnEntityPatternWithASafeUrl(string $url): void
+    {
+        self::assertSame($url, $this->contractWith(['link' => $url])->jsonSerialize()['entities']['link']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsAHelpLearnMoreLinkWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new PageContract(
+            shell: 'product',
+            page: new PageMeta(key: 'k', title: 'T'),
+            layout: new LayoutDescriptor(template: 'stack', regions: ['main' => []]),
+            help: ['title' => 'T', 'body' => 'B', 'learnMore' => $url],
+        );
+    }
+
     private function minimalContract(): PageContract
     {
         return new PageContract(
             shell: 'product',
             page: new PageMeta(key: 'home', title: 'Home'),
             layout: new LayoutDescriptor(template: 'stack', regions: ['main' => []]),
+        );
+    }
+
+    /**
+     * @param array<string, string> $entities
+     */
+    private function contractWith(array $entities): PageContract
+    {
+        return new PageContract(
+            shell: 'product',
+            page: new PageMeta(key: 'k', title: 'T'),
+            layout: new LayoutDescriptor(template: 'stack', regions: ['main' => []]),
+            entities: $entities,
         );
     }
 }

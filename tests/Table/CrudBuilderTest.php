@@ -18,7 +18,9 @@ use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
 use Middag\Ui\Table\FilterDefinition;
+use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +30,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CrudBuilder::class)]
 final class CrudBuilderTest extends TestCase
 {
+    use ProvidesUrlSchemeCases;
+
     #[Test]
     public function testDerivesSingularSlugByDefault(): void
     {
@@ -494,5 +498,23 @@ final class CrudBuilderTest extends TestCase
 
         self::assertTrue($data['columns'][0]['searchable']);
         self::assertTrue($data['options']['searchable']);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsARowHrefWithAnUnsafeScheme(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        CrudBuilder::for('App\Entity\Invoice')->rowHref($url);
+    }
+
+    #[Test]
+    #[DataProvider('safeUrls')]
+    public function testAcceptsARowHrefWithASafeUrl(string $url): void
+    {
+        $contract = CrudBuilder::for('App\Entity\Invoice')->rowHref($url)->build('index');
+
+        self::assertSame($url, $contract->layout->regions['content'][0]->jsonSerialize()['data']['rowHref']);
     }
 }

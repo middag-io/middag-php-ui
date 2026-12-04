@@ -12,11 +12,17 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Navigation\Contract;
 
+use InvalidArgumentException;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /** @api */
 interface BreadcrumbListBuilderInterface
 {
+    /**
+     * Add a breadcrumb with a link.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
+     */
     public function item(string|Translatable $label, ?string $href = null): static;
 
     public function current(string|Translatable $label): static;

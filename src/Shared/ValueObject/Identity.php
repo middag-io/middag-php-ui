@@ -15,6 +15,7 @@ namespace Middag\Ui\Shared\ValueObject;
 use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\Concerns\AssertsStringList;
+use Middag\Ui\Shared\UrlSchemeGuard;
 
 /**
  * Authenticated user identity for the page shell.
@@ -30,7 +31,8 @@ final readonly class Identity implements JsonSerializable
     /**
      * @param list<string> $roles
      *
-     * @throws InvalidArgumentException when `roles` is not a list of strings
+     * @throws InvalidArgumentException when `roles` is not a list of strings, or when
+     *                                  `avatarUrl` uses a javascript:, data: or vbscript: scheme
      */
     public function __construct(
         public string $id,
@@ -40,6 +42,7 @@ final readonly class Identity implements JsonSerializable
         public array $roles = [],
     ) {
         self::assertStringList($roles, 'Identity::$roles');
+        UrlSchemeGuard::assertSafe($avatarUrl, 'Identity avatarUrl');
     }
 
     /** @return array<string, mixed> */

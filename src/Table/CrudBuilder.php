@@ -27,6 +27,7 @@ use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\ValueFormat;
+use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\Contract\CrudBuilderInterface;
 
@@ -192,9 +193,13 @@ class CrudBuilder implements CrudBuilderInterface
      *
      * The template is emitted as the table's `rowHref`; the client replaces
      * `{field}` placeholders with the row values (e.g. `/agents/{id}`).
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
     public function rowHref(string $href): static
     {
+        UrlSchemeGuard::assertSafe($href, 'CrudBuilder rowHref');
+
         $this->rowHref = $href;
 
         return $this;
