@@ -76,6 +76,17 @@ interface CrudBuilderInterface
 
     public function label(string|Translatable $singular, string|Translatable|null $plural = null): static;
 
+    /**
+     * Set the entity route map: entity type to route pattern, where `{id}` is
+     * the placeholder for the entity id (e.g. `['user' => '/users/{id}']`).
+     * Blocks resolve entity refs against it. Applied to every built page.
+     *
+     * @param array<string, string> $map
+     *
+     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
+     */
+    public function entities(array $map): static;
+
     public function layout(string $template): static;
 
     public function capability(string $cap): static;

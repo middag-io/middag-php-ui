@@ -29,6 +29,11 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * Provides named constructors for each standard block type,
  * avoiding the need to remember block type strings and data shapes.
  *
+ * Every block method takes the optional heading `$title` as its last
+ * parameter (`string|Translatable|null`); the same name and position in
+ * BlockBuilder, RegionBuilder and RegionBuilderInterface. Without it the
+ * block has no `title` key.
+ *
  * Call surface: see API-STABILITY.md, Builders are a call surface.
  *
  * @api
@@ -43,12 +48,13 @@ class BlockBuilder
      *                                   browser on the supplied rows),
      *                                   `partialReloadKey`, `rowKey`, `loading`.
      */
-    public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = []): BlockDescriptor
+    public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'dense_table',
             key: $key,
             data: array_merge(['columns' => $columns, 'rows' => $rows], $data),
+            title: $title,
             meta: $meta,
         );
     }
@@ -63,7 +69,7 @@ class BlockBuilder
      * @throws InvalidArgumentException when `$method` is not POST, PUT or PATCH (case-insensitive)
      * @throws InvalidArgumentException when a schema element is not a FormSchemaNodeInterface
      */
-    public static function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = []): BlockDescriptor
+    public static function formPanel(string $key, string $action, string $method = 'POST', array $schema = [], array $values = [], ?array $steps = null, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
         $method = strtolower($method);
 
@@ -97,15 +103,17 @@ class BlockBuilder
                 $steps !== null ? ['steps' => $steps, 'multiStep' => true] : [],
                 $data,
             ),
+            title: $title,
         );
     }
 
-    public static function detailPanel(string $key, array $sections, array $data = []): BlockDescriptor
+    public static function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'detail_panel',
             key: $key,
             data: array_merge(['sections' => $sections], $data),
+            title: $title,
         );
     }
 
@@ -117,7 +125,7 @@ class BlockBuilder
      *
      * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
-    public static function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null): BlockDescriptor
+    public static function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($href, 'metricCard href');
 
@@ -125,6 +133,7 @@ class BlockBuilder
             type: 'metric_card',
             key: $key,
             data: array_filter(['value' => $value, 'label' => $label, 'delta' => $delta, 'deltaDirection' => $deltaDirection, 'icon' => $icon, 'href' => $href], static fn ($v): bool => $v !== null),
+            title: $title,
         );
     }
 
@@ -166,12 +175,13 @@ class BlockBuilder
      * `$tone` is the optional accent of the whole strip. `$score` is the
      * optional overall score the strip shows next to its items.
      */
-    public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null): BlockDescriptor
+    public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null, string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'status_strip',
             key: $key,
             data: array_filter(['items' => $items, 'tone' => $tone?->value, 'score' => $score], static fn (array|float|int|string|null $v): bool => $v !== null),
+            title: $title,
         );
     }
 
@@ -194,7 +204,7 @@ class BlockBuilder
      *
      * @throws InvalidArgumentException when $loadMoreHref uses a javascript:, data: or vbscript: scheme
      */
-    public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null): BlockDescriptor
+    public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($loadMoreHref, 'activityTimeline loadMoreHref');
 
@@ -202,6 +212,7 @@ class BlockBuilder
             type: 'activity_timeline',
             key: $key,
             data: array_filter(['groups' => $groups, 'hasMore' => $hasMore, 'loadMoreHref' => $loadMoreHref, 'limit' => $limit], static fn (array|bool|int|string|null $v): bool => $v !== null),
+            title: $title,
         );
     }
 
@@ -212,12 +223,13 @@ class BlockBuilder
      * MUST NOT pass untrusted input unless the renderer sanitizes it — this
      * builder is a transport-agnostic serializer and does not escape markup.
      */
-    public static function markdownPanel(string $key, string $content, ?int $maxHeight = null): BlockDescriptor
+    public static function markdownPanel(string $key, string $content, ?int $maxHeight = null, string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'markdown_panel',
             key: $key,
             data: array_filter(['content' => $content, 'maxHeight' => $maxHeight], static fn (int|string|null $v): bool => $v !== null),
+            title: $title,
         );
     }
 
@@ -226,7 +238,7 @@ class BlockBuilder
      *                                      string; a client renders an unknown variant as the default card
      * @param array<string, mixed> $data    Extra data merged into the block payload
      */
-    public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = []): BlockDescriptor
+    public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'card_grid',
@@ -236,6 +248,7 @@ class BlockBuilder
                 $variant !== null ? ['variant' => $variant] : [],
                 $data,
             ),
+            title: $title,
         );
     }
 
@@ -247,12 +260,13 @@ class BlockBuilder
      * @param array<int, array<string, mixed>>           $items
      * @param null|array{success: bool, message: string} $flash
      */
-    public static function actionGrid(string $key, array $items, ?array $flash = null): BlockDescriptor
+    public static function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'action_grid',
             key: $key,
             data: array_filter(['items' => $items, 'flash' => $flash], static fn (?array $v): bool => $v !== null),
+            title: $title,
         );
     }
 
@@ -261,13 +275,13 @@ class BlockBuilder
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
-    public static function linkList(string $key, array $items): BlockDescriptor
+    public static function linkList(string $key, array $items, string|Translatable|null $title = null): BlockDescriptor
     {
         foreach ($items as $item) {
             UrlSchemeGuard::assertSafe($item['href'] ?? null, 'linkList item href');
         }
 
-        return new BlockDescriptor(type: 'link_list', key: $key, data: ['items' => $items]);
+        return new BlockDescriptor(type: 'link_list', key: $key, data: ['items' => $items], title: $title);
     }
 
     /**
@@ -276,7 +290,7 @@ class BlockBuilder
      *                                                  categoryKey field plus one field per series key
      * @param array<string, mixed>             $options extra display options (showLegend, showGrid, …)
      */
-    public static function chart(string $key, ChartType $type, array $series, string $categoryKey, array $data, array $options = []): BlockDescriptor
+    public static function chart(string $key, ChartType $type, array $series, string $categoryKey, array $data, array $options = [], string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'chart',
@@ -293,13 +307,14 @@ class BlockBuilder
                 ],
                 $options !== [] ? ['options' => $options] : [],
             ),
+            title: $title,
         );
     }
 
     /**
      * @param Tab[] $tabs
      */
-    public static function tabs(string $key, array $tabs, ?string $defaultTab = null): BlockDescriptor
+    public static function tabs(string $key, array $tabs, ?string $defaultTab = null, string|Translatable|null $title = null): BlockDescriptor
     {
         return new BlockDescriptor(
             type: 'tabs',
@@ -313,6 +328,7 @@ class BlockBuilder
                 ],
                 $defaultTab !== null ? ['defaultTab' => $defaultTab] : [],
             ),
+            title: $title,
         );
     }
 }

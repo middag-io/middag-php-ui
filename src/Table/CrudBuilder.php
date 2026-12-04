@@ -100,6 +100,9 @@ class CrudBuilder implements CrudBuilderInterface
     /** Explicit plural label override; null = derive (i18n `_plural` or singular fallback). */
     private string|Translatable|null $labelPlural = null;
 
+    /** @var array<string, string> Entity route map handed to every built page */
+    private array $entityMap = [];
+
     private ?string $customLayout = null;
 
     /** Index row link template with `{id}`-style placeholders; null = rows are not links. */
@@ -337,6 +340,22 @@ class CrudBuilder implements CrudBuilderInterface
     }
 
     /**
+     * Set the entity route map: entity type to route pattern, where `{id}` is
+     * the placeholder for the entity id (e.g. `['user' => '/users/{id}']`).
+     * Blocks resolve entity refs against it. Applied to every built page; the page configurator may replace it.
+     *
+     * @param array<string, string> $map
+     *
+     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
+     */
+    public function entities(array $map): static
+    {
+        $this->entityMap = $map;
+
+        return $this;
+    }
+
+    /**
      * Override the layout template.
      */
     public function layout(string $template): static
@@ -489,6 +508,10 @@ class CrudBuilder implements CrudBuilderInterface
             'show' => $this->buildShow($data),
             default => throw new InvalidArgumentException('Unknown CRUD action: ' . $action),
         };
+
+        if ($this->entityMap !== []) {
+            $page->entities($this->entityMap);
+        }
 
         if ($this->pageConfigurator instanceof Closure) {
             ($this->pageConfigurator)($page, $action);

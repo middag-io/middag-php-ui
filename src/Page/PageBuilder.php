@@ -80,6 +80,9 @@ class PageBuilder implements PageBuilderInterface
 
     private bool $isOverlay = false;
 
+    /** @var array<string, string> */
+    private array $entityMap = [];
+
     private ?array $helpData = null;
 
     private ?InspectorDescriptor $inspector = null;
@@ -172,6 +175,22 @@ class PageBuilder implements PageBuilderInterface
     public function meta(array $meta): static
     {
         $this->layoutMeta = $meta;
+
+        return $this;
+    }
+
+    /**
+     * Set the entity route map: entity type to route pattern, where `{id}` is
+     * the placeholder for the entity id (e.g. `['user' => '/users/{id}']`).
+     * Blocks resolve entity refs against it. Replaces any map set before.
+     *
+     * @param array<string, string> $map
+     *
+     * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
+     */
+    public function entities(array $map): static
+    {
+        $this->entityMap = $map;
 
         return $this;
     }
@@ -365,6 +384,7 @@ class PageBuilder implements PageBuilderInterface
                 meta: $this->layoutMeta,
             ),
             notifications: $this->notifications,
+            entities: $this->entityMap,
             help: $this->helpData,
             inspector: $this->inspector,
         );
