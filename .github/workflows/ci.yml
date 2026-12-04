@@ -88,7 +88,7 @@ jobs:
     if: ${{ needs.changes.outputs.code == 'true' }}
     permissions:
       contents: read
-    uses: middag-io/actions/.github/workflows/php-library-ci.yml@c959bf4c5d51e9f30fcd6b5adde212658f35279e # libs-oss/family-gates
+    uses: middag-io/actions/.github/workflows/php-library-ci.yml@976baaba1e42cc3d5aed192f8492a3a60548dbfd # libs-oss/family-gates
     with:
       full-matrix: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--') }}
       php-versions: '["8.3","8.4"]'
@@ -131,7 +131,7 @@ jobs:
           persist-credentials: false
 
       - name: Compare the schemas with the latest tag
-        uses: middag-io/actions/php-library-check@c959bf4c5d51e9f30fcd6b5adde212658f35279e # libs-oss/family-gates
+        uses: middag-io/actions/php-library-check@976baaba1e42cc3d5aed192f8492a3a60548dbfd # libs-oss/family-gates
         with:
           php-version: "8.3"
           static-checks: "false"
@@ -166,7 +166,7 @@ jobs:
 
       - name: Report the @api breaking changes
         id: bc
-        uses: middag-io/actions/php-library-check@c959bf4c5d51e9f30fcd6b5adde212658f35279e # libs-oss/family-gates
+        uses: middag-io/actions/php-library-check@976baaba1e42cc3d5aed192f8492a3a60548dbfd # libs-oss/family-gates
         with:
           php-version: "8.3"
           static-checks: "false"
