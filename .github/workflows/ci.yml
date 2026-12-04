@@ -17,9 +17,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The component references below (the reusable workflow and the composite) are
-# pinned to one commit of middag-io/actions and are marked
-# "libs-oss/family-gates". Each is a single line: switch it to the release tag
-# of its component when that tag exists.
+# pinned to the full commit of a middag-io/actions release tag, named in the
+# comment of each line.
 jobs:
   # Tells whether the change needs the checks. A pull request that touches only
   # files that no check reads skips them, and the "CI required" job below
@@ -88,7 +87,7 @@ jobs:
     if: ${{ needs.changes.outputs.code == 'true' }}
     permissions:
       contents: read
-    uses: middag-io/actions/.github/workflows/php-library-ci.yml@fd2ec2e48c6226390db0a89569808d27cbc0da8b # libs-oss/family-gates
+    uses: middag-io/actions/.github/workflows/php-library-ci.yml@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
     with:
       full-matrix: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--') }}
       php-versions: '["8.3","8.4"]'
@@ -125,7 +124,7 @@ jobs:
           persist-credentials: false
 
       - name: Compare the schemas with the latest tag
-        uses: middag-io/actions/php-library-check@fd2ec2e48c6226390db0a89569808d27cbc0da8b # libs-oss/family-gates
+        uses: middag-io/actions/php-library-check@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
         with:
           php-version: "8.3"
           static-checks: "false"
@@ -162,7 +161,7 @@ jobs:
 
       - name: Report the @api breaking changes
         id: bc
-        uses: middag-io/actions/php-library-check@fd2ec2e48c6226390db0a89569808d27cbc0da8b # libs-oss/family-gates
+        uses: middag-io/actions/php-library-check@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
         with:
           php-version: "8.3"
           static-checks: "false"
