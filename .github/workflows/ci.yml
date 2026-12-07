@@ -68,14 +68,30 @@ jobs:
 
   # The reusable CI of the library family: the PHP matrix, the static checks,
   # the lowest dependency versions, the audit, the OSS purity check and the
-  # release-tag guard (pull requests only), with its own aggregator.
+  # release-tag guard (pull requests only), with its own aggregator. The jobs
+  # are the ones the other libraries of the family run: checks, lowest,
+  # highest, purity and purity-red-fixture.
   #
   # Pull requests and pushes run two levels of matrix: the standard cell
   # (PHP 8.3, which also runs the static checks), the frontier (PHP 8.4) and
   # the lowest dependency versions. The Release PR, the weekly schedule and a
-  # manual run run the full matrix: PHP 8.3 to 8.6 with locked and with the
-  # highest dependency versions. ui depends on no package, so expect-majors is
-  # empty: the highest jobs prove the PHP range only.
+  # manual run run the full matrix: PHP 8.3 to 8.6.
+  #
+  # highest: on every run (highest-full-matrix-only: false), with the platform
+  # pin removed, on the versions of the checks job. ui depends on no package,
+  # so expect-majors is empty: the highest job proves the PHP range and the
+  # newest dev tools only.
+  #
+  # purity: composer.json and every import under src/ must be the package's
+  # own or PHP core. ui has no runtime dependency, so the allowlist names only
+  # the package itself and any new runtime package must be added here first.
+  # With nothing in require, there is no direct dependency for an import
+  # allowlist to narrow, so the purity check needs no allowed-imports.
+  #
+  # purity-red-fixture: proves that the gate fails. The same check, with the
+  # same list, runs on tests/Fixtures/OssBoundary/PurityOutsideAllowlist, a
+  # package that requires and imports an unlisted vendor: exactly those two
+  # hits are reported.
   #
   # composer-scripts run after the static checks, on PHP 8.3 only: the strict
   # composer validate, the PHP syntax lint, the schema drift gate and the
@@ -87,7 +103,7 @@ jobs:
     if: ${{ needs.changes.outputs.code == 'true' }}
     permissions:
       contents: read
-    uses: middag-io/actions/.github/workflows/php-library-ci.yml@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
+    uses: middag-io/actions/.github/workflows/php-library-ci.yml@812fd094a31726f1bd51e9210c997d7ffb44f32b # php-library-check-v1.9.0, php-oss-purity-check-v1.0.1
     with:
       full-matrix: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--') }}
       php-versions: '["8.3","8.4"]'
@@ -99,9 +115,13 @@ jobs:
         check:schemas
         check:stan:ceiling
       tool-cache-paths: .cache
-      # The ui has no runtime dependency: the allowlist names only the
-      # package itself, so any new runtime package must be added here first.
+      lowest: true
+      highest-full-matrix-only: false
+      purity: true
+      source-directories: src
       allowed-packages: middag-io/ui
+      purity-red-fixture: tests/Fixtures/OssBoundary/PurityOutsideAllowlist
+      purity-red-fixture-violations: 2
 
   # The wire contract against the latest published tag: a break of
   # schema/*.json that no accepted exception covers fails the pull request.
@@ -124,7 +144,7 @@ jobs:
           persist-credentials: false
 
       - name: Compare the schemas with the latest tag
-        uses: middag-io/actions/php-library-check@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
+        uses: middag-io/actions/php-library-check@812fd094a31726f1bd51e9210c997d7ffb44f32b # php-library-check-v1.9.0, php-oss-purity-check-v1.0.1
         with:
           php-version: "8.3"
           static-checks: "false"
@@ -161,7 +181,7 @@ jobs:
 
       - name: Report the @api breaking changes
         id: bc
-        uses: middag-io/actions/php-library-check@78f8c08a49a9afeb014fe1e3f9e2596f3c5fda1f # php-library-check-v1.6.0
+        uses: middag-io/actions/php-library-check@812fd094a31726f1bd51e9210c997d7ffb44f32b # php-library-check-v1.9.0, php-oss-purity-check-v1.0.1
         with:
           php-version: "8.3"
           static-checks: "false"

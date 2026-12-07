@@ -37,7 +37,8 @@
             "Middag\\Ui\\Tests\\": "tests/"
         },
         "exclude-from-classmap": [
-            "tests/Fixtures/OssBoundary/UnqualifiedGlobalNames.php"
+            "tests/Fixtures/OssBoundary/UnqualifiedGlobalNames.php",
+            "tests/Fixtures/OssBoundary/PurityOutsideAllowlist/"
         ]
     },
     "config": {
