@@ -9,3 +9,4 @@ This repository keeps only the [README](../README.md), [API-STABILITY](../API-ST
 - [UI-001 — UI contracts are a separate zero-dependency package at the bottom of the stack](decisions/UI-001-zero-dependency-contracts-package.md)
 - [UI-002 — A versioned data contract, published as schema](decisions/UI-002-page-contract-composition-model.md)
 - [UI-003 — The first-party UI client is React + TypeScript + Inertia + ReUI](decisions/UI-003-first-party-client-stack.md)
+- [UI-004 — A server-mode dense_table keeps its state in the query string under its block key](decisions/UI-004-table-state-under-the-block-key.md)
