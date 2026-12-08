@@ -164,6 +164,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `EditablePanelDescriptor.submitMethod` | `post`, `put`, `patch` | (b) |
 | `EmptyStateBlockData` `cta.method` | `get`, `post` | (b) |
 | `DenseTableSort.direction` | `asc`, `desc`, `null` | (b) |
+| `BlockDescriptor.key` of a server-mode `dense_table`, the refused values (a "not" enum) | `p`, `page`, `paged`, `s`, `search`, `order`, `orderby`, `route`, `id`; adding a value refuses a key that was valid | (b) |
 | `FormFieldNode.props.documentScope` | `person`, `company`, `any` | (b) |
 | `FormGroupNode.columns` | `1`, `2` | (b) |
 | `DetailPanelBlockData.columns` | `1`, `2` | (b) |
@@ -267,6 +268,23 @@ Shared by several payloads: `Block\EmptyStateDef` (the `emptyState` key) and `Ac
 These `$defs` follow the wire rules above: adding an optional key or a `$def` is a MINOR change; removing a key or making one required is a MAJOR change. `DenseTableColumnDef.variant` takes a `ColumnVariant` value or any other string, and the `card_grid` `variant` takes a `CardGridVariant` value (only `default`) or any other string, in the same way. Where PHP encodes an empty map as `[]`, the shapes accept an empty list too: `dense_table` `filters` and `filters.applied`, the rows of `dense_table` and `card_grid`, the `chart` data rows, and a column's `statusMap`, `formatOptions` and `options`. The other enums inside these shapes (kinds) stay inline, and the table in [Enum evolution on the wire](#enum-evolution-on-the-wire) names and classifies each one.
 
 The builders take the optional keys of these payloads as trailing optional parameters: `metricCard(deltaDirection:)`, `emptyState(ctaSecondary:)`, `statusStrip(score:)` and `activityTimeline(limit:)`, on `BlockBuilder`, `RegionBuilder` and `RegionBuilderInterface`. Every block builder also takes an optional `title:`, the block heading (`BlockDescriptor::$title`, a string or a `Translatable`); `tests/Block/BlockTitleParameterTest.php` checks that none is missing. The first-party client does not read `activityTimeline(limit:)`: it renders every entry it receives, so cap the entries on the server.
+
+### Table query parameters
+
+A server-mode `dense_table` (one whose `meta.clientSide` is not `true`) keeps its state in the page's query string under its block key (UI-004). The names are wire contract, like the schema: renaming one, or changing its value form, is a **MAJOR** change.
+
+| State | Parameter | Value |
+|---|---|---|
+| page | `<key>[page]` | integer, 1-based |
+| page size | `<key>[per_page]` | integer |
+| sort | `<key>[sort]`, `<key>[direction]` | a column key; `asc` or `desc` |
+| search | `<key>[search]` | string |
+| filter | `<key>[filter][<field>]`, or `<key>[filter][<field>][]` once per value of a multiselect | string |
+
+- The client writes the full state on each change, omits a state with no value (absent means unset), always sends `page` and `per_page`, and leaves every other query parameter as it is.
+- In server mode the key matches `^[a-z][a-z0-9_]*$`, is not one of the reserved names of the inline enum table above, and is unique among the server-mode tables of its page. `BlockDescriptor` and `PageBuilder::build()` throw `InvalidArgumentException` otherwise, and the schema refuses the same keys. A filter field matches `^[A-Za-z0-9_]+$`.
+- `CrudBuilder` gives its table the key `CrudBuilder::tableKey()` of its slug.
+- The server reads the state with `$request->query->all('<key>')`, checks the types and clamps `page` and `per_page`.
 
 ### Default shell
 
