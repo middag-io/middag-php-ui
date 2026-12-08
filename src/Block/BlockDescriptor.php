@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Region\PollConfig;
+use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
@@ -42,6 +43,34 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  */
 final readonly class BlockDescriptor implements BlockDescriptorInterface
 {
+    /**
+     * The key of a server-mode `dense_table`: it names the table's query
+     * parameters (`<key>[page]`, `<key>[filter][<field>]`, ...), so it is a
+     * plain lowercase name (UI-004).
+     *
+     * @api
+     */
+    public const string TABLE_KEY_PATTERN = '/^[a-z][a-z0-9_]*$/';
+
+    /**
+     * Top-level query parameters a host reads, which a server-mode
+     * `dense_table` key may not take (UI-004): the public query vars and the
+     * admin screen parameter of a content-management host, the route
+     * parameter of an admin entry and a record id. Adding a value is a
+     * breaking change of the contract.
+     *
+     * @api
+     */
+    public const array RESERVED_TABLE_KEYS = ['p', 'page', 'paged', 's', 'search', 'order', 'orderby', 'route', 'id'];
+
+    /**
+     * The field of a `dense_table` filter, the last segment of
+     * `<key>[filter][<field>]` (UI-004).
+     *
+     * @api
+     */
+    public const string FILTER_FIELD_PATTERN = '/^[A-Za-z0-9_]+$/';
+
     /**
      * The block types that have a typed payload, and the `$def` that validates
      * the `data` of each. A `type` not listed here (a custom or third-party
@@ -71,7 +100,11 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
      * @throws InvalidArgumentException when a URL field of `$data` or `$meta` (a key
      *                                  `href`, `url`, `endpoint` or ending in `Href`,
      *                                  `Url`, `Endpoint`), at any depth, uses a
-     *                                  javascript:, data: or vbscript: scheme
+     *                                  javascript:, data: or vbscript: scheme; when a
+     *                                  server-mode `dense_table` has a key that is not
+     *                                  a plain lowercase name or is a reserved host
+     *                                  parameter, or a filter field that is not
+     *                                  `[A-Za-z0-9_]+` (UI-004)
      */
     public function __construct(
         public string $type,
@@ -93,6 +126,22 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         if ($type === 'form_panel' && is_string($data['action'] ?? null)) {
             UrlSchemeGuard::assertSafe($data['action'], 'form_panel block data.action');
         }
+
+        if ($type === 'dense_table') {
+            $this->assertTableKey($key, $meta);
+            $this->assertFilterFields($data);
+        }
+    }
+
+    /**
+     * Whether this block is a `dense_table` that asks the server for its rows:
+     * any `dense_table` whose `meta.clientSide` is not `true` (UI-004).
+     *
+     * @api
+     */
+    public function isServerModeTable(): bool
+    {
+        return $this->type === 'dense_table' && ($this->meta['clientSide'] ?? null) !== true;
     }
 
     /** @return array<string, mixed> */
@@ -163,7 +212,50 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
 
         return ['type' => 'object', 'required' => ['type', 'key', 'data'],
             'properties' => ['type' => ['type' => 'string'], 'key' => ['type' => 'string'], 'data' => ['oneOf' => [['type' => 'object', 'additionalProperties' => true], ['type' => 'array', 'maxItems' => 0]]], 'variant' => ['type' => 'string'], 'title' => ['$ref' => '#/$defs/Label'], 'subtitle' => ['$ref' => '#/$defs/Label'], 'actions' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Action']], 'meta' => ['type' => 'object', 'additionalProperties' => true], 'poll' => ['$ref' => '#/$defs/PollConfig'], 'deferred' => ['type' => 'boolean'], 'remember' => ['type' => 'boolean']],
-            'allOf' => $typed,
+            'allOf' => [...$typed, [
+                // A server-mode dense_table (meta.clientSide is not true): the
+                // key names the table's query parameters (UI-004).
+                'if' => [
+                    'properties' => ['type' => ['const' => 'dense_table']],
+                    'required' => ['type'],
+                    'not' => ['properties' => ['meta' => ['properties' => ['clientSide' => ['const' => true]], 'required' => ['clientSide']]], 'required' => ['meta']],
+                ],
+                'then' => ['properties' => ['key' => ['pattern' => '^[a-z][a-z0-9_]*$', 'not' => ['enum' => self::RESERVED_TABLE_KEYS, ...EnumPolicy::inline('BlockDescriptor.key dense_table')]]]],
+            ]],
             'additionalProperties' => false];
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private function assertTableKey(string $key, array $meta): void
+    {
+        if (($meta['clientSide'] ?? null) === true) {
+            return;
+        }
+
+        if (preg_match(self::TABLE_KEY_PATTERN, $key) !== 1) {
+            throw new InvalidArgumentException(sprintf('The key "%s" of a server-mode dense_table names its query parameters and must match %s (UI-004).', $key, self::TABLE_KEY_PATTERN));
+        }
+
+        if (in_array($key, self::RESERVED_TABLE_KEYS, true)) {
+            throw new InvalidArgumentException(sprintf('The key "%s" of a server-mode dense_table is a query parameter a host reads; choose another (UI-004).', $key));
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function assertFilterFields(array $data): void
+    {
+        $available = is_array($data['filters'] ?? null) && is_array($data['filters']['available'] ?? null) ? $data['filters']['available'] : [];
+
+        foreach ($available as $filter) {
+            $field = is_array($filter) ? ($filter['key'] ?? null) : null;
+
+            if (is_string($field) && preg_match(self::FILTER_FIELD_PATTERN, $field) !== 1) {
+                throw new InvalidArgumentException(sprintf('The filter "%s" of a dense_table names the parameter <key>[filter][<field>] and must match %s (UI-004).', $field, self::FILTER_FIELD_PATTERN));
+            }
+        }
     }
 }

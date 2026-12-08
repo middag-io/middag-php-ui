@@ -154,7 +154,7 @@ final class CrudBuilderCompositionTest extends TestCase
         self::assertSame('basic', $contract->shell);
         self::assertSame('Who answers tickets', $contract->page->subtitle);
         self::assertSame(['content', 'metrics'], array_keys($contract->layout->regions));
-        self::assertSame('agents.table', $contract->layout->regions['content'][0]->jsonSerialize()['key']);
+        self::assertSame('agents', $contract->layout->regions['content'][0]->jsonSerialize()['key']);
         self::assertSame('metric_card', $contract->layout->regions['metrics'][0]->jsonSerialize()['type']);
     }
 

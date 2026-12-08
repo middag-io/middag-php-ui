@@ -80,6 +80,7 @@ final class EnumPolicy
         'EditablePanelDescriptor.submitMethod' => self::CONTROL,
         'EmptyStateBlockData cta.method' => self::CONTROL,
         'DenseTableSort.direction' => self::CONTROL,
+        'BlockDescriptor.key dense_table' => self::CONTROL,
         'FormFieldNode.props.documentScope' => self::CONTROL,
         'FormGroupNode.columns' => self::CONTROL,
         'DetailPanelBlockData.columns' => self::CONTROL,

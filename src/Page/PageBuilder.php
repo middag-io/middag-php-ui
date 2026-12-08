@@ -380,9 +380,15 @@ class PageBuilder implements PageBuilderInterface
     /**
      * Build the PageContract, including the `help` and `inspector` set on
      * this builder.
+     *
+     * @throws InvalidArgumentException when two server-mode `dense_table` blocks
+     *                                  of the page share a key: they would share
+     *                                  their query parameters (UI-004)
      */
     public function build(): PageContract
     {
+        $this->assertDistinctTableKeys();
+
         return new PageContract(
             shell: $this->shell,
             page: new PageMeta(
@@ -437,5 +443,57 @@ class PageBuilder implements PageBuilderInterface
         }
 
         return $props;
+    }
+
+    /**
+     * Two server-mode tables of one page with one key would read and write
+     * the same `<key>[...]` query parameters (UI-004). The check walks the
+     * serialized tree of every region, so a table inside another block (the
+     * blocks of a `tabs` block, or any block a custom descriptor emits) counts
+     * as well as one at the top of a region.
+     */
+    private function assertDistinctTableKeys(): void
+    {
+        $seen = [];
+
+        foreach ($this->regions as $region => $blocks) {
+            foreach ($blocks as $index => $block) {
+                $node = $block->jsonSerialize();
+
+                if (is_array($node)) {
+                    $this->collectTableKeys($node, $region . '[' . $index . ']', $seen);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $node
+     * @param array<string, string>   $seen key => where it was first found
+     */
+    private function collectTableKeys(array $node, string $where, array &$seen): void
+    {
+        if (($node['type'] ?? null) === 'dense_table' && is_string($node['key'] ?? null) && array_key_exists('data', $node)) {
+            $meta = is_array($node['meta'] ?? null) ? $node['meta'] : [];
+
+            if (($meta['clientSide'] ?? null) !== true) {
+                $key = $node['key'];
+
+                if (isset($seen[$key])) {
+                    throw new InvalidArgumentException(sprintf('Two server-mode dense_table blocks of page "%s" share the key "%s" (%s and %s); each needs its own, since the key names its query parameters (UI-004).', $this->key, $key, $seen[$key], $where));
+                }
+
+                $seen[$key] = $where;
+            }
+        }
+
+        foreach ($node as $name => $child) {
+            // Rows carry cell values, never blocks.
+            if ($name === 'rows' || !is_array($child)) {
+                continue;
+            }
+
+            $this->collectTableKeys($child, $where . '.' . $name, $seen);
+        }
     }
 }

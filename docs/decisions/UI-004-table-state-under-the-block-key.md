@@ -1,6 +1,6 @@
 ---
 title: 'A server-mode dense_table keeps its state in the query string under its block key'
-status: proposed
+status: accepted
 date: 2026-12-07
 last-updated: 2026-12-07
 lang: en
@@ -75,7 +75,7 @@ The server reads the state with `$request->query->all('<key>')`; `$request->quer
 In server mode the block key:
 
 - matches `^[a-z][a-z0-9_]*$`;
-- is not a top-level query parameter a host reads: `p`, `page`, `paged`, `s`, `search`, `order`, `orderby`, `route`, `id` and `sesskey` are refused (the WordPress public query vars, the WordPress admin screen parameter, the route parameter of an admin entry, a record id and Moodle's session key);
+- is not a top-level query parameter a host reads: `p`, `page`, `paged`, `s`, `search`, `order`, `orderby`, `route`, and `id` are refused (the WordPress public query vars, the WordPress admin screen parameter, the route parameter of an admin entry and a record id). Moodle's session key, `sesskey`, is not on the list: `src/` and `schema/` carry no host vocabulary (UI-001), and Moodle reads `sesskey` only on the requests that change data, which a table's navigation is not;
 - is unique among the server-mode tables of its page;
 - stays stable across requests of the same page: it is the name the server reads.
 

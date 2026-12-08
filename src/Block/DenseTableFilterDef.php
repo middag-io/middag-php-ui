@@ -37,7 +37,8 @@ final class DenseTableFilterDef
             'type' => 'object',
             'required' => ['key', 'label', 'type'],
             'properties' => [
-                'key' => ['type' => 'string'],
+                // The last segment of <key>[filter][<field>] (UI-004).
+                'key' => ['type' => 'string', 'pattern' => '^[A-Za-z0-9_]+$'],
                 'label' => ['type' => 'string'],
                 'type' => [
                     'enum' => ['select', 'multiselect', 'date_range'],
