@@ -120,6 +120,10 @@ class CrudBuilder implements CrudBuilderInterface
         $basename = end($parts);
         $this->singular = strtolower($basename);
         $this->slug = $slug ?? $this->singular;
+
+        if ($this->slug === '') {
+            throw new InvalidArgumentException('A CRUD page needs a non-empty slug: it names the page, its URLs and its table key.');
+        }
     }
 
     public static function for(string $entityClass, ?string $slug = null): static
@@ -446,6 +450,10 @@ class CrudBuilder implements CrudBuilderInterface
      */
     public static function tableKey(string $slug): string
     {
+        if ($slug === '') {
+            throw new InvalidArgumentException('A table key needs a non-empty slug.');
+        }
+
         $key = (string) preg_replace('/[^a-z0-9_]/', '_', strtolower($slug));
 
         if (preg_match('/^[a-z]/', $key) !== 1 || in_array($key, BlockDescriptor::RESERVED_TABLE_KEYS, true)) {

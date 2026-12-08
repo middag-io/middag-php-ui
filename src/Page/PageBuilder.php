@@ -17,7 +17,6 @@ use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Action\Contract\ActionInterface;
-use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\EditablePanel\Contract\EditablePanelDescriptorInterface;
@@ -448,24 +447,53 @@ class PageBuilder implements PageBuilderInterface
 
     /**
      * Two server-mode tables of one page with one key would read and write
-     * the same `<key>[...]` query parameters (UI-004).
+     * the same `<key>[...]` query parameters (UI-004). The check walks the
+     * serialized tree of every region, so a table inside another block (the
+     * blocks of a `tabs` block, or any block a custom descriptor emits) counts
+     * as well as one at the top of a region.
      */
     private function assertDistinctTableKeys(): void
     {
         $seen = [];
 
         foreach ($this->regions as $region => $blocks) {
-            foreach ($blocks as $block) {
-                if (!$block instanceof BlockDescriptor || !$block->isServerModeTable()) {
-                    continue;
-                }
+            foreach ($blocks as $index => $block) {
+                $node = $block->jsonSerialize();
 
-                if (isset($seen[$block->key])) {
-                    throw new InvalidArgumentException(sprintf('Two server-mode dense_table blocks of page "%s" share the key "%s" (regions "%s" and "%s"); each needs its own, since the key names its query parameters (UI-004).', $this->key, $block->key, $seen[$block->key], $region));
+                if (is_array($node)) {
+                    $this->collectTableKeys($node, $region . '[' . $index . ']', $seen);
                 }
-
-                $seen[$block->key] = $region;
             }
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $node
+     * @param array<string, string>   $seen key => where it was first found
+     */
+    private function collectTableKeys(array $node, string $where, array &$seen): void
+    {
+        if (($node['type'] ?? null) === 'dense_table' && is_string($node['key'] ?? null) && array_key_exists('data', $node)) {
+            $meta = is_array($node['meta'] ?? null) ? $node['meta'] : [];
+
+            if (($meta['clientSide'] ?? null) !== true) {
+                $key = $node['key'];
+
+                if (isset($seen[$key])) {
+                    throw new InvalidArgumentException(sprintf('Two server-mode dense_table blocks of page "%s" share the key "%s" (%s and %s); each needs its own, since the key names its query parameters (UI-004).', $this->key, $key, $seen[$key], $where));
+                }
+
+                $seen[$key] = $where;
+            }
+        }
+
+        foreach ($node as $name => $child) {
+            // Rows carry cell values, never blocks.
+            if ($name === 'rows' || !is_array($child)) {
+                continue;
+            }
+
+            $this->collectTableKeys($child, $where . '.' . $name, $seen);
         }
     }
 }

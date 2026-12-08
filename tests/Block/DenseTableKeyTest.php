@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Block;
 
 use InvalidArgumentException;
+use Middag\Ui\Block\BlockBuilder;
 use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Page\PageBuilder;
+use Middag\Ui\Page\Tab;
 use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Table\CrudBuilder;
 use Opis\JsonSchema\Validator;
@@ -170,6 +172,70 @@ final class DenseTableKeyTest extends TestCase
         yield 'leading digit' => ['2fa', 't_2fa'];
 
         yield 'reserved' => ['page', 't_page'];
+    }
+
+    #[Test]
+    public function aTableInsideTabsCannotShareTheKeyOfATableAtTheTop(): void
+    {
+        $page = PageBuilder::page('helpdesk.index')
+            ->region('content', [
+                new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table()),
+                BlockBuilder::tabs('views', [new Tab('open', 'Open', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table())])]),
+            ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('share the key "tickets"');
+
+        $page->build();
+    }
+
+    #[Test]
+    public function twoTablesInTwoTabsCannotShareAKey(): void
+    {
+        $page = PageBuilder::page('helpdesk.index')
+            ->region('content', [
+                BlockBuilder::tabs('views', [
+                    new Tab('open', 'Open', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table())]),
+                    new Tab('closed', 'Closed', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table())]),
+                ]),
+            ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('share the key "tickets"');
+
+        $page->build();
+    }
+
+    #[Test]
+    public function tablesInTabsWithTheirOwnKeysBuild(): void
+    {
+        $contract = PageBuilder::page('helpdesk.index')
+            ->region('content', [
+                new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table()),
+                BlockBuilder::tabs('views', [
+                    new Tab('open', 'Open', [new BlockDescriptor(type: 'dense_table', key: 'open_tickets', data: self::table())]),
+                    new Tab('closed', 'Closed', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table(), meta: ['clientSide' => true])]),
+                ]),
+            ])
+            ->build();
+
+        self::assertCount(2, $contract->layout->regions['content']);
+    }
+
+    #[Test]
+    public function aCrudPageNeedsASlug(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        CrudBuilder::for(self::class, '');
+    }
+
+    #[Test]
+    public function aTableKeyNeedsASlug(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        CrudBuilder::tableKey('');
     }
 
     /**
