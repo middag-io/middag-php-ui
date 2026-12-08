@@ -1,1 +1,12 @@
-{}
+{
+  "v2.0.0-rc.8": [
+    {
+      "break": "allOf-tightened #/$defs/BlockDescriptor/allOf/13",
+      "reason": "UI-004: a server-mode dense_table names its query parameters after its key, so the key must match ^[a-z][a-z0-9_]*$ and may not be a query parameter a host reads. A tightening of the contract while the family is in release candidates."
+    },
+    {
+      "break": "constraint-tightened #/$defs/DenseTableFilterDef/properties/key/pattern",
+      "reason": "UI-004: a dense_table filter field is the last segment of <key>[filter][<field>], so it must match ^[A-Za-z0-9_]+$. A tightening of the contract while the family is in release candidates."
+    }
+  ]
+}

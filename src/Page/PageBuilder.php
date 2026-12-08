@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Action\Contract\ActionInterface;
+use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\EditablePanel\Contract\EditablePanelDescriptorInterface;
@@ -380,9 +381,15 @@ class PageBuilder implements PageBuilderInterface
     /**
      * Build the PageContract, including the `help` and `inspector` set on
      * this builder.
+     *
+     * @throws InvalidArgumentException when two server-mode `dense_table` blocks
+     *                                  of the page share a key: they would share
+     *                                  their query parameters (UI-004)
      */
     public function build(): PageContract
     {
+        $this->assertDistinctTableKeys();
+
         return new PageContract(
             shell: $this->shell,
             page: new PageMeta(
@@ -437,5 +444,28 @@ class PageBuilder implements PageBuilderInterface
         }
 
         return $props;
+    }
+
+    /**
+     * Two server-mode tables of one page with one key would read and write
+     * the same `<key>[...]` query parameters (UI-004).
+     */
+    private function assertDistinctTableKeys(): void
+    {
+        $seen = [];
+
+        foreach ($this->regions as $region => $blocks) {
+            foreach ($blocks as $block) {
+                if (!$block instanceof BlockDescriptor || !$block->isServerModeTable()) {
+                    continue;
+                }
+
+                if (isset($seen[$block->key])) {
+                    throw new InvalidArgumentException(sprintf('Two server-mode dense_table blocks of page "%s" share the key "%s" (regions "%s" and "%s"); each needs its own, since the key names its query parameters (UI-004).', $this->key, $block->key, $seen[$block->key], $region));
+                }
+
+                $seen[$block->key] = $region;
+            }
+        }
     }
 }

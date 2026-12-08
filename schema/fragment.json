@@ -536,6 +536,56 @@
                             }
                         }
                     }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "dense_table"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ],
+                        "not": {
+                            "properties": {
+                                "meta": {
+                                    "properties": {
+                                        "clientSide": {
+                                            "const": true
+                                        }
+                                    },
+                                    "required": [
+                                        "clientSide"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "meta"
+                            ]
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "key": {
+                                "pattern": "^[a-z][a-z0-9_]*$",
+                                "not": {
+                                    "enum": [
+                                        "p",
+                                        "page",
+                                        "paged",
+                                        "s",
+                                        "search",
+                                        "order",
+                                        "orderby",
+                                        "route",
+                                        "id"
+                                    ],
+                                    "x-enum-policy": "control"
+                                }
+                            }
+                        }
+                    }
                 }
             ],
             "additionalProperties": false
@@ -2998,7 +3048,8 @@
             ],
             "properties": {
                 "key": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_]+$"
                 },
                 "label": {
                     "type": "string"

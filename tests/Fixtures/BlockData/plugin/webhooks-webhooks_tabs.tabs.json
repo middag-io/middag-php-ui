@@ -3,6 +3,7 @@
     "source": "host plugin, webhooks area, block webhooks_tabs.tabs (reconstructed from the producer code; sample values)",
     "expect": "divergent",
     "divergence": [
+        "/tabs/0/blocks/0/key [pattern] The string should match pattern: ^[a-z][a-z0-9_]*$",
         "/tabs/1/blocks/0/data [additionalProperties] Additional object properties are not allowed: search"
     ],
     "data": {

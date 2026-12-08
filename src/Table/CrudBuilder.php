@@ -437,6 +437,25 @@ class CrudBuilder implements CrudBuilderInterface
     }
 
     /**
+     * The key of the table: the slug as a query parameter name (UI-004).
+     * Every character outside `[a-z0-9_]` becomes `_`, and a key that does
+     * not start with a letter gets the prefix `t_`; a reserved host parameter
+     * also gets the prefix. The slug itself stays in the page id and the URLs.
+     *
+     * @api
+     */
+    public static function tableKey(string $slug): string
+    {
+        $key = (string) preg_replace('/[^a-z0-9_]/', '_', strtolower($slug));
+
+        if (preg_match('/^[a-z]/', $key) !== 1 || in_array($key, BlockDescriptor::RESERVED_TABLE_KEYS, true)) {
+            $key = 't_' . $key;
+        }
+
+        return $key;
+    }
+
+    /**
      * Resolve the default page title for a CRUD action.
      *
      * index → plural noun; show → singular noun; create/edit → the verb intent
@@ -590,7 +609,7 @@ class CrudBuilder implements CrudBuilderInterface
             ->layout($this->customLayout ?? 'stack')
             ->actions($pageActions)
             ->region('content', [
-                new BlockDescriptor(type: 'dense_table', key: $this->slug . '.table', data: $tableData),
+                new BlockDescriptor(type: 'dense_table', key: self::tableKey($this->slug), data: $tableData),
             ]);
     }
 
