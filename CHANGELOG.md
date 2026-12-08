@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0-rc.9](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.8...v2.0.0-rc.9) (2026-12-08)
+
+
+### Features
+
+* keep a server-mode dense_table key fit to name its query parameters ([66747a8](https://github.com/middag-io/middag-php-ui/commit/66747a8817f41c480e42ef8e9292f670d2d97fc9))
+
+
+### Bug Fixes
+
+* refuse a shared table key anywhere in the page tree and an empty CRUD slug ([ff91072](https://github.com/middag-io/middag-php-ui/commit/ff910728ea56287d16752cacae787d9f8cafc3dc))
+
+
+### Documentation
+
+* state the table query parameters and accept UI-004 ([4e3da0b](https://github.com/middag-io/middag-php-ui/commit/4e3da0b8dcc185e1159a2638b43f07bbb5fce592))
+
 ## [2.0.0-rc.8](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.7...v2.0.0-rc.8) (2026-12-04)
 
 
