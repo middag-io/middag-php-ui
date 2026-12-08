@@ -65,6 +65,6 @@ A rename per host (`hd_page` on WordPress, `page` elsewhere) would need host con
 
 - Hosts need no configuration and adapters no translation: WordPress keeps `page` for its screen, and the front query vars are never written by a table.
 - Two tables on one page keep separate state.
-- A server reader changes from `$request->query->get('page')` to `$request->query->all('<key>')['page'] ?? 1`. This is a breaking change for any consumer that reads the old names. The library family is still in release candidates, so it ships in the next `rc` of `middag-io/ui` with the matching `@middag-io/react` minor, and `UPGRADING.md` names the change.
+- A server reader changes from `$request->query->get('page')` to `$request->query->all('<key>')['page'] ?? 1`. This is a breaking change for any consumer that reads the old names. The library family is still in release candidates, so it ships in the next `rc` of `middag-io/ui` with the matching `@middag-io/react` minor, and the release notes and the Consumer impact of its pull request name the change.
 - URLs saved with the old names stop restoring their table state.
 - A block key that is not a valid name in server mode is refused by the schema instead of producing a URL the server cannot read back.
