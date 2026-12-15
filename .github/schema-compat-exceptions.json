@@ -1,1 +1,52 @@
-{}
+{
+  "v2.0.0-rc.9": [
+    {
+      "break": "const-changed #/$defs/ActionTarget/oneOf/1/properties/kind",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "property-removed #/$defs/ActionTarget/oneOf/1/properties/route",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "property-removed #/$defs/ActionTarget/oneOf/1/properties/params",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "newly-required #/$defs/ActionTarget/oneOf/1/required/endpoint",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "newly-required #/$defs/ActionTarget/oneOf/1/required/method",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "const-changed #/$defs/ActionTarget/oneOf/2/properties/kind",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "property-removed #/$defs/ActionTarget/oneOf/2/properties/endpoint",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "property-removed #/$defs/ActionTarget/oneOf/2/properties/method",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "const-changed #/$defs/ActionTarget/oneOf/3/properties/kind",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "newly-required #/$defs/ActionTarget/oneOf/3/required/blocks",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "oneOf-removed #/$defs/ActionTarget/oneOf/4",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route` — o cliente não tem a tabela de rotas do host e o clique chegava em `router.visit(\"\")` (middag-io/middag-react#217) —, então nenhum payload que o schema antigo aceitava deixa de validar. Este break é só o deslocamento dos índices do `oneOf` depois da remoção do branch `route`."
+    },
+    {
+      "break": "enum-value-removed #/$defs/ActionTargetKind/enum/\"route\"",
+      "reason": "UI: o kind `route` sai do fio. O host resolve a rota para URL enquanto monta a página, com o gerador que a navegação já usa, então o alvo viaja como `link`. Nenhum produtor emitiu `route`, então nenhum payload que o schema antigo aceitava deixa de validar. Quebra de contrato antes da 2.0.0, dentro da janela."
+    }
+  ]
+}
