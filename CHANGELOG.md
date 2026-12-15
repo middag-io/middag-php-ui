@@ -15,7 +15,6 @@
 
 ### Bug Fixes
 
-* **schema:** say what {id} means in the entities map ([918a4b4](https://github.com/middag-io/middag-php-ui/commit/918a4b4482af65e9a3866c25dfa5e85843f13ade))
 * **schema:** say what {id} means in the entities map ([b245c37](https://github.com/middag-io/middag-php-ui/commit/b245c37a3ba4f26195b6b36d3199714916ed138f))
 * **table:** emit CrudBuilder filters in the dense_table filter shape ([9e42ae9](https://github.com/middag-io/middag-php-ui/commit/9e42ae9786b6b8918778e22d004580e89e7dd448))
 * **table:** emit CrudBuilder filters in the dense_table filter shape ([e37ae95](https://github.com/middag-io/middag-php-ui/commit/e37ae959dd6ebe5c48634596927cfb1c73484f3c)), closes [#169](https://github.com/middag-io/middag-php-ui/issues/169)
