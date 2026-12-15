@@ -428,9 +428,69 @@ final class CrudBuilderTest extends TestCase
         $data = $crud->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
 
         self::assertArrayHasKey('filters', $data);
-        self::assertCount(1, $data['filters']);
-        self::assertSame('status', $data['filters'][0]['key']);
-        self::assertSame('select', $data['filters'][0]['type']);
+        self::assertCount(1, $data['filters']['available']);
+        self::assertSame('status', $data['filters']['available'][0]['key']);
+        self::assertSame('select', $data['filters']['available'][0]['type']);
+        self::assertSame([], $data['filters']['applied']);
+    }
+
+    #[Test]
+    public function testAppliedFiltersComeFromTheBuildData(): void
+    {
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select, options: [['value' => 'open', 'label' => 'Open']]),
+            new FilterDefinition(key: 'period', label: 'Period', type: FilterType::DateRange, placeholder: 'Any'),
+        ])->build('index', ['filters' => ['status' => ['open', 'paid'], 'period' => '2026-12']])
+            ->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame(['status' => ['open', 'paid'], 'period' => '2026-12'], $data['filters']['applied']);
+        self::assertArrayNotHasKey('placeholder', $data['filters']['available'][1]);
+    }
+
+    #[Test]
+    public function testAFilterTypeADenseTableDoesNotTakeIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('a dense_table filter is select or date_range');
+
+        CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'q', label: 'Search', type: FilterType::Text),
+        ]);
+    }
+
+    #[Test]
+    public function testAppliedValuesFromTheRequestAreFilteredNotRefused(): void
+    {
+        // Query data the user controls: unknown keys, int keys and values of
+        // the wrong shape are dropped, never a 500.
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select),
+            new FilterDefinition(key: 'period', label: 'Period', type: FilterType::DateRange),
+        ])->build('index', ['filters' => ['status' => ['x' => '1'], 'period' => 3, 0 => 'open', 'other' => 'y']])
+            ->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame([], $data['filters']['applied']);
+    }
+
+    #[Test]
+    public function testATranslatableFilterLabelIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('plain string');
+
+        CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: new Translatable('status', 'local_x'), type: FilterType::Select),
+        ]);
+    }
+
+    #[Test]
+    public function testScalarOptionValuesAreWrittenAsStringsInAList(): void
+    {
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select, options: [3 => ['value' => 7, 'label' => 'Paid']]),
+        ])->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame([['value' => '7', 'label' => 'Paid']], $data['filters']['available'][0]['options']);
     }
 
     #[Test]

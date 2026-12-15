@@ -25,6 +25,7 @@ use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\ColumnVariant;
+use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\ValueFormat;
 use Middag\Ui\Shared\UrlSchemeGuard;
@@ -258,10 +259,36 @@ class CrudBuilder implements CrudBuilderInterface
     /**
      * Set the filter controls for the index table.
      *
+     * The index table is a `dense_table`, whose filters are `select` or
+     * `date_range` (the `multiselect` type has no `FilterType` case): a
+     * filter of another type is refused here, because the block's schema and
+     * the client refuse it. Its label and its option labels are plain strings
+     * and its option values scalars (written as strings); a filter's
+     * `placeholder` and `default` are not part of the dense_table shape and
+     * are left out.
+     *
      * @param FilterDefinition[] $filters
+     *
+     * @throws InvalidArgumentException when a filter's type, label or options are not ones a dense_table takes
      */
     public function filters(array $filters): static
     {
+        foreach ($filters as $filter) {
+            if (!\in_array($filter->type, [FilterType::Select, FilterType::DateRange], true)) {
+                throw new InvalidArgumentException(\sprintf('The filter "%s" has type "%s"; a dense_table filter is select or date_range.', $filter->key, $filter->type->value));
+            }
+
+            if (!\is_string($filter->label)) {
+                throw new InvalidArgumentException(\sprintf('The filter "%s" has a Translatable label; a dense_table filter label is a plain string.', $filter->key));
+            }
+
+            foreach ($filter->options as $option) {
+                if (!\is_string($option['label']) || !\is_scalar($option['value'])) {
+                    throw new InvalidArgumentException(\sprintf('An option of the filter "%s" has a non-string label or a non-scalar value; a dense_table filter option is a string value and a string label.', $filter->key));
+                }
+            }
+        }
+
         $this->filtersList = $filters;
 
         return $this;
@@ -396,13 +423,14 @@ class CrudBuilder implements CrudBuilderInterface
      * Build PageContract for the given CRUD action.
      *
      * The accepted `$data` keys depend on `$action` (extra keys are ignored):
-     *   - index:        `rows` (list<array>), `pagination` (Pagination|array)
+     *   - index:        `rows` (list<array>), `pagination` (Pagination|array), `sort`, and
+     *                   `filters`: the applied filter values the caller read from the table's block key
      *   - create:       `schema`, `values`, `errors` (all array)
      *   - edit:         `id` (int|string), `schema`, `values`, `errors` (array)
      *   - show:         `detail` (array), `activity` (array)
      *
-     * @param string                                                                                                                                                                                                                                                                                                                      $action One of: index, create, edit, show
-     * @param array{rows?: list<array<string, mixed>>, pagination?: array<string, mixed>|Pagination, sort?: array{column: string, direction: 'asc'|'desc'}, id?: int|string, schema?: array<string, mixed>, values?: array<string, mixed>, errors?: array<string, mixed>, detail?: array<string, mixed>, activity?: array<string, mixed>} $data   Context data keyed by action (see above)
+     * @param string                                                                                                                                                                                                                                                                                                                                                                    $action One of: index, create, edit, show
+     * @param array{rows?: list<array<string, mixed>>, pagination?: array<string, mixed>|Pagination, sort?: array{column: string, direction: 'asc'|'desc'}, filters?: array<string, list<string>|string>, id?: int|string, schema?: array<string, mixed>, values?: array<string, mixed>, errors?: array<string, mixed>, detail?: array<string, mixed>, activity?: array<string, mixed>} $data   Context data keyed by action (see above)
      */
     public function build(string $action = 'index', array $data = []): PageContract
     {
@@ -461,6 +489,64 @@ class CrudBuilder implements CrudBuilderInterface
         }
 
         return $key;
+    }
+
+    /**
+     * A filter definition in the dense_table filter shape: key, label, type
+     * and options (each a string value and a string label, as a list);
+     * `placeholder` and `default` are not part of it. {@see self::filters()}
+     * already refused anything else.
+     *
+     * @return array<string, mixed>
+     */
+    private static function denseTableFilter(FilterDefinition $filter): array
+    {
+        $payload = ['key' => $filter->key, 'label' => (string) $filter->label, 'type' => $filter->type->value];
+
+        $options = [];
+
+        foreach ($filter->options as $option) {
+            $value = $option['value'];
+            $options[] = [
+                'value' => \is_scalar($value) ? (string) $value : '',
+                'label' => \is_string($option['label']) ? $option['label'] : '',
+            ];
+        }
+
+        if ($options !== []) {
+            $payload['options'] = $options;
+        }
+
+        return $payload;
+    }
+
+    /**
+     * The applied filter values, read from request data the user controls
+     * (UI-004): only the keys of the configured filters are kept, each with a
+     * string or a list of strings; anything else is dropped, never refused.
+     * An empty map is `[]`, as the schema takes.
+     *
+     * @param array<array-key, mixed> $applied
+     * @param list<string>            $keys    the keys of the configured filters
+     *
+     * @return array<string, list<string>|string>
+     */
+    private static function appliedFilters(array $applied, array $keys): array
+    {
+        $values = [];
+
+        foreach ($keys as $key) {
+            $value = $applied[$key] ?? null;
+
+            if (\is_string($value)) {
+                $values[$key] = $value;
+            } elseif (\is_array($value) && array_is_list($value) && array_filter($value, static fn (mixed $item): bool => !\is_string($item)) === []) {
+                // @var list<string> $value
+                $values[$key] = $value;
+            }
+        }
+
+        return $values;
     }
 
     /**
@@ -611,6 +697,19 @@ class CrudBuilder implements CrudBuilderInterface
             ],
             $this->rowHref !== null ? ['rowHref' => $this->rowHref] : [],
         );
+
+        // The dense_table filter shape: the definitions under `available` and
+        // the current values, read by the caller from the block key, under
+        // `applied` (UI-004). TableConfig keeps its own list shape.
+        if ($this->filtersList !== []) {
+            $tableData['filters'] = [
+                'available' => array_map(self::denseTableFilter(...), $this->filtersList),
+                'applied' => self::appliedFilters(
+                    \is_array($data['filters'] ?? null) ? $data['filters'] : [],
+                    array_map(static fn (FilterDefinition $filter): string => $filter->key, $this->filtersList),
+                ),
+            ];
+        }
 
         return PageBuilder::page($this->slug . '.index')
             ->title($title)
