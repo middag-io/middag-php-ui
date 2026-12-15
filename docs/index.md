@@ -10,3 +10,4 @@ This repository keeps only the [README](../README.md), [API-STABILITY](../API-ST
 - [UI-002 — A versioned data contract, published as schema](decisions/UI-002-page-contract-composition-model.md)
 - [UI-003 — The first-party UI client is React + TypeScript + Inertia + ReUI](decisions/UI-003-first-party-client-stack.md)
 - [UI-004 — A server-mode dense_table keeps its state in the query string under its block key](decisions/UI-004-table-state-under-the-block-key.md)
+- [UI-005 — A client on another page contract reloads the page: the contract version rides in the Inertia version](decisions/UI-005-contract-version-check.md)
