@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.0.0-rc.10](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.9...v2.0.0-rc.10) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **action:** drop the route target kind, the host resolves the URL
+
+### Features
+
+* **action:** drop the route target kind, the host resolves the URL ([914be4a](https://github.com/middag-io/middag-php-ui/commit/914be4a6cec8d0f54006433f5612725fcaa90ede))
+* **routing:** name the seam that turns a route into the URL the wire carries ([8ec0e12](https://github.com/middag-io/middag-php-ui/commit/8ec0e123672a15288469f2c253c0026d46282586))
+
+
+### Bug Fixes
+
+* **schema:** say what {id} means in the entities map ([b245c37](https://github.com/middag-io/middag-php-ui/commit/b245c37a3ba4f26195b6b36d3199714916ed138f))
+* **table:** emit CrudBuilder filters in the dense_table filter shape ([9e42ae9](https://github.com/middag-io/middag-php-ui/commit/9e42ae9786b6b8918778e22d004580e89e7dd448))
+* **table:** emit CrudBuilder filters in the dense_table filter shape ([e37ae95](https://github.com/middag-io/middag-php-ui/commit/e37ae959dd6ebe5c48634596927cfb1c73484f3c)), closes [#169](https://github.com/middag-io/middag-php-ui/issues/169)
+* **table:** write CRUD filters as the dense_table schema takes them ([a286b89](https://github.com/middag-io/middag-php-ui/commit/a286b894a659ebcc9f64104d64e3f754e1dae5bc))
+
 ## [2.0.0-rc.9](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.8...v2.0.0-rc.9) (2026-12-08)
 
 
