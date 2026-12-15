@@ -25,6 +25,7 @@ use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\ColumnVariant;
+use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\ValueFormat;
 use Middag\Ui\Shared\UrlSchemeGuard;
@@ -258,10 +259,23 @@ class CrudBuilder implements CrudBuilderInterface
     /**
      * Set the filter controls for the index table.
      *
+     * The index table is a `dense_table`, whose filters are `select` or
+     * `date_range` (the `multiselect` type has no `FilterType` case): a
+     * filter of another type is refused here, because the block's schema and
+     * the client refuse it.
+     *
      * @param FilterDefinition[] $filters
+     *
+     * @throws InvalidArgumentException when a filter's type is not one a dense_table takes
      */
     public function filters(array $filters): static
     {
+        foreach ($filters as $filter) {
+            if (!\in_array($filter->type, [FilterType::Select, FilterType::DateRange], true)) {
+                throw new InvalidArgumentException(\sprintf('The filter "%s" has type "%s"; a dense_table filter is select or date_range.', $filter->key, $filter->type->value));
+            }
+        }
+
         $this->filtersList = $filters;
 
         return $this;
@@ -396,13 +410,14 @@ class CrudBuilder implements CrudBuilderInterface
      * Build PageContract for the given CRUD action.
      *
      * The accepted `$data` keys depend on `$action` (extra keys are ignored):
-     *   - index:        `rows` (list<array>), `pagination` (Pagination|array)
+     *   - index:        `rows` (list<array>), `pagination` (Pagination|array), `sort`, and
+     *                   `filters`: the applied filter values the caller read from the table's block key
      *   - create:       `schema`, `values`, `errors` (all array)
      *   - edit:         `id` (int|string), `schema`, `values`, `errors` (array)
      *   - show:         `detail` (array), `activity` (array)
      *
-     * @param string                                                                                                                                                                                                                                                                                                                      $action One of: index, create, edit, show
-     * @param array{rows?: list<array<string, mixed>>, pagination?: array<string, mixed>|Pagination, sort?: array{column: string, direction: 'asc'|'desc'}, id?: int|string, schema?: array<string, mixed>, values?: array<string, mixed>, errors?: array<string, mixed>, detail?: array<string, mixed>, activity?: array<string, mixed>} $data   Context data keyed by action (see above)
+     * @param string                                                                                                                                                                                                                                                                                                                                                                    $action One of: index, create, edit, show
+     * @param array{rows?: list<array<string, mixed>>, pagination?: array<string, mixed>|Pagination, sort?: array{column: string, direction: 'asc'|'desc'}, filters?: array<string, list<string>|string>, id?: int|string, schema?: array<string, mixed>, values?: array<string, mixed>, errors?: array<string, mixed>, detail?: array<string, mixed>, activity?: array<string, mixed>} $data   Context data keyed by action (see above)
      */
     public function build(string $action = 'index', array $data = []): PageContract
     {
@@ -461,6 +476,51 @@ class CrudBuilder implements CrudBuilderInterface
         }
 
         return $key;
+    }
+
+    /**
+     * A filter definition in the dense_table filter shape: key, label, type
+     * and options; `placeholder` and `default` are not part of it.
+     *
+     * @return array<string, mixed>
+     */
+    private static function denseTableFilter(FilterDefinition $filter): array
+    {
+        return array_intersect_key($filter->jsonSerialize(), array_flip(['key', 'label', 'type', 'options']));
+    }
+
+    /**
+     * The applied filter values: each a string, or a list of strings for a
+     * filter with several values. An empty map is `[]`, as the schema takes.
+     *
+     * @param array<array-key, mixed> $applied
+     *
+     * @return array<string, list<string>|string>
+     *
+     * @throws InvalidArgumentException when a value is neither a string nor a list of strings
+     */
+    private static function appliedFilters(array $applied): array
+    {
+        $values = [];
+
+        foreach ($applied as $key => $value) {
+            if (\is_string($value)) {
+                $values[(string) $key] = $value;
+
+                continue;
+            }
+
+            if (\is_array($value) && array_is_list($value) && array_filter($value, static fn (mixed $item): bool => !\is_string($item)) === []) {
+                // @var list<string> $value
+                $values[(string) $key] = $value;
+
+                continue;
+            }
+
+            throw new InvalidArgumentException(\sprintf('The applied value of the filter "%s" is not a string or a list of strings.', (string) $key));
+        }
+
+        return $values;
     }
 
     /**
@@ -611,6 +671,16 @@ class CrudBuilder implements CrudBuilderInterface
             ],
             $this->rowHref !== null ? ['rowHref' => $this->rowHref] : [],
         );
+
+        // The dense_table filter shape: the definitions under `available` and
+        // the current values, read by the caller from the block key, under
+        // `applied` (UI-004). TableConfig keeps its own list shape.
+        if ($this->filtersList !== []) {
+            $tableData['filters'] = [
+                'available' => array_map(self::denseTableFilter(...), $this->filtersList),
+                'applied' => self::appliedFilters($data['filters'] ?? []),
+            ];
+        }
 
         return PageBuilder::page($this->slug . '.index')
             ->title($title)

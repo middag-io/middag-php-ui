@@ -18,8 +18,10 @@ use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Region\RegionBuilder;
 use Middag\Ui\Shared\Enum\ColumnVariant;
+use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Table\CrudBuilder;
+use Middag\Ui\Table\FilterDefinition;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
@@ -60,6 +62,21 @@ final class CrudBuilderRoundtripTest extends TestCase
 
         foreach ($rowActions as $action) {
             self::assertValidAgainst('Action', $action);
+        }
+    }
+
+    #[Test]
+    public function testIndexWithFiltersValidates(): void
+    {
+        foreach ([[], ['status' => 'open'], ['status' => ['open', 'paid'], 'period' => '2026-12']] as $applied) {
+            $contract = CrudBuilder::for('App\Agent', 'agents')
+                ->filters([
+                    new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select, options: [['value' => 'open', 'label' => 'Open']], placeholder: 'Any'),
+                    new FilterDefinition(key: 'period', label: 'Period', type: FilterType::DateRange),
+                ])
+                ->build('index', ['filters' => $applied]);
+
+            $this->assertValidAgainstPublishedSchema($contract);
         }
     }
 
