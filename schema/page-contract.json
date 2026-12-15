@@ -37,7 +37,8 @@
                     "type": "object",
                     "additionalProperties": {
                         "type": "string"
-                    }
+                    },
+                    "description": "Entity type to route pattern, for example {\"user\": \"/users/{id}\"}. `{id}` is the only placeholder: a client resolves an entity reference by substituting the entity id for that literal token, and leaves every other character of the pattern as it is. A pattern without `{id}` resolves to itself. Blocks that carry an entity reference (a table cell, a link) resolve it against this map."
                 },
                 "help": {
                     "type": "object",
