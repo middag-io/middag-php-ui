@@ -63,23 +63,6 @@ final class ActionTargetTest extends TestCase
     }
 
     #[Test]
-    public function testRouteMinimal(): void
-    {
-        $payload = ActionTarget::route('users.edit')->jsonSerialize();
-
-        self::assertSame(['kind' => 'route', 'route' => 'users.edit'], $payload);
-        self::assertArrayNotHasKey('params', $payload);
-    }
-
-    #[Test]
-    public function testRouteWithParams(): void
-    {
-        $payload = ActionTarget::route('users.edit', ['id' => 7])->jsonSerialize();
-
-        self::assertSame(['kind' => 'route', 'route' => 'users.edit', 'params' => ['id' => 7]], $payload);
-    }
-
-    #[Test]
     public function testRequestDefaultsToPost(): void
     {
         $target = ActionTarget::request('/users/1');
@@ -179,8 +162,6 @@ final class ActionTargetTest extends TestCase
     {
         $this->assertValidAgainst('ActionTarget', ActionTarget::link('/users/1'));
         $this->assertValidAgainst('ActionTarget', ActionTarget::link('https://x', external: true));
-        $this->assertValidAgainst('ActionTarget', ActionTarget::route('users.edit'));
-        $this->assertValidAgainst('ActionTarget', ActionTarget::route('users.edit', ['id' => 7]));
         $this->assertValidAgainst('ActionTarget', ActionTarget::request('/users/1', HttpMethod::Delete));
     }
 
@@ -188,6 +169,17 @@ final class ActionTargetTest extends TestCase
     public function testSchemaRejectsAnUnknownKind(): void
     {
         $this->assertInvalidAgainst('ActionTarget', ['kind' => 'popup', 'href' => '/x']);
+    }
+
+    /**
+     * The host resolves a named route to a URL while it builds the page, so the
+     * wire carries the URL and never the route name.
+     */
+    #[Test]
+    public function testSchemaRejectsARouteKind(): void
+    {
+        $this->assertInvalidAgainst('ActionTarget', ['kind' => 'route', 'route' => 'users.edit']);
+        $this->assertInvalidAgainst('ActionTarget', ['kind' => 'route', 'route' => 'users.edit', 'params' => ['id' => 7]]);
     }
 
     #[Test]

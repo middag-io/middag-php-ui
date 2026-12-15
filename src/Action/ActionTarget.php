@@ -26,7 +26,6 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * Where an {@see Action} goes when activated, discriminated by `kind`.
  *
  * - `link`    — a URL (`href`), optionally external.
- * - `route`   — a host-named route (`route` + `params`) resolved client-side.
  * - `request` — an HTTP mutation (`endpoint` + `method`).
  * - `panel`   — open the editable side panel for the acting row (carries no
  *               fields of its own; data resolves from the page `editablePanel`).
@@ -44,15 +43,12 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 final readonly class ActionTarget implements JsonSerializable
 {
     /**
-     * @param array<string, mixed>           $params
      * @param list<BlockDescriptorInterface> $blocks
      */
     private function __construct(
         public ActionTargetKind $kind,
         public ?string $href = null,
         public bool $external = false,
-        public ?string $route = null,
-        public array $params = [],
         public ?string $endpoint = null,
         public ?HttpMethod $method = null,
         public array $blocks = [],
@@ -70,14 +66,6 @@ final readonly class ActionTarget implements JsonSerializable
         UrlSchemeGuard::assertSafe($href, 'ActionTarget href');
 
         return new self(kind: ActionTargetKind::Link, href: $href, external: $external);
-    }
-
-    /**
-     * @param array<string, mixed> $params
-     */
-    public static function route(string $name, array $params = []): self
-    {
-        return new self(kind: ActionTargetKind::Route, route: $name, params: $params);
     }
 
     /**
@@ -128,10 +116,6 @@ final readonly class ActionTarget implements JsonSerializable
                 ['kind' => 'link', 'href' => $this->href],
                 $this->external ? ['external' => true] : [],
             ),
-            ActionTargetKind::Route => array_merge(
-                ['kind' => 'route', 'route' => $this->route],
-                $this->params !== [] ? ['params' => $this->params] : [],
-            ),
             ActionTargetKind::Request => [
                 'kind' => 'request',
                 'endpoint' => $this->endpoint,
@@ -173,17 +157,6 @@ final readonly class ActionTarget implements JsonSerializable
                         'kind' => ['const' => 'link'],
                         'href' => ['type' => 'string'],
                         'external' => ['const' => true],
-                    ],
-                    'additionalProperties' => false,
-                ],
-                // route: {kind:'route', route} (+ params map, omit-empty).
-                [
-                    'type' => 'object',
-                    'required' => ['kind', 'route'],
-                    'properties' => [
-                        'kind' => ['const' => 'route'],
-                        'route' => ['type' => 'string'],
-                        'params' => ['type' => 'object', 'additionalProperties' => true],
                     ],
                     'additionalProperties' => false,
                 ],

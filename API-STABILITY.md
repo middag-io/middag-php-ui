@@ -152,7 +152,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 **(b) Closed control enums and discriminators.** The client matches these exhaustively, or the value decides what the client does with a request. The schema rejects an unknown value instead of guessing, so adding a value is a **MAJOR** change:
 
 - `HttpMethod` (the `method` of an `ActionTarget` of kind `request`)
-- `ActionTarget.kind` (`link`, `route`, `request`, `panel`, `modal`; one schema branch per kind)
+- `ActionTarget.kind` (`link`, `request`, `panel`, `modal`; one schema branch per kind)
 - `FragmentKind` (`Fragment.kind`) and `RegionUpdateMode` (`RegionUpdate.mode`), once they leave [Provisional wire shapes](#provisional-wire-shapes)
 
 **(c) Inline enums of the schema.** These have no `$def` of their own. Each one is named here with its group and its values:
