@@ -44,7 +44,7 @@ The public surface is the set of `@api`-annotated types: the interfaces under
 each concern's `Contract/` sub-namespace (`Page/Contract/`, `Form/Contract/`,
 `Table/Contract/`, `Block/Contract/`, `Region/Contract/`, `Action/Contract/`,
 `Navigation/Contract/`, `Inspector/Contract/`, `Envelope/Contract/`,
-`EditablePanel/Contract/`), the concern builders and their value objects
+`EditablePanel/Contract/`, `Routing/Contract/`), the concern builders and their value objects
 (including `Condition\Condition` and `EditablePanel\EditablePanelDescriptor`), and the cross-cutting types under
 `Shared/`, except the two `Shared/Concerns/` traits.
 
@@ -152,7 +152,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 **(b) Closed control enums and discriminators.** The client matches these exhaustively, or the value decides what the client does with a request. The schema rejects an unknown value instead of guessing, so adding a value is a **MAJOR** change:
 
 - `HttpMethod` (the `method` of an `ActionTarget` of kind `request`)
-- `ActionTarget.kind` (`link`, `route`, `request`, `panel`, `modal`; one schema branch per kind)
+- `ActionTarget.kind` (`link`, `request`, `panel`, `modal`; one schema branch per kind)
 - `FragmentKind` (`Fragment.kind`) and `RegionUpdateMode` (`RegionUpdate.mode`), once they leave [Provisional wire shapes](#provisional-wire-shapes)
 
 **(c) Inline enums of the schema.** These have no `$def` of their own. Each one is named here with its group and its values:
@@ -378,6 +378,7 @@ registration and its discovery belong to the implementer, not to `ui`.
 | `Middag\Ui\Form\Contract\FieldInterface` | The field classes of the framework and adapter layers | A field of a form schema. `ui` ships no implementation. |
 | `Middag\Ui\Navigation\Contract\NavigationRegistryInterface` | The host adapter | Registers the navigation tree, filters it by capability and resolves the active node. `ui` ships only the tree value objects. |
 | `Middag\Ui\Action\Contract\ActionInterface` | Any consumer, for example a host-specific action that wraps `Action` | The marker for an action. An implementation must serialize to a valid wire payload. |
+| `Middag\Ui\Routing\Contract\UrlResolverInterface` | The host adapter, over the URL generator it already has | Resolves a host route name to the root-relative URL the wire carries, for the navigation tree and for an action alike. There is no `route` target kind: the client has no route table of the host. |
 
 `PageInterface` is a marker: a page class implements it by extending
 `AbstractPage`, and how a host finds, registers or routes page classes is up to

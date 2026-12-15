@@ -79,7 +79,7 @@ final class ActionTest extends TestCase
     #[Test]
     public function testOmitsOptionalsWhenDefault(): void
     {
-        $payload = (new Action(id: 'x', label: 'X', target: ActionTarget::route('x.index')))->jsonSerialize();
+        $payload = (new Action(id: 'x', label: 'X', target: ActionTarget::link('/x')))->jsonSerialize();
 
         self::assertArrayNotHasKey('icon', $payload);
         self::assertArrayNotHasKey('confirmation', $payload);

@@ -98,13 +98,6 @@ final class SchemaRoundtripTest extends TestCase
     }
 
     #[Test]
-    public function testActionTargetRoute(): void
-    {
-        $this->assertValidAgainst('ActionTarget', ActionTarget::route('x.show', ['id' => 7]));
-        $this->assertValidAgainst('ActionTarget', ActionTarget::route('x.index'));
-    }
-
-    #[Test]
     public function testActionTargetRequest(): void
     {
         $this->assertValidAgainst('ActionTarget', ActionTarget::request('/x/{id}', HttpMethod::Delete));
@@ -115,7 +108,7 @@ final class SchemaRoundtripTest extends TestCase
     #[Test]
     public function testActionMinimal(): void
     {
-        $this->assertValidAgainst('Action', new Action(id: 'a', label: 'A', target: ActionTarget::route('x.index')));
+        $this->assertValidAgainst('Action', new Action(id: 'a', label: 'A', target: ActionTarget::link('/x')));
     }
 
     #[Test]
@@ -369,7 +362,7 @@ final class SchemaRoundtripTest extends TestCase
                 title: Translatable::of('courses_title', 'local_x'),
                 subtitle: 'Manage courses',
                 breadcrumbs: [new Breadcrumb('Home', '/'), new Breadcrumb(Translatable::of('courses', 'local_x'))],
-                actions: [new Action(id: 'help', label: 'Help', target: ActionTarget::route('help.show'))],
+                actions: [new Action(id: 'help', label: 'Help', target: ActionTarget::link('/help'))],
             ),
             layout: new LayoutDescriptor(template: 'stack', regions: ['content' => [$table]], meta: ['gap' => 4]),
             notifications: [new Notification(level: NotificationLevel::Info, message: 'Loaded')],

@@ -16,6 +16,7 @@ use Closure;
 use InvalidArgumentException;
 use Middag\Ui\Navigation\NavigationNode;
 use Middag\Ui\Navigation\NavigationTree;
+use Middag\Ui\Routing\Contract\UrlResolverInterface;
 use Middag\Ui\Shared\Enum\Emphasis;
 use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\ValueObject\Translatable;
@@ -89,7 +90,8 @@ interface NavigationRegistryInterface
      * Key must be dot-separated: '{group}.{section}.{item}' (e.g. 'audience.segments.index').
      *
      * An item has exactly one destination: a `$route` (resolved to a URL by
-     * the host) or an external `$href`. `$href` is used as given, never
+     * the host, through {@see UrlResolverInterface})
+     * or an external `$href`. `$href` is used as given, never
      * through the host URL generator, and takes no `$routeParams`. It must be
      * an absolute URL that starts with the lowercase prefix `http://` or
      * `https://`, with a non-empty host and no whitespace or control
