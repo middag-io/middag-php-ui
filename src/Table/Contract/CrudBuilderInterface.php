@@ -18,6 +18,7 @@ use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Page\Contract\PageContractInterface;
 use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Table\FilterDefinition;
 
 /** @api */
 interface CrudBuilderInterface
@@ -54,6 +55,14 @@ interface CrudBuilderInterface
 
     public function pageActions(array $actions): static;
 
+    /**
+     * The index table's filters: `select` or `date_range` definitions with a
+     * string label, string option labels and scalar option values.
+     *
+     * @param list<FilterDefinition> $filters
+     *
+     * @throws InvalidArgumentException when a filter's type, label or options are not ones a dense_table takes
+     */
     public function filters(array $filters): static;
 
     public function searchable(bool $searchable = true): static;
@@ -91,6 +100,14 @@ interface CrudBuilderInterface
 
     public function capability(string $cap): static;
 
+    /**
+     * Build the contract of a CRUD action. For `index`, `$data` takes `rows`,
+     * `pagination`, `sort` and `filters`: the applied filter values the caller
+     * read from the table's block key (UI-004); only the keys of the
+     * configured filters with a string or a list of strings are kept.
+     *
+     * @param array<string, mixed> $data
+     */
     public function build(string $action = 'index', array $data = []): PageContractInterface;
 
     /**

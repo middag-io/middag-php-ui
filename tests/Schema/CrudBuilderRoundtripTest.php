@@ -68,10 +68,10 @@ final class CrudBuilderRoundtripTest extends TestCase
     #[Test]
     public function testIndexWithFiltersValidates(): void
     {
-        foreach ([[], ['status' => 'open'], ['status' => ['open', 'paid'], 'period' => '2026-12']] as $applied) {
+        foreach ([[], ['status' => 'open'], ['status' => ['open', 'paid'], 'period' => '2026-12'], [0 => 'open', 'status' => ['x' => 'y']]] as $applied) {
             $contract = CrudBuilder::for('App\Agent', 'agents')
                 ->filters([
-                    new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select, options: [['value' => 'open', 'label' => 'Open']], placeholder: 'Any'),
+                    new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select, options: [5 => ['value' => 3, 'label' => 'Open']], placeholder: 'Any'),
                     new FilterDefinition(key: 'period', label: 'Period', type: FilterType::DateRange),
                 ])
                 ->build('index', ['filters' => $applied]);

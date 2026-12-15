@@ -80,8 +80,14 @@ $contract = CrudBuilder::for(Invoice::class, slug: 'invoices')
     ->perPage(50)
     ->i18n(domain: 'local_app')          // titles as i18n intent; falls back to literal nouns
     ->label('Invoice', 'Invoices')        // or override the noun explicitly
-    ->build('index', ['rows' => $invoices]);
+    ->build('index', [
+        'rows' => $invoices,
+        // The applied filters, read from the table's block key (UI-004).
+        'filters' => $request->query->all(CrudBuilder::tableKey('invoices'))['filter'] ?? [],
+    ]);
 ```
+
+A CRUD filter is `select` or `date_range`, with a string label; `filters()` refuses any other type. The index table carries the filters as `{available, applied}`; an applied value that is not a known key with a string or a list of strings is dropped.
 
 Row actions take convention names or ready actions with any target, and
 `page()` hands over the underlying `PageBuilder` for anything the convention
@@ -357,7 +363,7 @@ Adding a type requires a new field class, matching renderer-side mappers, and th
 
 ## Table Builder
 
-Fluent API for producing `TableConfig` consumed by dense table blocks:
+Fluent API for producing a `TableConfig`, a table description with its filters as a plain list (`CrudBuilder` writes the `dense_table` filter shape `{available, applied}` from it):
 
 ```php
 $config = TableBuilder::make()

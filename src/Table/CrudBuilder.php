@@ -262,17 +262,30 @@ class CrudBuilder implements CrudBuilderInterface
      * The index table is a `dense_table`, whose filters are `select` or
      * `date_range` (the `multiselect` type has no `FilterType` case): a
      * filter of another type is refused here, because the block's schema and
-     * the client refuse it.
+     * the client refuse it. Its label and its option labels are plain strings
+     * and its option values scalars (written as strings); a filter's
+     * `placeholder` and `default` are not part of the dense_table shape and
+     * are left out.
      *
      * @param FilterDefinition[] $filters
      *
-     * @throws InvalidArgumentException when a filter's type is not one a dense_table takes
+     * @throws InvalidArgumentException when a filter's type, label or options are not ones a dense_table takes
      */
     public function filters(array $filters): static
     {
         foreach ($filters as $filter) {
             if (!\in_array($filter->type, [FilterType::Select, FilterType::DateRange], true)) {
                 throw new InvalidArgumentException(\sprintf('The filter "%s" has type "%s"; a dense_table filter is select or date_range.', $filter->key, $filter->type->value));
+            }
+
+            if (!\is_string($filter->label)) {
+                throw new InvalidArgumentException(\sprintf('The filter "%s" has a Translatable label; a dense_table filter label is a plain string.', $filter->key));
+            }
+
+            foreach ($filter->options as $option) {
+                if (!\is_string($option['label']) || !\is_scalar($option['value'])) {
+                    throw new InvalidArgumentException(\sprintf('An option of the filter "%s" has a non-string label or a non-scalar value; a dense_table filter option is a string value and a string label.', $filter->key));
+                }
             }
         }
 
@@ -480,44 +493,57 @@ class CrudBuilder implements CrudBuilderInterface
 
     /**
      * A filter definition in the dense_table filter shape: key, label, type
-     * and options; `placeholder` and `default` are not part of it.
+     * and options (each a string value and a string label, as a list);
+     * `placeholder` and `default` are not part of it. {@see self::filters()}
+     * already refused anything else.
      *
      * @return array<string, mixed>
      */
     private static function denseTableFilter(FilterDefinition $filter): array
     {
-        return array_intersect_key($filter->jsonSerialize(), array_flip(['key', 'label', 'type', 'options']));
+        $payload = ['key' => $filter->key, 'label' => (string) $filter->label, 'type' => $filter->type->value];
+
+        $options = [];
+
+        foreach ($filter->options as $option) {
+            $value = $option['value'];
+            $options[] = [
+                'value' => \is_scalar($value) ? (string) $value : '',
+                'label' => \is_string($option['label']) ? $option['label'] : '',
+            ];
+        }
+
+        if ($options !== []) {
+            $payload['options'] = $options;
+        }
+
+        return $payload;
     }
 
     /**
-     * The applied filter values: each a string, or a list of strings for a
-     * filter with several values. An empty map is `[]`, as the schema takes.
+     * The applied filter values, read from request data the user controls
+     * (UI-004): only the keys of the configured filters are kept, each with a
+     * string or a list of strings; anything else is dropped, never refused.
+     * An empty map is `[]`, as the schema takes.
      *
      * @param array<array-key, mixed> $applied
+     * @param list<string>            $keys    the keys of the configured filters
      *
      * @return array<string, list<string>|string>
-     *
-     * @throws InvalidArgumentException when a value is neither a string nor a list of strings
      */
-    private static function appliedFilters(array $applied): array
+    private static function appliedFilters(array $applied, array $keys): array
     {
         $values = [];
 
-        foreach ($applied as $key => $value) {
+        foreach ($keys as $key) {
+            $value = $applied[$key] ?? null;
+
             if (\is_string($value)) {
-                $values[(string) $key] = $value;
-
-                continue;
-            }
-
-            if (\is_array($value) && array_is_list($value) && array_filter($value, static fn (mixed $item): bool => !\is_string($item)) === []) {
+                $values[$key] = $value;
+            } elseif (\is_array($value) && array_is_list($value) && array_filter($value, static fn (mixed $item): bool => !\is_string($item)) === []) {
                 // @var list<string> $value
-                $values[(string) $key] = $value;
-
-                continue;
+                $values[$key] = $value;
             }
-
-            throw new InvalidArgumentException(\sprintf('The applied value of the filter "%s" is not a string or a list of strings.', (string) $key));
         }
 
         return $values;
@@ -678,7 +704,10 @@ class CrudBuilder implements CrudBuilderInterface
         if ($this->filtersList !== []) {
             $tableData['filters'] = [
                 'available' => array_map(self::denseTableFilter(...), $this->filtersList),
-                'applied' => self::appliedFilters($data['filters'] ?? []),
+                'applied' => self::appliedFilters(
+                    \is_array($data['filters'] ?? null) ? $data['filters'] : [],
+                    array_map(static fn (FilterDefinition $filter): string => $filter->key, $this->filtersList),
+                ),
             ];
         }
 

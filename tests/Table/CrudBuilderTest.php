@@ -459,13 +459,38 @@ final class CrudBuilderTest extends TestCase
     }
 
     #[Test]
-    public function testAnAppliedValueThatIsNotAStringOrAListIsRefused(): void
+    public function testAppliedValuesFromTheRequestAreFilteredNotRefused(): void
+    {
+        // Query data the user controls: unknown keys, int keys and values of
+        // the wrong shape are dropped, never a 500.
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select),
+            new FilterDefinition(key: 'period', label: 'Period', type: FilterType::DateRange),
+        ])->build('index', ['filters' => ['status' => ['x' => '1'], 'period' => 3, 0 => 'open', 'other' => 'y']])
+            ->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame([], $data['filters']['applied']);
+    }
+
+    #[Test]
+    public function testATranslatableFilterLabelIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('plain string');
 
         CrudBuilder::for('App\Entity\Invoice')->filters([
-            new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select),
-        ])->build('index', ['filters' => ['status' => 3]]);
+            new FilterDefinition(key: 'status', label: new Translatable('status', 'local_x'), type: FilterType::Select),
+        ]);
+    }
+
+    #[Test]
+    public function testScalarOptionValuesAreWrittenAsStringsInAList(): void
+    {
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: 'Status', type: FilterType::Select, options: [3 => ['value' => 7, 'label' => 'Paid']]),
+        ])->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame([['value' => '7', 'label' => 'Paid']], $data['filters']['available'][0]['options']);
     }
 
     #[Test]
