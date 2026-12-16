@@ -158,7 +158,7 @@ PageBuilder::page('orders.show')
 
 ## Page Props
 
-A page response carries the contract plus the page-level settings that travel next to it: `contract`, `overlay`, `help`, `inspector` and `editablePanel`. `toProps()` builds them, and `schema/page-props.json` publishes their shape (root `PageProps`). The open-source client renders `overlay`. It exports the editable panel components, but none of its shells mounts them, so `editablePanel` is rendered by a shell that does. `help` and `inspector` are the open layer that carries data to a commercial client (both also travel inside the contract). The root is open, so a host can merge its own props into the same object.
+A page response carries the contract plus the page-level settings that travel next to it: `contract`, `overlay`, `help`, `inspector` and `editablePanel`. `toProps()` builds them, and `schema/page-props.json` publishes their shape (root `PageProps`). The open-source client renders `overlay`, and its `BasicShell` mounts the editable panel from this prop when the page carries one. An `ActionTarget::panel()` that carries its own `endpoint` replaces this descriptor for that opening, so a page whose panel actions carry their URLs needs no `editablePanel` at all. The record such an action opens is its own `entity`, then the identity of the surface that drew it (a table row, a card), and otherwise none: a panel with no record is a fixed resource, such as a create form, and its URLs must not carry `{id}`. `help` and `inspector` are the open layer that carries data to a commercial client (both also travel inside the contract). The root is open, so a host can merge its own props into the same object.
 
 ```php
 return $this->inertia('Page', PageBuilder::page('orders.create')
