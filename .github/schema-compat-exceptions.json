@@ -1,1 +1,8 @@
-{}
+{
+  "v2.0.0-rc.10": [
+    {
+      "break": "enum-value-removed #/$defs/NotificationLevel/enum/\"error\"",
+      "reason": "UI: o nível `error` de `NotificationLevel` passa a se chamar `danger` antes do corte da 2.0.0 (middag-io/middag-php-ui#172), a mesma palavra das intenções de ação e dos tons. Quebra aceita na janela da 2.0.0, junto com o cliente (middag-io/middag-react#229)."
+    }
+  ]
+}
