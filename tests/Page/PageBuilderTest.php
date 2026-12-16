@@ -56,7 +56,7 @@ final class PageBuilderTest extends TestCase
         self::assertSame('success', $payload['notifications'][0]['level']);
         self::assertSame('info', $payload['notifications'][1]['level']);
         self::assertSame('warning', $payload['notifications'][2]['level']);
-        self::assertSame('error', $payload['notifications'][3]['level']);
+        self::assertSame('danger', $payload['notifications'][3]['level']);
         self::assertSame('Oops', $payload['notifications'][3]['title']);
     }
 

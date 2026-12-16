@@ -17,6 +17,9 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 /**
  * Severity level of a user-facing notification (flash / toast).
  *
+ * The most severe level is `danger`, the word the action intents and the
+ * tones use for the same meaning; there is no `error` level.
+ *
  * @api
  */
 enum NotificationLevel: string
@@ -29,5 +32,5 @@ enum NotificationLevel: string
 
     case Warning = 'warning';
 
-    case Error = 'error';
+    case Danger = 'danger';
 }

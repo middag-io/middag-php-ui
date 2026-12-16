@@ -52,7 +52,7 @@ final class ActionResultTest extends TestCase
     {
         $payload = (new ActionResult(
             success: false,
-            notifications: [new Notification(NotificationLevel::Error, 'Failed')],
+            notifications: [new Notification(NotificationLevel::Danger, 'Failed')],
             redirect: '/back',
             refreshBlocks: ['table'],
             errors: ['name' => 'Required'],
@@ -60,7 +60,7 @@ final class ActionResultTest extends TestCase
 
         self::assertFalse($payload['success']);
         self::assertCount(1, $payload['notifications']);
-        self::assertSame('error', $payload['notifications'][0]['level']);
+        self::assertSame('danger', $payload['notifications'][0]['level']);
         self::assertSame('/back', $payload['redirect']);
         self::assertSame(['table'], $payload['refreshBlocks']);
         self::assertEquals((object) ['name' => 'Required'], $payload['errors']);
@@ -129,7 +129,7 @@ final class ActionResultTest extends TestCase
     {
         $this->assertValidAgainst('ActionResult', new ActionResult(
             success: false,
-            notifications: [new Notification(NotificationLevel::Error, 'Failed')],
+            notifications: [new Notification(NotificationLevel::Danger, 'Failed')],
             redirect: '/back',
             refreshBlocks: ['table'],
             errors: ['name' => 'Required'],

@@ -19,7 +19,7 @@ use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
  *
  * An open vocabulary: adding a value is a MINOR change (see API-STABILITY.md). The client
  * maps each value to a button style. Distinct from
- * {@see NotificationLevel} (success/info/warning/error), which classifies
+ * {@see NotificationLevel} (success/info/warning/danger), which classifies
  * feedback severity, not control emphasis.
  *
  * @api
