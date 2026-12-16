@@ -379,11 +379,11 @@ class PageBuilder implements PageBuilderInterface
     }
 
     /**
-     * Attach an error notification.
+     * Attach an error notification, at the `danger` level.
      */
     public function notifyError(string|Translatable $message, string|Translatable|null $title = null): static
     {
-        return $this->notify(new Notification(NotificationLevel::Error, $message, $title));
+        return $this->notify(new Notification(NotificationLevel::Danger, $message, $title));
     }
 
     /**

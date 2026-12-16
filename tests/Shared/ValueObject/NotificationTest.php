@@ -51,14 +51,14 @@ final class NotificationTest extends TestCase
     public function testSerializesAllFields(): void
     {
         $payload = (new Notification(
-            level: NotificationLevel::Error,
+            level: NotificationLevel::Danger,
             message: Translatable::of('failed', 'local_x'),
             title: 'Oops',
             dismissible: false,
             timeout: 5000,
         ))->jsonSerialize();
 
-        self::assertSame('error', $payload['level']);
+        self::assertSame('danger', $payload['level']);
         self::assertSame(['key' => 'failed', 'domain' => 'local_x'], $payload['message']);
         self::assertSame('Oops', $payload['title']);
         self::assertFalse($payload['dismissible']);

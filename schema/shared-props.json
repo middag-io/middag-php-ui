@@ -4295,7 +4295,7 @@
                 "success",
                 "info",
                 "warning",
-                "error"
+                "danger"
             ],
             "x-enum-policy": "open"
         },

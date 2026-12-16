@@ -101,7 +101,7 @@ interface PageBuilderInterface
     public function notifyWarning(string|Translatable $message, string|Translatable|null $title = null): static;
 
     /**
-     * Attach an error notification.
+     * Attach an error notification, at the `danger` level.
      */
     public function notifyError(string|Translatable $message, string|Translatable|null $title = null): static;
 

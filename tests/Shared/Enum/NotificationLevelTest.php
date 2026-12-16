@@ -28,13 +28,19 @@ final class NotificationLevelTest extends TestCase
     {
         $values = array_column(NotificationLevel::cases(), 'value');
 
-        self::assertSame(['success', 'info', 'warning', 'error'], $values);
+        self::assertSame(['success', 'info', 'warning', 'danger'], $values);
     }
 
     #[Test]
     public function canBeCreatedFromString(): void
     {
-        self::assertSame(NotificationLevel::Error, NotificationLevel::from('error'));
+        self::assertSame(NotificationLevel::Danger, NotificationLevel::from('danger'));
         self::assertNull(NotificationLevel::tryFrom('nope'));
+    }
+
+    #[Test]
+    public function theDangerLevelReplacesError(): void
+    {
+        self::assertNull(NotificationLevel::tryFrom('error'));
     }
 }

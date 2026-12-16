@@ -214,7 +214,7 @@ final class SchemaRoundtripTest extends TestCase
     public function testNotification(): void
     {
         $this->assertValidAgainst('Notification', new Notification(
-            level: NotificationLevel::Error,
+            level: NotificationLevel::Danger,
             message: Translatable::of('failed', 'core'),
             title: 'Oops',
             timeout: 5000,
