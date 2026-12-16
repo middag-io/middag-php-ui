@@ -87,7 +87,7 @@ $contract = CrudBuilder::for(Invoice::class, slug: 'invoices')
     ]);
 ```
 
-A CRUD filter is `select` or `date_range`, with a string label; `filters()` refuses any other type. The index table carries the filters as `{available, applied}`; an applied value that is not a known key with a string or a list of strings is dropped.
+A CRUD filter is `select` or `date_range`, with a string label; `filters()` refuses any other type. The index table carries the filters as `{available, applied}`; an applied value that is not a known key with a string or a list of strings is dropped. A `select` applies one string, a `multiselect` a list of strings, and a `date_range` a positional `[from, to]` pair of calendar days (`YYYY-MM-DD`), with an empty string for an end the user left open; position is what names the end, so an open end is sent empty rather than dropped.
 
 Row actions take convention names or ready actions with any target, and
 `page()` hands over the underlying `PageBuilder` for anything the convention
@@ -336,6 +336,7 @@ This library provides contracts and value objects only — renderers live in `mi
 | `FormState`       | Immutable readonly VO. `withValues()` / `withErrors()` return a new instance. Carries `values`, `errors`, `submitted`.              |
 | `RendererOutput`  | Static factories `::html()` and `::props()` for the two render targets. `html()` carries a body a renderer downstream produced, as opaque data; no ui contract produces markup.                                                             |
 | `FileValue`       | A file field value: `url` plus optional `name`, `size`, `type`, `id` and `uploadToken`, an opaque string the host adapter maps to its pending-upload storage. |
+| `DateRangeValue`  | A `date_range` field value: `period` and `operator`, the two calendar days `startDate` and `endDate` (`YYYY-MM-DD`, never an instant), and `year`, `month`, `quarter`, `halfYear`, `rangeStart` and `rangeEnd` for the units that use them. Every key optional; an absent part is an omitted key, never `null` or `''`. It is not the shape of a `date_range` **filter**, which is a positional `[from, to]` pair. |
 
 ### Layout Primitives
 
@@ -355,7 +356,7 @@ A backed enum of field types (`Text`, `Textarea`, `Select`, `Date`,
 `Richtext`, `Time`, `Autocomplete`, `Tags`, …; a new case ships in a MINOR release) — see `src/Shared/Enum/FieldType.php`
 for the full catalogue.
 
-Contract rules that apply to every form, spelled out in [`API-STABILITY.md`](API-STABILITY.md#form-field-rules): a `pattern` is a regular expression without delimiters or flags; `FormInterface::validated()` returns only the keys the schema declares; an optional empty field is sent as `null` or omitted, never as `''`; `FieldConstraints` are hints for the client, and the server validates.
+Contract rules that apply to every form, spelled out in [`API-STABILITY.md`](API-STABILITY.md#form-field-rules): a `pattern` is a regular expression without delimiters or flags; `FormInterface::validated()` returns only the keys the schema declares; an optional empty field is sent as `null` or omitted, never as `''`; the value of a `date_range` field is a `DateRangeValue`, whose dates are calendar days; `FieldConstraints` are hints for the client, and the server validates.
 
 Adding a type requires a new field class, matching renderer-side mappers, and the client component — most of which live downstream.
 

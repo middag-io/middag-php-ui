@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Form;
 
 use InvalidArgumentException;
+use Middag\Ui\Block\BlockBuilder;
 use Middag\Ui\Form\DateRangeValue;
+use Middag\Ui\Form\FormFieldNode;
+use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -190,6 +193,48 @@ final class DateRangeValueTest extends TestCase
         $this->expectExceptionMessage('rangeStart must be {year: int, value: int}');
 
         new DateRangeValue(rangeStart: ['year' => 2026]);
+    }
+
+    #[Test]
+    public function testAFormPanelCarriesTheValueTheClientReceives(): void
+    {
+        // What the host emits: the field node plus the value under the field
+        // key. The whole block must validate against the published schema, so
+        // the shape this type produces is the one the wire takes.
+        $block = BlockBuilder::formPanel(
+            'reports',
+            '/api/reports',
+            'POST',
+            [new FormFieldNode('period', FormComponent::DateRange, ['label' => 'Period', 'operator' => 'between'])],
+            ['period' => new DateRangeValue(period: 'day', operator: 'between', startDate: '2026-12-11', endDate: '2026-12-31')],
+        );
+
+        self::assertValidAgainst('BlockDescriptor', $block);
+
+        $values = $block->jsonSerialize()['data']['values'];
+
+        self::assertSame(
+            ['period' => 'day', 'operator' => 'between', 'startDate' => '2026-12-11', 'endDate' => '2026-12-31'],
+            json_decode(json_encode($values['period']) ?: 'null', true),
+        );
+    }
+
+    #[Test]
+    public function testAFormPanelWithADatetimeInTheValueIsRefusedByTheSchema(): void
+    {
+        $block = BlockBuilder::formPanel(
+            'reports',
+            '/api/reports',
+            'POST',
+            [new FormFieldNode('period', FormComponent::DateRange, ['label' => 'Period'])],
+            [],
+        )->jsonSerialize();
+
+        $block['data']['values'] = ['period' => ['period' => 'day', 'startDate' => '2026-12-11T00:00:00Z']];
+
+        // The open `values` map cannot reject it on its own: the $def is what
+        // says the shape, which is why the value is validated against it.
+        self::assertInvalidAgainst('DateRangeValue', $block['data']['values']['period']);
     }
 
     #[Test]
