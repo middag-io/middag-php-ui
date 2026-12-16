@@ -156,7 +156,7 @@ final class FormFieldNodeTest extends TestCase
             $described[] = $component['const'] ?? implode('|', $component['enum']);
         }
 
-        self::assertSame(['duration', 'richtext|time', 'autocomplete'], $described);
+        self::assertSame(['duration', 'date_range', 'richtext|time', 'autocomplete'], $described);
     }
 
     #[Test]

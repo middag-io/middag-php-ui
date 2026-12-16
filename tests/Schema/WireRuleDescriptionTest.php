@@ -12,10 +12,13 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Schema;
 
+use Middag\Ui\Block\DenseTableBlockData;
+use Middag\Ui\Block\DenseTableFilterDef;
 use Middag\Ui\Block\FormPanelBlockData;
 use Middag\Ui\Form\Contract\FormInterface;
 use Middag\Ui\Form\FieldConstraints;
 use Middag\Ui\Form\FieldMessage;
+use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Form\FormFieldValidation;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -89,6 +92,39 @@ final class WireRuleDescriptionTest extends TestCase
     }
 
     #[Test]
+    public function dateRangeBranchDescribesTheValueAndTheOperatorPreset(): void
+    {
+        $branch = self::dateRangeBranch();
+
+        self::assertStringContainsString('Value: a DateRangeValue', $branch['description']);
+        self::assertStringContainsString('calendar days YYYY-MM-DD', $branch['description']);
+        self::assertStringContainsString('omitted key, never null and never an empty string', $branch['description']);
+        self::assertStringContainsString('props.operator is the field preset', $branch['description']);
+    }
+
+    #[Test]
+    public function dateRangePropsOperatorIsDescribedAsThePreset(): void
+    {
+        $props = self::dateRangeBranch()['properties']['props'];
+        $description = $props['allOf'][1]['properties']['operator']['description'];
+
+        self::assertStringContainsString('Preset of the field', $description);
+        self::assertStringContainsString('DateRangeValue.operator', $description);
+    }
+
+    #[Test]
+    public function theDateRangeFilterIsDescribedAsAPositionalPair(): void
+    {
+        $applied = DenseTableBlockData::jsonSchema()['properties']['filters']['anyOf'][0]['properties']['applied'];
+        $type = DenseTableFilterDef::jsonSchema()['properties']['type'];
+
+        self::assertStringContainsString('positional [from, to] pair', $applied['description']);
+        self::assertStringContainsString('empty string when the user left it open', $applied['description']);
+        self::assertStringContainsString('not a DateRangeValue', $applied['description']);
+        self::assertStringContainsString('positional [from, to] pair', $type['description']);
+    }
+
+    #[Test]
     public function formInterfaceDocblocksFixTheContractRules(): void
     {
         $interface = (string) (new ReflectionClass(FormInterface::class))->getDocComment();
@@ -96,5 +132,17 @@ final class WireRuleDescriptionTest extends TestCase
 
         self::assertStringContainsString('optional empty field is sent as null or omitted', $interface);
         self::assertStringContainsString('only the keys declared by the schema', $validated);
+    }
+
+    /** @return array<string, mixed> */
+    private static function dateRangeBranch(): array
+    {
+        foreach (FormFieldNode::jsonSchema()['oneOf'] as $branch) {
+            if (($branch['properties']['component']['const'] ?? null) === 'date_range') {
+                return $branch;
+            }
+        }
+
+        self::fail('the date_range branch is missing from FormFieldNode');
     }
 }

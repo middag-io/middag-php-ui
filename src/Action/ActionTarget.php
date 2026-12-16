@@ -15,6 +15,7 @@ namespace Middag\Ui\Action;
 use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
+use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\ActionTargetKind;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\Size;
@@ -27,8 +28,14 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * - `link`    — a URL (`href`), optionally external.
  * - `request` — an HTTP mutation (`endpoint` + `method`).
- * - `panel`   — open the editable side panel for the acting row (carries no
- *               fields of its own; data resolves from the page `editablePanel`).
+ * - `panel`   — open the editable side panel. The record it opens is, in
+ *               order, the target's own `entity`, then the identity of the
+ *               surface that drew the action (a table row key, a card id),
+ *               and otherwise none: a panel with no record is a fixed
+ *               resource, such as a create form or a settings screen, whose
+ *               URLs must not contain `{id}`. The panel's URLs come from the
+ *               target when it carries an `endpoint`, and from the page
+ *               `editablePanel` otherwise (UI-006).
  * - `modal`   — open a modal whose body is blocks. The other kinds name a
  *               destination; this one carries the content itself, so the host
  *               does not have to spend a page on something the reader only
@@ -49,11 +56,18 @@ final readonly class ActionTarget implements JsonSerializable
         public ActionTargetKind $kind,
         public ?string $href = null,
         public bool $external = false,
+        // The mutation URL of a `request` target, and the form URL of a
+        // `panel` target that carries its own source. One property: the kind
+        // decides which branch serializes it, so the two never meet on the wire.
         public ?string $endpoint = null,
         public ?HttpMethod $method = null,
         public array $blocks = [],
         public string|Translatable|null $title = null,
         public ?Size $size = null,
+        public ?string $entityType = null,
+        public int|string|null $entityId = null,
+        public ?string $submitEndpoint = null,
+        public ?HttpMethod $submitMethod = null,
     ) {}
 
     /**
@@ -79,17 +93,78 @@ final readonly class ActionTarget implements JsonSerializable
     }
 
     /**
-     * Open the editable side panel for the acting row. The panel's data source
-     * is the page-level `editablePanel` config, keyed by the row id.
+     * Open the editable side panel (UI-006).
      *
-     * `$size`, when present, prevails over the page `editablePanel` width for
-     * this action; without it the drawer uses that width.
+     * **Which record.** `$entityType` + `$entityId` name the record this panel
+     * opens, on any surface. Left out, the client takes the record from the
+     * surface that drew the action — the row key of a `dense_table` row, the
+     * `id` of a `card_grid` card — and otherwise opens the panel with no
+     * record. A row action that is about its own row leaves them out: row
+     * actions are declared once per table and each row gives its own key.
      *
-     * @param null|Size $size a size request the renderer may round to its nearest step
+     * **A panel with no record is a fixed resource**, such as the form that
+     * creates a record or a screen that is not about a record at all. Its
+     * `endpoint` and `submitEndpoint` must not contain `{id}`; the client
+     * refuses such a panel with a development diagnostic rather than send a
+     * literal `{id}`. That check is the client's: the server resolves these
+     * URLs and only it knows whether the surface supplies a record.
+     *
+     * **Where the URLs come from.** The source is all or nothing. With
+     * `$endpoint`, this opening takes `endpoint`, `submitEndpoint` and
+     * `submitMethod` from the target, and the page `editablePanel` gives only
+     * its width. Without it, the page `editablePanel` is the source, as
+     * before. Either way `$size`, when present,
+     * prevails over the page `editablePanel` width for this action, and
+     * without it the drawer uses that width.
+     *
+     * @param null|Size       $size           a size request the renderer may round to its nearest step
+     * @param null|string     $entityType     entity type of the record, the vocabulary of the page `entities` map
+     * @param null|int|string $entityId       id value of the record
+     * @param null|string     $endpoint       GET URL of this panel's form, resolved by the server
+     * @param null|string     $submitEndpoint save URL; defaults to `$endpoint`. Only with `$endpoint`
+     * @param null|HttpMethod $submitMethod   save method; defaults to POST. Only with `$endpoint`
+     *
+     * @throws InvalidArgumentException when only one of `$entityType`/`$entityId` is given, when
+     *                                  `$entityType` is empty, when `$submitEndpoint` or `$submitMethod`
+     *                                  comes without `$endpoint`, when `$submitMethod` is GET or DELETE,
+     *                                  or when a URL uses a javascript:, data: or vbscript: scheme
      */
-    public static function panel(?Size $size = null): self
-    {
-        return new self(kind: ActionTargetKind::Panel, size: $size);
+    public static function panel(
+        ?Size $size = null,
+        ?string $entityType = null,
+        int|string|null $entityId = null,
+        ?string $endpoint = null,
+        ?string $submitEndpoint = null,
+        ?HttpMethod $submitMethod = null,
+    ): self {
+        if (($entityType === null) !== ($entityId === null)) {
+            throw new InvalidArgumentException('A panel target names its record with both an entity type and an id, or with neither.');
+        }
+
+        if ($entityType !== null && trim($entityType) === '') {
+            throw new InvalidArgumentException('The entity type of a panel target cannot be empty.');
+        }
+
+        if ($endpoint === null && ($submitEndpoint !== null || $submitMethod instanceof HttpMethod)) {
+            throw new InvalidArgumentException('A panel target carries submitEndpoint or submitMethod only with its own endpoint.');
+        }
+
+        if ($submitMethod === HttpMethod::Get || $submitMethod === HttpMethod::Delete) {
+            throw new InvalidArgumentException(sprintf('A panel saves with POST, PUT or PATCH, %s given.', strtoupper($submitMethod->value)));
+        }
+
+        UrlSchemeGuard::assertSafe($endpoint, 'ActionTarget panel endpoint');
+        UrlSchemeGuard::assertSafe($submitEndpoint, 'ActionTarget panel submitEndpoint');
+
+        return new self(
+            kind: ActionTargetKind::Panel,
+            endpoint: $endpoint,
+            size: $size,
+            entityType: $entityType,
+            entityId: $entityId,
+            submitEndpoint: $submitEndpoint,
+            submitMethod: $submitMethod,
+        );
     }
 
     /**
@@ -127,6 +202,12 @@ final readonly class ActionTarget implements JsonSerializable
             ActionTargetKind::Panel => array_merge(
                 ['kind' => 'panel'],
                 $this->size instanceof Size ? ['size' => $this->size->value] : [],
+                // `entityType` and `entityId` travel together or not at all:
+                // panel() rejects one without the other, so testing one is enough.
+                $this->entityType !== null ? ['entity' => ['type' => $this->entityType, 'id' => $this->entityId]] : [],
+                $this->endpoint !== null ? ['endpoint' => $this->endpoint] : [],
+                $this->submitEndpoint !== null ? ['submitEndpoint' => $this->submitEndpoint] : [],
+                $this->submitMethod instanceof HttpMethod ? ['submitMethod' => $this->submitMethod->value] : [],
             ),
             ActionTargetKind::Modal => array_merge(
                 ['kind' => 'modal', 'blocks' => $this->blocks],
@@ -171,13 +252,34 @@ final readonly class ActionTarget implements JsonSerializable
                     ],
                     'additionalProperties' => false,
                 ],
-                // panel: {kind:'panel'} (+ size, omit-empty).
+                // panel: {kind:'panel'} (+ size/entity/endpoint/submitEndpoint/submitMethod, omit-empty).
                 [
                     'type' => 'object',
                     'required' => ['kind'],
                     'properties' => [
                         'kind' => ['const' => 'panel'],
                         'size' => ['$ref' => '#/$defs/Size'],
+                        // Inline, and deliberately not `$defs/EntityRef`: there
+                        // `id` names the row field that holds the id, here it is
+                        // the id value itself, as in `DetailPanelFieldDef.entity`.
+                        'entity' => [
+                            'type' => 'object',
+                            'description' => 'The record this panel opens. Absent: the record comes from the surface that draws the action (a table row, a card), or the panel opens with no record, as a fixed resource.',
+                            'required' => ['type', 'id'],
+                            'properties' => [
+                                'type' => ['type' => 'string'],
+                                'id' => ['type' => ['string', 'number']],
+                            ],
+                            'additionalProperties' => false,
+                        ],
+                        // The dependency of submitEndpoint and submitMethod on
+                        // endpoint is not in the schema: the ui-contracts codegen
+                        // reads only the if/then form the block discriminator
+                        // uses, so panel() enforces it, as EditablePanelDescriptor
+                        // already does for its own pair.
+                        'endpoint' => ['type' => 'string', 'description' => "GET URL of the panel's form for this action, resolved by the server. When present, endpoint, submitEndpoint and submitMethod of this target replace the page editablePanel for this opening."],
+                        'submitEndpoint' => ['type' => 'string', 'description' => 'Save URL. Defaults to endpoint. Only with endpoint.'],
+                        'submitMethod' => ['enum' => ['post', 'put', 'patch'], 'description' => 'Save method. Defaults to post. Only with endpoint.'] + EnumPolicy::inline('ActionTarget.panel.submitMethod'),
                     ],
                     'additionalProperties' => false,
                 ],

@@ -27,7 +27,9 @@ use PHPUnit\Framework\TestCase;
  * - The semantic colour key is `tone`: no property is called `appearance`
  *   (except the theme mode of `SharedTheme`) or `color` (except the free CSS
  *   colour of a `ChartSeries`).
- * - Every string value of an `enum` or a `const` is snake_case.
+ * - Every string value of an `enum` or a `const` is snake_case, except the
+ *   values the first-party client already speaks in another spelling, listed
+ *   in {@see self::NON_SNAKE_CASE_VALUES} and in API-STABILITY.md.
  * - Every key of an object on the wire is camelCase: no `properties` map declares
  *   a snake_case key (`csrfToken`, not `csrf_token`).
  * - A `width` is an exact width in pixels, only on the page-level drawers
@@ -56,6 +58,19 @@ final class VocabularyNamingTest extends TestCase
 
     /** `$def` paths whose `size` is a byte count (an integer), not a `Size`. */
     private const array BYTE_COUNT_SIZE_PATHS = ['FileValue/oneOf/1'];
+
+    /**
+     * Wire values that are not snake_case because the first-party client
+     * already speaks them that way, keyed by the `$def` path of their enum.
+     * The ui declares what the client says; renaming one is a MAJOR change in
+     * both, so the exception is documented in API-STABILITY.md rather than
+     * fixed here.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array NON_SNAKE_CASE_VALUES = [
+        'DateRangeValue/oneOf/0/properties/period' => ['half-year'],
+    ];
 
     private const string CAMEL_CASE = '/^[a-z][a-zA-Z0-9]*$/';
 
@@ -100,15 +115,28 @@ final class VocabularyNamingTest extends TestCase
     {
         $violations = [];
 
+        $excepted = [];
+
         foreach ($this->enums() as [$def, $path, $values]) {
+            $allowed = self::NON_SNAKE_CASE_VALUES[$def . $path] ?? [];
+
             foreach ($values as $value) {
-                if (is_string($value) && preg_match(self::SNAKE_CASE, $value) !== 1) {
-                    $violations[] = sprintf('%s%s: "%s" is not snake_case', $def, $path, $value);
+                if (!is_string($value) || preg_match(self::SNAKE_CASE, $value) === 1) {
+                    continue;
                 }
+
+                if (in_array($value, $allowed, true)) {
+                    $excepted[$def . $path][] = $value;
+
+                    continue;
+                }
+
+                $violations[] = sprintf('%s%s: "%s" is not snake_case', $def, $path, $value);
             }
         }
 
         self::assertSame([], $violations, implode("\n", $violations));
+        self::assertSame(self::NON_SNAKE_CASE_VALUES, $excepted, 'a non-snake_case exception no longer exists: drop it from the allowlist and API-STABILITY.md');
     }
 
     #[Test]

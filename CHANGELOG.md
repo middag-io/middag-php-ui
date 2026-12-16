@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.0.0-rc.11](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.10...v2.0.0-rc.11) (2026-12-16)
+
+
+### Features
+
+* **action:** let a panel target name its record and carry its own URLs ([5f8de1e](https://github.com/middag-io/middag-php-ui/commit/5f8de1e204a529823e2d55f4ecae394afc132412))
+* **form:** declare the date_range field value on the wire ([8a3661c](https://github.com/middag-io/middag-php-ui/commit/8a3661ca82c1e1cc4870a1e5689d7c5f7706c1f2))
+* **wire:** declare the date_range field value, and let a panel target name its record ([e879b61](https://github.com/middag-io/middag-php-ui/commit/e879b61affbbf42175488e7bc6cbc56caadb4520))
+
+
+### Documentation
+
+* **form:** document the date_range value where the field is documented ([ac28333](https://github.com/middag-io/middag-php-ui/commit/ac28333bbb6f946dc12d06a8c97edd1ad32f0c4d))
+* **readme:** correct the editable panel paragraph for the panel target ([e636512](https://github.com/middag-io/middag-php-ui/commit/e6365127af1412368eee1846ab1a1d38c1c86679))
+
 ## [2.0.0-rc.10](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.9...v2.0.0-rc.10) (2026-12-15)
 
 
