@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace Middag\Ui\Form;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use InvalidArgumentException;
 use Middag\Ui\Shared\Enum\FormComponent;
 
@@ -37,10 +36,10 @@ use Middag\Ui\Shared\Enum\FormComponent;
  */
 final class DateHintGuard
 {
-    private const string DATE_FORMAT = 'Y-m-d';
+    private const string DATE_FORMAT = CalendarDate::DATE;
 
     /** @var list<string> */
-    private const array DATETIME_FORMATS = ['Y-m-d\TH:i:s', 'Y-m-d\TH:i'];
+    private const array DATETIME_FORMATS = CalendarDate::DATE_TIME;
 
     private function __construct() {}
 
@@ -92,16 +91,12 @@ final class DateHintGuard
             return null;
         }
 
-        $value = $props[$name];
-        if (\is_string($value)) {
-            foreach ($formats as $format) {
-                $parsed = DateTimeImmutable::createFromFormat('!' . $format, $value, new DateTimeZone('UTC'));
-                // UTC has no DST gap, so every wall-clock time exists. Round-trip rejects an overflowed date such as 2026-02-30.
-                // Year 0000 is refused: the native input drops a bound outside 0001-9999.
-                if ($parsed instanceof DateTimeImmutable && $parsed->format($format) === $value && !str_starts_with($value, '0000')) {
-                    return $parsed;
-                }
-            }
+        // The parsing rule (UTC round-trip, overflowed date and year 0000 refused)
+        // lives in CalendarDate; a hint it cannot read is an error here.
+        $parsed = CalendarDate::parse($props[$name], $formats);
+
+        if ($parsed instanceof DateTimeImmutable) {
+            return $parsed;
         }
 
         throw new InvalidArgumentException(\sprintf(

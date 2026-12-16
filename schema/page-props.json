@@ -1407,6 +1407,104 @@
                 }
             ]
         },
+        "DateRangeValue": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "description": "The value of a date_range form field. Every key is optional: the client always emits period and operator, and a host may seed the value with the dates alone, which the client reads by falling back to its own defaults. An absent part is an omitted key, never null and never an empty string. The date_range filter of a dense_table is a different shape (a positional [from, to] pair), not this one.",
+                    "properties": {
+                        "period": {
+                            "enum": [
+                                "day",
+                                "month",
+                                "quarter",
+                                "half-year",
+                                "year"
+                            ],
+                            "description": "The calendar unit the selector works in. Not the field preset: that is FormFieldNode props.operator.",
+                            "x-enum-policy": "control"
+                        },
+                        "operator": {
+                            "enum": [
+                                "is",
+                                "before",
+                                "after",
+                                "between"
+                            ],
+                            "description": "How the chosen unit is read as a range, as the user set it. The field preset of the same name lives in FormFieldNode props.operator.",
+                            "x-enum-policy": "control"
+                        },
+                        "startDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}$",
+                            "description": "A calendar day (YYYY-MM-DD), year 0001 to 9999; never an instant and never a date-time. An end the user left open is an omitted key, not null and not an empty string."
+                        },
+                        "endDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}$",
+                            "description": "A calendar day (YYYY-MM-DD), year 0001 to 9999; never an instant and never a date-time. An end the user left open is an omitted key, not null and not an empty string."
+                        },
+                        "year": {
+                            "type": "integer"
+                        },
+                        "month": {
+                            "type": "integer",
+                            "description": "Zero-based index inside the year, not an ordinal: January is 0, the first quarter 0, the first half 0."
+                        },
+                        "quarter": {
+                            "type": "integer",
+                            "description": "Zero-based index inside the year, not an ordinal: January is 0, the first quarter 0, the first half 0."
+                        },
+                        "halfYear": {
+                            "type": "integer",
+                            "description": "Zero-based index inside the year, not an ordinal: January is 0, the first quarter 0, the first half 0."
+                        },
+                        "rangeStart": {
+                            "type": "object",
+                            "required": [
+                                "year",
+                                "value"
+                            ],
+                            "properties": {
+                                "year": {
+                                    "type": "integer"
+                                },
+                                "value": {
+                                    "type": "integer",
+                                    "description": "Zero-based index of the unit inside the year: January or the first quarter or the first half is 0."
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "rangeEnd": {
+                            "type": "object",
+                            "required": [
+                                "year",
+                                "value"
+                            ],
+                            "properties": {
+                                "year": {
+                                    "type": "integer"
+                                },
+                                "value": {
+                                    "type": "integer",
+                                    "description": "Zero-based index of the unit inside the year: January or the first quarter or the first half is 0."
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                {
+                    "type": "array",
+                    "maxItems": 0,
+                    "description": "An empty value, the JSON form of an empty PHP map."
+                }
+            ]
+        },
         "FieldError": {
             "oneOf": [
                 {
@@ -2246,14 +2344,16 @@
                                     "type": "object",
                                     "properties": {
                                         "operator": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "description": "Preset of the field: which operator the selector opens with. The operator the user then chose travels in the value, as DateRangeValue.operator; the two are not the same key."
                                         }
                                     }
                                 }
                             ]
                         }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Value: a DateRangeValue — period, operator and the parts of the unit picked (startDate and endDate as calendar days YYYY-MM-DD for `day`; year plus month, quarter or halfYear, or rangeStart and rangeEnd, for the other units). An absent part is an omitted key, never null and never an empty string. props.operator is the field preset, not the chosen operator."
                 },
                 {
                     "type": "object",
@@ -3041,6 +3141,7 @@
                         "multiselect",
                         "date_range"
                     ],
+                    "description": "What the filter applies: select one string, multiselect a list of strings, date_range a positional [from, to] pair of calendar days (YYYY-MM-DD) with an empty string for an end left open. The applied values live in the block data under filters.applied.",
                     "x-enum-policy": "open"
                 },
                 "options": {
@@ -3115,6 +3216,7 @@
                                     }
                                 },
                                 "applied": {
+                                    "description": "The applied value of each filter, keyed by filter key. A select filter applies one string; a multiselect applies a list of strings; a date_range applies a positional [from, to] pair of calendar days (YYYY-MM-DD), each end an empty string when the user left it open — position is what says which end it is, so an open end is never dropped from the list. Both ends empty removes the filter. A date_range filter value is not a DateRangeValue: that is the shape of a date_range form field.",
                                     "anyOf": [
                                         {
                                             "type": "object",

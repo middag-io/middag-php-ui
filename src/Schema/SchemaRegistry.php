@@ -52,6 +52,7 @@ use Middag\Ui\Block\StatusStripItem;
 use Middag\Ui\Block\TabsBlockData;
 use Middag\Ui\EditablePanel\EditablePanelDescriptor;
 use Middag\Ui\Envelope\Contract\ContractEnvelopeInterface;
+use Middag\Ui\Form\DateRangeValue;
 use Middag\Ui\Form\FieldConstraints;
 use Middag\Ui\Form\FieldError;
 use Middag\Ui\Form\FieldMessage;
@@ -189,6 +190,7 @@ final class SchemaRegistry
         'FormStep' => FormStep::class,
         'FieldConstraints' => FieldConstraints::class,
         'FileValue' => FileValue::class,
+        'DateRangeValue' => DateRangeValue::class,
         'FieldError' => FieldError::class,
         'FieldMessage' => FieldMessage::class,
         'FormErrors' => FormErrors::class,

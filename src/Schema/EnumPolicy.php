@@ -89,6 +89,8 @@ final class EnumPolicy
         'DenseTableFilterDef.type' => self::OPEN,
         'CardGridColumnDef.kind' => self::OPEN,
         'DetailPanelFieldDef.kind' => self::OPEN,
+        'DateRangeValue.period' => self::CONTROL,
+        'DateRangeValue.operator' => self::CONTROL,
     ];
 
     private function __construct() {}

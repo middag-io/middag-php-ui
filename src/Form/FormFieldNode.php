@@ -168,7 +168,11 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 // rating — base + max rating.
                 self::branch('rating', self::baseWith(['maxRating' => $int])),
                 // date_range — base + operator preset.
-                self::branch('date_range', self::baseWith(['operator' => $str])),
+                self::branch(
+                    'date_range',
+                    self::baseWith(['operator' => ['type' => 'string', 'description' => 'Preset of the field: which operator the selector opens with. The operator the user then chose travels in the value, as DateRangeValue.operator; the two are not the same key.']]),
+                    'Value: a DateRangeValue — period, operator and the parts of the unit picked (startDate and endDate as calendar days YYYY-MM-DD for `day`; year plus month, quarter or halfYear, or rangeStart and rangeEnd, for the other units). An absent part is an omitted key, never null and never an empty string. props.operator is the field preset, not the chosen operator.',
+                ),
                 // hidden — base props only.
                 self::branch('hidden', self::base()),
                 // static — base props only.
