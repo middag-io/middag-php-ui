@@ -42,6 +42,7 @@ final class DenseTableFilterDef
                 'label' => ['type' => 'string'],
                 'type' => [
                     'enum' => ['select', 'multiselect', 'date_range'],
+                    'description' => 'What the filter applies: select one string, multiselect a list of strings, date_range a positional [from, to] pair of calendar days (YYYY-MM-DD) with an empty string for an end left open. The applied values live in the block data under filters.applied.',
                     ...EnumPolicy::inline('DenseTableFilterDef.type'),
                 ],
                 'options' => [

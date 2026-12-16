@@ -62,10 +62,14 @@ interface PageBuilderInterface
     /**
      * Declare an editable side-panel (drawer) for this page.
      *
+     * The source of the panel's URLs for an `ActionTarget::panel()` that
+     * carries none of its own; one that carries an `endpoint` replaces this
+     * descriptor for that opening and takes only `$width` from it (UI-006).
+     *
      * @param string      $endpoint       GET endpoint with `{id}` placeholder
      * @param null|string $submitEndpoint Save endpoint with `{id}`; defaults to $endpoint
      * @param HttpMethod  $submitMethod   Save method (post | put | patch)
-     * @param int         $width          Panel width in pixels; a row action's `ActionTarget::panel()` size, when present, prevails over it
+     * @param int         $width          Panel width in pixels; an action's `ActionTarget::panel()` size, when present, prevails over it
      *
      * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE
      */

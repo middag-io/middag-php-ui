@@ -70,6 +70,7 @@ final class DenseTableBlockData
                                     'items' => ['$ref' => '#/$defs/DenseTableFilterDef'],
                                 ],
                                 'applied' => [
+                                    'description' => 'The applied value of each filter, keyed by filter key. A select filter applies one string; a multiselect applies a list of strings; a date_range applies a positional [from, to] pair of calendar days (YYYY-MM-DD), each end an empty string when the user left it open — position is what says which end it is, so an open end is never dropped from the list. Both ends empty removes the filter. A date_range filter value is not a DateRangeValue: that is the shape of a date_range form field.',
                                     'anyOf' => [
                                         [
                                             'type' => 'object',

@@ -21,8 +21,14 @@ use Middag\Ui\Shared\UrlSchemeGuard;
 /**
  * Editable-panel side-drawer descriptor: the GET `endpoint` (with `{id}`
  * placeholder) that returns the form to edit, the save endpoint + method, and
- * the panel width. Delivered as a page-level shared prop (like the inspector);
- * a row action with `ActionTarget::panel()` opens it for the acting row.
+ * the panel width. Delivered as a page-level shared prop (like the inspector).
+ *
+ * It is the source of the panel's URLs for an `ActionTarget::panel()` that
+ * carries none of its own; the record is the target's `entity`, then the
+ * identity of the surface that drew the action. A target that carries its own
+ * `endpoint` replaces this descriptor for that opening, which then takes only
+ * the `width` from here — and the target's `size`, when present, prevails over
+ * that width either way (UI-006).
  *
  * @api
  */

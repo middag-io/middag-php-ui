@@ -91,6 +91,181 @@ final class ActionTargetTest extends TestCase
     }
 
     #[Test]
+    public function testPanelCarriesTheRecordItOpens(): void
+    {
+        $withString = ActionTarget::panel(entityType: 'task', entityId: 'abc');
+        $withInt = ActionTarget::panel(entityType: 'task', entityId: 42);
+
+        self::assertSame(['kind' => 'panel', 'entity' => ['type' => 'task', 'id' => 'abc']], $withString->jsonSerialize());
+        self::assertSame(['kind' => 'panel', 'entity' => ['type' => 'task', 'id' => 42]], $withInt->jsonSerialize());
+        self::assertValidAgainst('ActionTarget', $withString);
+        self::assertValidAgainst('ActionTarget', $withInt);
+    }
+
+    /**
+     * The two halves of a record are one key on the wire, so neither travels
+     * alone: a type without an id would serialize an `entity` the schema
+     * rejects, and an id without a type would name nothing.
+     */
+    #[Test]
+    public function testPanelRejectsHalfOfARecord(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(entityType: 'task');
+    }
+
+    #[Test]
+    public function testPanelRejectsAnIdWithoutAType(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(entityId: 42);
+    }
+
+    #[Test]
+    public function testPanelRejectsAnEmptyEntityType(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(entityType: '  ', entityId: 42);
+    }
+
+    #[Test]
+    public function testPanelCarriesItsOwnUrls(): void
+    {
+        $endpointOnly = ActionTarget::panel(endpoint: '/tasks/new');
+        $allThree = ActionTarget::panel(
+            endpoint: '/tasks/new',
+            submitEndpoint: '/tasks',
+            submitMethod: HttpMethod::Post,
+        );
+
+        self::assertSame(['kind' => 'panel', 'endpoint' => '/tasks/new'], $endpointOnly->jsonSerialize());
+        self::assertSame([
+            'kind' => 'panel',
+            'endpoint' => '/tasks/new',
+            'submitEndpoint' => '/tasks',
+            'submitMethod' => 'post',
+        ], $allThree->jsonSerialize());
+        self::assertValidAgainst('ActionTarget', $endpointOnly);
+        self::assertValidAgainst('ActionTarget', $allThree);
+    }
+
+    /**
+     * The schema cannot say it — the ui-contracts codegen reads only the
+     * if/then form — so the value object is where the dependency lives.
+     */
+    #[Test]
+    public function testPanelRejectsASubmitEndpointWithoutAnEndpoint(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(submitEndpoint: '/tasks');
+    }
+
+    #[Test]
+    public function testPanelRejectsASubmitMethodWithoutAnEndpoint(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(submitMethod: HttpMethod::Patch);
+    }
+
+    #[Test]
+    #[DataProvider('readAndDeleteMethods')]
+    public function testPanelRejectsASubmitMethodThatDoesNotSave(HttpMethod $method): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(endpoint: '/tasks/new', submitMethod: $method);
+    }
+
+    /** @return iterable<string, array{HttpMethod}> */
+    public static function readAndDeleteMethods(): iterable
+    {
+        yield 'get' => [HttpMethod::Get];
+
+        yield 'delete' => [HttpMethod::Delete];
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testPanelRejectsAnUnsafeEndpoint(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(endpoint: $url);
+    }
+
+    #[Test]
+    #[DataProvider('unsafeUrls')]
+    public function testPanelRejectsAnUnsafeSubmitEndpoint(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        ActionTarget::panel(endpoint: '/tasks/new', submitEndpoint: $url);
+    }
+
+    #[Test]
+    public function testPanelCarriesEverythingAtOnce(): void
+    {
+        $target = ActionTarget::panel(
+            Size::Large,
+            entityType: 'task',
+            entityId: 7,
+            endpoint: '/tasks/7/edit',
+            submitEndpoint: '/tasks/7',
+            submitMethod: HttpMethod::Patch,
+        );
+
+        self::assertSame([
+            'kind' => 'panel',
+            'size' => 'lg',
+            'entity' => ['type' => 'task', 'id' => 7],
+            'endpoint' => '/tasks/7/edit',
+            'submitEndpoint' => '/tasks/7',
+            'submitMethod' => 'patch',
+        ], $target->jsonSerialize());
+        self::assertValidAgainst('ActionTarget', $target);
+    }
+
+    #[Test]
+    public function testSchemaRejectsAStrayKeyInsideAPanelRecord(): void
+    {
+        $this->assertInvalidAgainst('ActionTarget', [
+            'kind' => 'panel',
+            'entity' => ['type' => 'task', 'id' => 7, 'label' => 'Task 7'],
+        ]);
+    }
+
+    #[Test]
+    public function testSchemaRejectsAPanelRecordMissingItsId(): void
+    {
+        $this->assertInvalidAgainst('ActionTarget', ['kind' => 'panel', 'entity' => ['type' => 'task']]);
+    }
+
+    /**
+     * `$defs/EntityRef` names a row field in its `id`; here `id` is the id
+     * value. A boolean is neither, and the branch has to say so.
+     */
+    #[Test]
+    public function testSchemaRejectsAPanelRecordIdThatIsNeitherStringNorNumber(): void
+    {
+        $this->assertInvalidAgainst('ActionTarget', ['kind' => 'panel', 'entity' => ['type' => 'task', 'id' => true]]);
+    }
+
+    #[Test]
+    public function testSchemaRejectsASubmitMethodThatDoesNotSave(): void
+    {
+        $this->assertInvalidAgainst('ActionTarget', [
+            'kind' => 'panel',
+            'endpoint' => '/tasks/new',
+            'submitMethod' => 'get',
+        ]);
+    }
+
+    #[Test]
     public function testModalCarriesItsBlocks(): void
     {
         $block = new BlockDescriptor(type: 'markdown_panel', key: 'guide', data: ['content' => '# Guide']);
