@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0-rc.12](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.11...v2.0.0-rc.12) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **shared:** the `NotificationLevel` wire value `error` is now `danger`, and the PHP case `NotificationLevel::Error` is now `NotificationLevel::Danger`.
+
+### Features
+
+* **shared:** rename the NotificationLevel error case to danger ([e60dfbe](https://github.com/middag-io/middag-php-ui/commit/e60dfbef9dc9843bad25483fb8955772263feef9)), closes [#172](https://github.com/middag-io/middag-php-ui/issues/172)
+
 ## [2.0.0-rc.11](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.10...v2.0.0-rc.11) (2026-12-16)
 
 
