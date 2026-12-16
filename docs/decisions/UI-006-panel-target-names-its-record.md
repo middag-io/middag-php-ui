@@ -1,12 +1,12 @@
 ---
 title: 'A panel action names the record it opens; a panel opened without one is a fixed resource'
-status: proposed
+status: accepted
 date: 2026-12-16
 last-updated: 2026-12-16
 lang: en
 domains: [ui, frontend, wire]
 deciders: [leadership]
-decision: 'An ActionTarget of kind panel may carry entity {type, id}, the record the panel opens; the client takes the record from target.entity, then from the identity of the surface that drew the action (a table row key, a card id), and otherwise opens the panel with no record, as a fixed resource whose endpoint and submitEndpoint must not contain {id}: the client refuses such a panel with a dev diagnostic instead of sending a literal {id}. Proposed for the architect: the panel target may also carry its own server-resolved endpoint, submitEndpoint and submitMethod, which replace the page editablePanel for that opening.'
+decision: 'An ActionTarget of kind panel may carry entity {type, id}, the record the panel opens; the client takes the record from target.entity, then from the identity of the surface that drew the action (a table row key, a card id), and otherwise opens the panel with no record, as a fixed resource whose endpoint and submitEndpoint must not contain {id}: the client refuses such a panel with a dev diagnostic instead of sending a literal {id}. The panel target may also carry its own server-resolved endpoint, submitEndpoint and submitMethod, which replace the page editablePanel for that opening.'
 related: [UI-002, UI-003, UI-005]
 supersedes: []
 enforced_by:
@@ -114,7 +114,7 @@ A panel opened with no record loads and saves one fixed resource: the form that 
 - If one of them contains `{id}`, the client refuses: it does not open the panel, or does not save, and in development it logs a diagnostic that names the action, the surface and the URL. It never sends a literal `{id}`.
 - With a record, `{id}` is replaced by the record id, percent-encoded as a path segment. `{id}` stays the only placeholder of these URLs, as in the page `entities` map.
 
-### Proposed for the architect: where the panel's URLs come from
+### Where the panel's URLs come from
 
 The page has one `editablePanel` descriptor. With panels opening from any surface, one page often needs two: the page action "New" opens a fixed resource (`GET /tasks/new`, `POST /tasks`) and the row action "Edit" opens a record (`GET /tasks/{id}/edit`, `PATCH /tasks/{id}`). The fixed-resource rule forbids `{id}` on the first and needs it on the second, so one descriptor cannot serve both.
 
@@ -122,9 +122,9 @@ Three answers were weighed:
 
 1. Keep one page-level descriptor. "New" then needs a separate page and the panel serves only one of the two.
 2. A map of named descriptors (`editablePanels: {create: …, edit: …}`), and a `panel` key on the target that picks one. It keeps `{id}` templates in the page, adds a second page prop beside `editablePanel` with rules for which one wins, a lookup that can miss, and a diagnostic for the miss.
-3. The `panel` target carries its own `endpoint`, and optionally `submitEndpoint` and `submitMethod`, resolved by the server like the URL of any `link` or `request` target. ← recommended
+3. The `panel` target carries its own `endpoint`, and optionally `submitEndpoint` and `submitMethod`, resolved by the server like the URL of any `link` or `request` target. ← chosen
 
-The recommendation is the third. It is the same rule the wire already follows for `link` and `request` (the server resolves the route, the wire carries the result), so it adds no new way to name a destination. It also fixes a conflict that the `{id}` template of the page descriptor has with `UrlResolverInterface`: a host whose route declares a requirement on its `id` parameter cannot generate `/tasks/{id}/edit` with the literal token, and a row target can instead read the URL from a row field, as row `link` and `request` targets already do.
+The architect chose the third. It is the same rule the wire already follows for `link` and `request` (the server resolves the route, the wire carries the result), so it adds no new way to name a destination. It also fixes a conflict that the `{id}` template of the page descriptor has with `UrlResolverInterface`: a host whose route declares a requirement on its `id` parameter cannot generate `/tasks/{id}/edit` with the literal token, and a row target can instead read the URL from a row field, as row `link` and `request` targets already do.
 
 The shape, additive on the same branch:
 
@@ -155,5 +155,5 @@ If the architect prefers to decide this later, the decided part (the `entity`, t
 - A page action can open a create form or a settings screen from the wire alone, without the client-side inline descriptor.
 - The server says which record every `panel` action opens, so the same action never opens a different record because it moved to another surface.
 - A row action that carries an `entity` opens that record from every row. That is what the server asked for; a row action that is about its row leaves `entity` out.
-- With the recommendation, one action can carry its URLs and the next one rely on the page descriptor. The diagnostics name which source an opening used, so a mix that surprises the author shows up in development.
+- One action can carry its URLs and the next one rely on the page descriptor. The diagnostics name which source an opening used, so a mix that surprises the author shows up in development.
 - A `subject` on the block, inherited by its actions, stays open as a later additive shortcut. If it comes, the server expands it into `target.entity`, so the client rules here do not change.
