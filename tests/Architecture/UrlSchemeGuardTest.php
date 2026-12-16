@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Architecture;
 
 use InvalidArgumentException;
+use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Tests\Fixtures\UrlGuard\GuardedUrlField;
@@ -69,15 +70,41 @@ final class UrlSchemeGuardTest extends TestCase
     /** Parameters the scan probed in `src/`, so a broken scan cannot pass as an empty one. */
     private const int MINIMUM_PROBED = 14;
 
+    /**
+     * Parameters a named constructor refuses on their own, because the wire
+     * contract ties them to a companion parameter: `ActionTarget::panel()`
+     * carries a `submitEndpoint` only together with its own `endpoint`
+     * (UI-006). The scan fills every parameter but the probed one with its
+     * default, so it cannot supply the companion and the call is refused
+     * whatever URL it passes.
+     *
+     * Each one names the schema key whose {@see UrlKeyProbes} entry calls the
+     * same constructor with the companion and does put an unsafe URL through
+     * it, so the guarantee is proved there rather than dropped. A parameter
+     * listed here without that probe fails below.
+     */
+    private const array PROBED_THROUGH_A_COMPANION = [
+        ActionTarget::class . '::panel($submitEndpoint)' => 'ActionTarget.submitEndpoint',
+    ];
+
     #[Test]
     public function everyUrlParameterInSrcRejectsAnUnsafeScheme(): void
     {
         $probed = [];
         $unguarded = [];
 
+        $throughACompanion = [];
+
         foreach ($this->classesInSrc() as $class) {
             foreach ($this->probe($class) as $result) {
                 $probed[] = $result['name'];
+
+                if (isset(self::PROBED_THROUGH_A_COMPANION[$result['name']])) {
+                    $throughACompanion[] = $result['name'];
+
+                    continue;
+                }
+
                 if ($result['problem'] !== null) {
                     $unguarded[] = $result['name'] . ': ' . $result['problem'];
                 }
@@ -86,6 +113,19 @@ final class UrlSchemeGuardTest extends TestCase
 
         self::assertGreaterThanOrEqual(self::MINIMUM_PROBED, count($probed), 'the scan probed too few URL parameters: it is broken (' . implode(', ', $probed) . ')');
         self::assertSame([], $unguarded, "a URL parameter must go through Middag\\Ui\\Shared\\UrlSchemeGuard:\n" . implode("\n", $unguarded));
+
+        // The exception cannot outlive the parameter it names, and each one
+        // must still be proved by the schema-key probe it points at.
+        self::assertSame(
+            array_keys(self::PROBED_THROUGH_A_COMPANION),
+            $throughACompanion,
+            'a parameter listed in PROBED_THROUGH_A_COMPANION is no longer found by the scan: drop it from the list',
+        );
+        self::assertSame(
+            [],
+            array_values(array_diff(array_values(self::PROBED_THROUGH_A_COMPANION), array_keys(UrlKeyProbes::all()))),
+            'a parameter probed through a companion names a schema key with no probe in tests/Support/UrlKeyProbes.php',
+        );
     }
 
     #[Test]

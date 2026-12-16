@@ -175,6 +175,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `DetailPanelFieldDef.kind` | `text`, `status`, `timestamp`, `boolean`, `link`, `code`, `email` | (a) |
 | `DateRangeValue.period` | `day`, `month`, `quarter`, `half-year`, `year` | (b) |
 | `DateRangeValue.operator` | `is`, `before`, `after`, `between` | (b) |
+| `ActionTarget.panel.submitMethod` | `post`, `put`, `patch` | (b) |
 
 `FormCondition.operator` takes every value of the server-side `ConditionOperator` catalogue, so a condition built on the server keeps its operator on the client. The set grows only with `ConditionOperator`, in a MAJOR. `FormCondition.value` is a string or a list of strings, so a server value of another type is sent as a string. Its meaning depends on the operator: `equals` and `not_equals` take the string to compare with; `in` and `not_in` take a list of strings; `gt`, `gte`, `lt` and `lte` take a numeric string, and the client compares both sides as numbers; `truthy`, `falsy`, `exists` and `empty` take no operand, so the client ignores `value` and the server sends `""`; `matches` takes an ECMAScript-compatible regular expression pattern, without delimiters or flags. As on the PHP server, a field value is falsy when PHP casts it to `false` (`null`, `false`, `0`, `0.0`, `'0'`, `''` or `[]`) and truthy otherwise, and it is empty when it is `null`, `''` or `[]`.
 
@@ -215,15 +216,37 @@ These rules live in prose and in the `description` of the schema field they gove
 - `deferred`: the block's data is not part of the first response; the client renders the block in a loading state and fetches its data right after the page mounts.
 - `remember`: the client keeps the block's local UI state (such as a selected tab or an expanded row) across back and forward navigation instead of resetting it.
 
-`BlockDescriptor.meta` is an open object, but the first-party client reads three keys from it to load a block's data separately from the page:
+`BlockDescriptor.meta` is an open object, but the first-party client reads four keys from it — three to load a block's data separately from the page, and one to identify the rows of a `dense_table`:
 
 | Key | Type | What the first-party client does |
 |---|---|---|
 | `meta.lazyProp` | string | Names the page prop that carries the block's `data`. When it is set, the client renders the block from that prop instead of the embedded `data`, and fetches the prop if the first response did not carry it. |
 | `meta.whenVisible` | boolean | With `lazyProp`, fetches the prop when the block scrolls into view instead of right after the page mounts. |
 | `meta.buffer` | number | With `whenVisible`, how many pixels before the block enters the viewport the fetch starts. |
+| `meta.rowKey` | string | On a `dense_table`, the row field that holds the row id, `id` when absent. The client uses it to key the rows and as the record of a row action with an `ActionTarget` of kind `panel` that carries no `entity`. |
 
 These keys are part of the wire contract: renaming one or changing what the first-party client does with it is a MAJOR change. A new key the first-party client reads is a MINOR change.
+
+### Action targets
+
+An `ActionTarget` says where an action goes, in one of four kinds. Three of them name their destination: `link` carries an `href`, `request` carries an `endpoint` and a `method`, and `modal` carries its body as blocks. On a row surface the `href` and the `endpoint` are templates and the client fills `{field}` from the row, so the server still says which record the action is about.
+
+The `panel` kind opens the editable side drawer, and these optional keys say what it opens and where its form comes from (UI-006):
+
+| Key | Type | What the first-party client does |
+|---|---|---|
+| `entity` | `{type, id}` | The record the panel opens, on any surface. `id` is the id value, a string or a number; it is written inline and is not a `$defs/EntityRef`, whose `id` names a row field instead. |
+| `endpoint` | string | GET URL of this panel's form, resolved by the server. When it is present, this opening takes its URLs from the target instead of the page `editablePanel`. |
+| `submitEndpoint` | string | Save URL, `endpoint` when absent. Only with `endpoint`. |
+| `submitMethod` | enum | Save method, `post` when absent. Only with `endpoint`. |
+
+The record of a `panel` action is, in order: `entity`; then the identity of the surface that drew the action, the row key of a `dense_table` row (`meta.rowKey`, `id` when absent) or the `id` of a `card_grid` card; and otherwise none. A row action that is about its own row leaves `entity` out.
+
+A panel opened with no record is a **fixed resource**: the form that creates a record, or a screen that is not about a record at all. Its `endpoint` and `submitEndpoint` must not contain `{id}`, and the client refuses such a panel with a development diagnostic rather than send a literal `{id}`. With a record, `{id}` is replaced by the record id, percent-encoded as a path segment, and `{id}` stays the only placeholder of these URLs.
+
+The URL source is all or nothing. With `endpoint` on the target, the page `editablePanel` gives only its `width`; without it, the page descriptor is the source, as before; with neither, the action does nothing and logs a development diagnostic. The target's `size`, when present, prevails over that width either way. `ActionTarget::panel()` refuses a `submitEndpoint` or a `submitMethod` without an `endpoint`, and `get` or `delete` as a `submitMethod`: the schema does not express that dependency, because the `@middag-io/ui-contracts` codegen reads only the `if`/`then` form the block discriminator uses.
+
+Every key here is optional, so a client older than them strips what it does not know and behaves as before: a row action keeps its row key, and a `detail_panel` section action stays refused.
 
 ### Provisional wire shapes
 
@@ -296,7 +319,7 @@ A server-mode `dense_table` (one whose `meta.clientSide` is not `true`) keeps it
 
 ### Page props
 
-`schema/page-props.json` publishes the props of a page response, root `PageProps`: `contract` (required), `overlay`, `help`, `inspector` and `editablePanel`, as `PageBuilder::toProps()` and `CrudBuilder::toProps()` return them. `Page\PageProps` is the schema-only type behind it (no instances; `toProps()` keeps returning an array). The open-source client renders `overlay`. It exports the editable panel components, but none of its shells mounts them, so `editablePanel` is rendered by a shell that does. `help` and `inspector` are the open layer that carries data to a commercial client. The root is open (`additionalProperties: true`), so a host can merge its own props into the same object; the typed slots stay strict. `help.learnMore` is `null` when no link was given.
+`schema/page-props.json` publishes the props of a page response, root `PageProps`: `contract` (required), `overlay`, `help`, `inspector` and `editablePanel`, as `PageBuilder::toProps()` and `CrudBuilder::toProps()` return them. `Page\PageProps` is the schema-only type behind it (no instances; `toProps()` keeps returning an array). The open-source client renders `overlay`, and its `BasicShell` mounts the editable panel from this prop when the page carries one. `help` and `inspector` are the open layer that carries data to a commercial client. The root is open (`additionalProperties: true`), so a host can merge its own props into the same object; the typed slots stay strict. `help.learnMore` is `null` when no link was given.
 
 ### Page help and inspector
 

@@ -91,6 +91,7 @@ final class EnumPolicy
         'DetailPanelFieldDef.kind' => self::OPEN,
         'DateRangeValue.period' => self::CONTROL,
         'DateRangeValue.operator' => self::CONTROL,
+        'ActionTarget.panel.submitMethod' => self::CONTROL,
     ];
 
     private function __construct() {}

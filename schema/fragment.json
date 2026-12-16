@@ -97,7 +97,7 @@
         },
         "PageProps": {
             "type": "object",
-            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
+            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client, whose BasicShell also mounts editablePanel from this prop; an ActionTarget of kind panel that carries its own endpoint replaces it for that opening. help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
             "required": [
                 "contract"
             ],
@@ -747,6 +747,43 @@
                         },
                         "size": {
                             "$ref": "#/$defs/Size"
+                        },
+                        "entity": {
+                            "type": "object",
+                            "description": "The record this panel opens. Absent: the record comes from the surface that draws the action (a table row, a card), or the panel opens with no record, as a fixed resource.",
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": [
+                                        "string",
+                                        "number"
+                                    ]
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "endpoint": {
+                            "type": "string",
+                            "description": "GET URL of the panel's form for this action, resolved by the server. When present, endpoint, submitEndpoint and submitMethod of this target replace the page editablePanel for this opening."
+                        },
+                        "submitEndpoint": {
+                            "type": "string",
+                            "description": "Save URL. Defaults to endpoint. Only with endpoint."
+                        },
+                        "submitMethod": {
+                            "enum": [
+                                "post",
+                                "put",
+                                "patch"
+                            ],
+                            "description": "Save method. Defaults to post. Only with endpoint.",
+                            "x-enum-policy": "control"
                         }
                     },
                     "additionalProperties": false

@@ -57,6 +57,9 @@ final class UrlKeyProbes
             'PageProps.help.learnMore' => static fn (string $url): PageBuilder => PageBuilder::page('p')->help('T', 'B', $url),
             'ActionTarget.endpoint' => static fn (string $url): ActionTarget => ActionTarget::request($url),
             'ActionTarget.href' => static fn (string $url): ActionTarget => ActionTarget::link($url),
+            // A panel target carries submitEndpoint only with its own endpoint
+            // (UI-006), so the probe passes both.
+            'ActionTarget.submitEndpoint' => static fn (string $url): ActionTarget => ActionTarget::panel(endpoint: '/tasks/new', submitEndpoint: $url),
             'ActivityTimelineBlockData.loadMoreHref' => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [], true, $url),
             'ActivityTimelineEntry.actorHref' => $entry('actorHref'),
             'ActivityTimelineEntry.markReadHref' => $entry('markReadHref'),

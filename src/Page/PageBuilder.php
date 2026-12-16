@@ -306,15 +306,24 @@ class PageBuilder implements PageBuilderInterface
     /**
      * Declare an editable side-panel (drawer) for this page.
      *
-     * A row action built with {@see ActionTarget::panel()}
-     * opens the drawer for the acting row: the client GETs `$endpoint` (with the
-     * `{id}` placeholder replaced) for the form to edit, and saves back to
-     * `$submitEndpoint` (defaults to `$endpoint`) with `$submitMethod`.
+     * An action built with {@see ActionTarget::panel()} opens the drawer: the
+     * client GETs `$endpoint` (with the `{id}` placeholder replaced by the
+     * record) for the form to edit, and saves back to `$submitEndpoint`
+     * (defaults to `$endpoint`) with `$submitMethod`. The record is the
+     * target's `entity`, then the identity of the surface that drew the action
+     * (a table row key, a card id), and otherwise none.
+     *
+     * This page-level descriptor is the source only for a target that carries
+     * no `endpoint` of its own; one that does replaces it for that opening and
+     * takes only `$width` from here. A panel opened with no record is a fixed
+     * resource, and these URLs must not contain `{id}` for it, so a page that
+     * needs both a create panel and an edit panel puts the create URLs on the
+     * action (UI-006).
      *
      * @param string      $endpoint       GET endpoint with `{id}` placeholder
      * @param null|string $submitEndpoint Save endpoint with `{id}`; defaults to $endpoint
      * @param HttpMethod  $submitMethod   Save method (post | put | patch)
-     * @param int         $width          Panel width in pixels (default 440); a row action's `ActionTarget::panel()` size, when present, prevails over it
+     * @param int         $width          Panel width in pixels (default 440); an action's `ActionTarget::panel()` size, when present, prevails over it
      *
      * @throws InvalidArgumentException when `$submitMethod` is GET or DELETE, or when `$endpoint` or
      *                                  `$submitEndpoint` uses a javascript:, data: or vbscript: scheme
