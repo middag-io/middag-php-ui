@@ -91,6 +91,18 @@ composer fix:all  # style → rector → style (re-settles formatting after Rect
   the job was turned on — 2165 of 2771 statements — so the gate fails on any
   drop. Raise it when the real figure rises; never lower it to make a red run
   green. Measure locally with `composer test:cov`.
+- The floor is **aggregate line coverage**: `covers` attributes are not used to
+  narrow it. The `@PhpCsFixer` preset would turn on
+  `php_unit_test_class_requires_covers`, which injects a covers marker into any
+  test class without one and renders it as `#[CoversNothing]`; PHPUnit then
+  discards that test's coverage, so code the suite runs is never credited. The
+  rule is off in `.php-cs-fixer.dist.php` — do not turn it back on. A test that
+  genuinely exercises nothing under `src/` (a file scan, a reflection-only
+  contract) carries `#[CoversNothing]` written by hand, and that is the only way
+  the attribute enters this repository. Aggregate coverage does count a line
+  that ran without anything asserting on it; the tool for "is this really
+  tested" is mutation testing (`mutation: true` in the shared workflow), not a
+  narrowed line count.
 - PHP-CS-Fixer and Rector must be clean (the dry-run shows no diff).
 - `composer check` runs `bin/emit-schemas.php --check`: the committed
   `schema/*.json` are published artifacts and must match `SchemaRegistry`.
