@@ -84,6 +84,7 @@ class PageBuilder implements PageBuilderInterface
     /** @var array<string, string> */
     private array $entityMap = [];
 
+    /** @var null|array{title: string, body: string, learnMore?: null|string} Contextual help, as {@see PageContract} takes it */
     private ?array $helpData = null;
 
     private ?InspectorDescriptor $inspector = null;

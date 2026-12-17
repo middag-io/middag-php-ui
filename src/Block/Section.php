@@ -50,7 +50,9 @@ final readonly class Section implements LayoutElementInterface
 
     public function fields(FieldInterface|LayoutElementInterface ...$items): self
     {
-        return new self($this->id, $this->label, $items);
+        // A variadic collected from named arguments is keyed by argument name.
+        // The children of a section are positional, so the keys are dropped.
+        return new self($this->id, $this->label, array_values($items));
     }
 
     public function id(): string

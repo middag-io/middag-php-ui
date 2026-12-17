@@ -501,7 +501,10 @@ class CrudBuilder implements CrudBuilderInterface
      */
     private static function denseTableFilter(FilterDefinition $filter): array
     {
-        $payload = ['key' => $filter->key, 'label' => (string) $filter->label, 'type' => $filter->type->value];
+        // `filters()` refuses a Translatable label, so the label of a
+        // dense_table filter is always a plain string by the time it gets
+        // here; the option loop below narrows its own labels the same way.
+        $payload = ['key' => $filter->key, 'label' => \is_string($filter->label) ? $filter->label : '', 'type' => $filter->type->value];
 
         $options = [];
 
@@ -706,7 +709,7 @@ class CrudBuilder implements CrudBuilderInterface
                 'available' => array_map(self::denseTableFilter(...), $this->filtersList),
                 'applied' => self::appliedFilters(
                     \is_array($data['filters'] ?? null) ? $data['filters'] : [],
-                    array_map(static fn (FilterDefinition $filter): string => $filter->key, $this->filtersList),
+                    array_values(array_map(static fn (FilterDefinition $filter): string => $filter->key, $this->filtersList)),
                 ),
             ];
         }

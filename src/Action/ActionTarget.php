@@ -196,8 +196,10 @@ final readonly class ActionTarget implements JsonSerializable
                 'endpoint' => $this->endpoint,
                 // `method` is always set for the REQUEST kind: the request() named
                 // constructor is the only producer and always passes a non-null
-                // HttpMethod (defaulting to POST). Hence `->`, not `?->`.
-                'method' => $this->method->value,
+                // HttpMethod (defaulting to POST). The fallback restates that
+                // default so the nullable property is narrowed instead of being
+                // read through as if it could never be null.
+                'method' => ($this->method ?? HttpMethod::Post)->value,
             ],
             ActionTargetKind::Panel => array_merge(
                 ['kind' => 'panel'],
