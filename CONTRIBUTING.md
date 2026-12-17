@@ -85,12 +85,12 @@ composer fix:all  # style → rector → style (re-settles formatting after Rect
   error is fixed in the code, not listed. The ceiling pass
   (`composer check:stan:ceiling`) runs the same level against the top of the
   supported PHP range.
-- Line coverage has a floor of **78.13%** in CI: the `coverage` job measures
+- Line coverage has a floor of **98.2%** in CI: the `coverage` job measures
   `src/` once with PCOV, on PHP 8.3, and a run under the floor fails the pull
-  request (a run exactly on it passes). The floor is the figure measured when
-  the job was turned on — 2165 of 2771 statements — so the gate fails on any
-  drop. Raise it when the real figure rises; never lower it to make a red run
-  green. Measure locally with `composer test:cov`.
+  request (a run exactly on it passes). The floor is the figure the job
+  measures — 2721 of 2771 statements — so the gate fails on any drop. Raise it
+  when the real figure rises; never lower it to make a red run green. Measure
+  locally with `composer test:cov`.
 - The floor is **aggregate line coverage**: `covers` attributes are not used to
   narrow it. The `@PhpCsFixer` preset would turn on
   `php_unit_test_class_requires_covers`, which injects a covers marker into any

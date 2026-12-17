@@ -131,7 +131,7 @@ jobs:
       purity-red-fixture: tests/Fixtures/OssBoundary/PurityOutsideAllowlist
       purity-red-fixture-violations: 2
       coverage: true
-      coverage-floor: 78.13
+      coverage-floor: 98.2
 
   # The wire contract against the latest published tag: a break of
   # schema/*.json that no accepted exception covers fails the pull request.
