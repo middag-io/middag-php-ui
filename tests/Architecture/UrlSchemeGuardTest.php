@@ -21,7 +21,6 @@ use Middag\Ui\Tests\Fixtures\UrlGuard\UnguardedUrlBuilder;
 use Middag\Ui\Tests\Fixtures\UrlGuard\UnguardedUrlField;
 use Middag\Ui\Tests\Support\UrlKeyProbes;
 use Middag\Ui\Tests\Support\UrlKeyScan;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -59,7 +58,6 @@ use Throwable;
  *
  * @internal
  */
-#[CoversNothing]
 final class UrlSchemeGuardTest extends TestCase
 {
     private const string URL_NAME = '/href|url|endpoint|learnMore/i';

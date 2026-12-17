@@ -56,6 +56,15 @@ return (new Config())
         'concat_space' => ['spacing' => 'one'],
         'global_namespace_import' => true,
 
+        // The @PhpCsFixer preset injects a covers marker into every test class
+        // that has none, and php_unit_attributes renders it as #[CoversNothing].
+        // PHPUnit then discards the coverage of that test: the production code
+        // runs, its lines are simply never credited. The coverage floor of this
+        // library is aggregate line coverage, so the marker only hides work that
+        // the suite already does. A test that genuinely exercises nothing under
+        // src/ still carries #[CoversNothing], written by hand.
+        'php_unit_test_class_requires_covers' => false,
+
         'is_null' => false,
         'heredoc_to_nowdoc' => false,
         'multiline_whitespace_before_semicolons' => ['strategy' => 'no_multi_line'],

@@ -15,14 +15,12 @@ namespace Middag\Ui\Tests\Shared\Enum;
 use Middag\Ui\Shared\Enum\FieldType;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\ValueFormat;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
  */
-#[CoversNothing]
 final class FormComponentTest extends TestCase
 {
     /**

@@ -14,7 +14,6 @@ namespace Middag\Ui\Tests\Architecture;
 
 use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Schema\SchemaRegistry;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use UnitEnum;
@@ -27,7 +26,6 @@ use UnitEnum;
  *
  * @internal
  */
-#[CoversNothing]
 final class EnumPolicyTest extends TestCase
 {
     #[Test]

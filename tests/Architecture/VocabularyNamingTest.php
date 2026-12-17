@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Architecture;
 
 use Middag\Ui\Schema\SchemaRegistry;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -38,7 +37,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @internal
  */
-#[CoversNothing]
 final class VocabularyNamingTest extends TestCase
 {
     /** Semantic colour words that mark an enum as a colour vocabulary. */
