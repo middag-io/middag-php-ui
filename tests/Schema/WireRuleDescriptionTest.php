@@ -21,7 +21,6 @@ use Middag\Ui\Form\FieldMessage;
 use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Form\FormFieldValidation;
 use Middag\Ui\Shared\ValueObject\Translatable;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -34,7 +33,6 @@ use ReflectionMethod;
  *
  * @internal
  */
-#[CoversNothing]
 final class WireRuleDescriptionTest extends TestCase
 {
     #[Test]

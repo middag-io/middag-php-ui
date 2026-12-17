@@ -13,14 +13,12 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Shared\Enum;
 
 use Middag\Ui\Shared\Enum\ActionIntent;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
  */
-#[CoversNothing]
 final class ActionIntentTest extends TestCase
 {
     #[Test]

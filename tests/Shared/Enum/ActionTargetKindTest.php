@@ -13,14 +13,12 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Shared\Enum;
 
 use Middag\Ui\Shared\Enum\ActionTargetKind;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
  */
-#[CoversNothing]
 final class ActionTargetKindTest extends TestCase
 {
     #[Test]

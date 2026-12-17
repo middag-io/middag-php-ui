@@ -14,7 +14,6 @@ namespace Middag\Ui\Tests\Routing;
 
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Routing\Contract\UrlResolverInterface;
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -26,7 +25,6 @@ use ReflectionParameter;
  *
  * @internal
  */
-#[CoversNothing]
 final class UrlResolverInterfaceTest extends TestCase
 {
     #[Test]
