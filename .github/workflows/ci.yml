@@ -97,8 +97,8 @@ jobs:
   # static-checks version (PHP 8.3), from the same suite the checks job runs
   # (the reusable workflow leaves test-script empty there, so PHPUnit runs
   # once, inside the measurement). The floor is the value measured when the
-  # job was turned on, rounded down: a run under it fails the pull request,
-  # and a run exactly on it passes. Raise the floor when the real figure
+  # job was turned on: a run under it fails the pull request, and a run
+  # exactly on it passes. Raise the floor when the real figure
   # rises; never lower it to make a red run green.
   #
   # composer-scripts run after the static checks, on PHP 8.3 only: the strict
@@ -131,7 +131,7 @@ jobs:
       purity-red-fixture: tests/Fixtures/OssBoundary/PurityOutsideAllowlist
       purity-red-fixture-violations: 2
       coverage: true
-      coverage-floor: 78
+      coverage-floor: 78.13
 
   # The wire contract against the latest published tag: a break of
   # schema/*.json that no accepted exception covers fails the pull request.
