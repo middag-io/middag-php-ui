@@ -42,7 +42,9 @@ final readonly class Group implements LayoutElementInterface
 
     public function fields(FieldInterface|LayoutElementInterface ...$items): self
     {
-        return new self($this->id, $items);
+        // A variadic collected from named arguments is keyed by argument name.
+        // The children of a group are positional, so the keys are dropped.
+        return new self($this->id, array_values($items));
     }
 
     public function id(): string
