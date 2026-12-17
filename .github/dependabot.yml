@@ -17,3 +17,26 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+
+  # The Composer dependencies of the library. `require` holds only the PHP
+  # platform constraint — the OSS purity gate keeps the runtime free of
+  # packages — so in practice these are the development tools. Majors come as
+  # separate PRs; minors and patches are grouped. A version is offered only
+  # after 7 days. Only the root manifest is covered: the red fixture under
+  # `tests/Fixtures/OssBoundary/` requires an unlisted vendor on purpose, to
+  # prove the purity gate fails, and must not be updated.
+  - package-ecosystem: composer
+    directories:
+      - /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      composer:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+      include: scope
