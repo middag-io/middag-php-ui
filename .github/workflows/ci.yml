@@ -218,13 +218,30 @@ jobs:
             gh api --method POST "repos/${REPO}/issues/${PR}/comments" --field "body=@${body}" > /dev/null
           fi
 
+  # MFM-154. Reads the tree and `.domain-allowlist` and nothing else: no PHP,
+  # no install, no credentials.
+  source-domains:
+    name: Source domains
+    runs-on: ${{ vars.RUNNER_LABEL_CTR || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: middag-io/actions/github-source-domain-check@github-source-domain-check-v1
+        with:
+          allowlist-file: .domain-allowlist
+
   # One stable check name for the branch rules. When the change needs the
   # checks, every job it lists must have succeeded; when it does not, they must
   # all have been skipped. bc-report is a report and is not listed.
   ci-required:
     name: CI required
     if: always()
-    needs: [changes, ci, schema-compat]
+    needs: [changes, ci, schema-compat, source-domains]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
