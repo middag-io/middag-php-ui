@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.0-rc.13](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.12...v2.0.0-rc.13) (2026-12-18)
+
+
+### Bug Fixes
+
+* **api:** make the ProvidesJsonSchema trait public API ([2cec381](https://github.com/middag-io/middag-php-ui/commit/2cec38188983119566c09d96ed27366b54970332))
+* **coverage:** count what the suite really runs (78,13% → 98,20%) ([45ad7d6](https://github.com/middag-io/middag-php-ui/commit/45ad7d6a1db9aba8626bd949fc681c51948128c7))
+* **types:** resolve the six PHPStan level 8 findings ([e02ca87](https://github.com/middag-io/middag-php-ui/commit/e02ca871d2ecbca6ef07c4a87bfe51275bb5f474))
+
+
+### Documentation
+
+* **contributing:** record that the coverage floor is aggregate ([c5a9c12](https://github.com/middag-io/middag-php-ui/commit/c5a9c125abde5cf7e134660dfb950c5aed0e3a31))
+
 ## [2.0.0-rc.12](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.11...v2.0.0-rc.12) (2026-12-16)
 
 
