@@ -18,9 +18,10 @@ namespace Middag\Ui\Shared\Concerns;
  * The schema is derived from {@see self::cases()} so the enum cases are the
  * single source of truth — the schema can never drift from the wire values.
  * Used by the schema emitter (bin/emit-schemas.php) to bundle every enum into
- * the wire-contract `$defs`.
+ * the wire-contract `$defs`. A string-backed enum of another package may use
+ * it too, so its schema comes out in the same shape.
  *
- * @internal
+ * @api
  */
 trait ProvidesJsonSchema
 {

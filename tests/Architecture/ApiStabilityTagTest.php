@@ -26,7 +26,7 @@ use SplFileInfo;
 /**
  * API-STABILITY.md promises that every type in src/ carries exactly one of
  * `@api` or `@internal`, and that the types it names as `@internal` (such as
- * `Schema/` and `Shared/Concerns/ProvidesJsonSchema`) are `@internal`. A type with both tags, with neither, or an excluded type
+ * `Schema/` and `Shared/Concerns/AssertsStringList`) are `@internal`. A type with both tags, with neither, or an excluded type
  * tagged `@api` fails here. It also promises that `jsonSchema()` is part of the
  * `@api` surface, so the method itself carries `@api` on every `@api` type
  * that has one. Parameter names of `@api` methods are part of the contract,
@@ -42,7 +42,6 @@ final class ApiStabilityTagTest extends TestCase
      */
     private const array INTERNAL_PREFIXES = [
         'Schema/',
-        'Shared/Concerns/ProvidesJsonSchema.php',
         'Shared/Concerns/AssertsStringList.php',
         'Page/Contract/PageMetaInterface.php',
         'Block/Contract/LayoutDescriptorInterface.php',

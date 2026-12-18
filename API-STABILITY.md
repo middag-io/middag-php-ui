@@ -46,12 +46,17 @@ each concern's `Contract/` sub-namespace (`Page/Contract/`, `Form/Contract/`,
 `Navigation/Contract/`, `Inspector/Contract/`, `Envelope/Contract/`,
 `EditablePanel/Contract/`, `Routing/Contract/`), the concern builders and their value objects
 (including `Condition\Condition` and `EditablePanel\EditablePanelDescriptor`), and the cross-cutting types under
-`Shared/`, except the two `Shared/Concerns/` traits.
+`Shared/`, except the `Shared/Concerns/AssertsStringList` trait.
 
 `Shared/Concerns/AssertsStringList` and everything under `Schema/` (the JSON
 Schema registry) are `@internal`: they support schema export inside the
-package and are not part of the public surface. So is the `Shared/Concerns/ProvidesJsonSchema`
-trait as a type, but the method it provides is not: see below.
+package and are not part of the public surface.
+
+`Shared/Concerns/ProvidesJsonSchema` is `@api`. A string-backed enum outside
+this package may use it to get the same `jsonSchema()` the enums of this
+package have: `{"type": "string", "enum": [<case values>]}`. What the method
+returns is covered by SemVer, and a test checks it for an enum declared
+outside the package.
 
 The partial-update types (`Region\Fragment`, `Region\RegionUpdate`, `Action\ActionResult`, `Shared\Enum\FragmentKind` and `Shared\Enum\RegionUpdateMode`) and `Form\FormStep` are `@internal` too: see [Provisional wire shapes](#provisional-wire-shapes).
 
