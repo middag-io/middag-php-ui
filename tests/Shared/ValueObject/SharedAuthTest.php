@@ -52,13 +52,13 @@ final class SharedAuthTest extends TestCase
     public function testSerializesFlatWireJson(): void
     {
         $auth = new SharedAuth(
-            new Identity(id: '1', name: 'Ada', email: 'a@x.io', avatarUrl: '/a.png', roles: ['admin']),
+            new Identity(id: '1', name: 'Ada', email: 'a@x.example.com', avatarUrl: '/a.png', roles: ['admin']),
             ['x:manage', 'x:view'],
             '/logout',
         );
 
         self::assertSame(
-            '{"id":"1","name":"Ada","email":"a@x.io","avatarUrl":"\/a.png","roles":["admin"],'
+            '{"id":"1","name":"Ada","email":"a@x.example.com","avatarUrl":"\/a.png","roles":["admin"],'
             . '"capabilities":["x:manage","x:view"],"logoutUrl":"\/logout"}',
             json_encode($auth),
         );
