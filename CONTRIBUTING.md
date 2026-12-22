@@ -111,7 +111,7 @@ composer fix:all  # style → rector → style (re-settles formatting after Rect
 ### Pull request gates
 
 Besides the checks above, a pull request runs these gates in CI. The check
-that the branch rules require is `CI required`; it passes only when the gates
+that the branch rules require is `ci-gate`; it passes only when the gates
 that block have passed.
 
 | Gate | What it checks | Blocks the pull request |

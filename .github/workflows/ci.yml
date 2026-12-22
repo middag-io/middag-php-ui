@@ -21,7 +21,7 @@ concurrency:
 # comment of each line.
 jobs:
   # Tells whether the change needs the checks. A pull request that touches only
-  # files that no check reads skips them, and the "CI required" job below
+  # files that no check reads skips them, and the "ci-gate" job below
   # still reports. The documents that the tests read (README.md,
   # API-STABILITY.md, AGENTS.md, CONTRIBUTING.md, SECURITY.md, UPGRADING.md
   # and docs/) are NOT in the list, so editing them runs the checks. The
@@ -163,12 +163,12 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
 
   # The @api backward-compatibility report against the latest tag. A report,
-  # not a gate: this job is not in the needs of "CI required". It runs on the
+  # not a gate: this job is not in the needs of "ci-gate". It runs on the
   # Release PR and on pushes to main (a schedule and a manual run too), in
   # report mode while the latest tag is a pre-release (bc-mode auto). It is a
   # job of this workflow, not the bc-check input of the reusable CI above: a
   # called workflow reports one result for all its jobs, so a failure of the
-  # BC tool there would fail the "ci" job that "CI required" waits for.
+  # BC tool there would fail the "ci" job that "ci-gate" waits for.
   #
   # On the Release PR the report is also posted as a comment of the pull
   # request (one comment, updated by each run); everywhere else it is in the
@@ -234,43 +234,6 @@ jobs:
       - uses: middag-io/actions/github-source-domain-check@github-source-domain-check-v1
         with:
           allowlist-file: .domain-allowlist
-
-  # One stable check name for the branch rules. When the change needs the
-  # checks, every job it lists must have succeeded; when it does not, they must
-  # all have been skipped. bc-report is a report and is not listed.
-  ci-required:
-    name: CI required
-    if: always()
-    needs: [changes, ci, schema-compat, source-domains]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Fail unless every needed job succeeded
-        env:
-          CHANGES: ${{ needs.changes.result }}
-          CODE: ${{ needs.changes.outputs.code }}
-          CI: ${{ needs.ci.result }}
-          SCHEMA_COMPAT: ${{ needs.schema-compat.result }}
-        run: |
-          if [ "$CHANGES" != "success" ]; then
-            echo "::error::the changes job ended as ${CHANGES}"
-            exit 1
-          fi
-          expected=success
-          if [ "$CODE" != "true" ]; then
-            expected=skipped
-          fi
-          for job in ci schema-compat; do
-            case "$job" in
-              ci) result="$CI" ;;
-              schema-compat) result="$SCHEMA_COMPAT" ;;
-            esac
-            if [ "$result" != "$expected" ]; then
-              echo "::error::${job} ended as ${result}, expected ${expected}"
-              exit 1
-            fi
-          done
 
   # The aggregated gate, under the name the organization uses. It fails when a
   # job above failed, was cancelled or was skipped. A skip is accepted only for
