@@ -92,7 +92,6 @@ final class DenseTableKeyTest extends TestCase
     {
         foreach (['tickets', 'agent_roster', 't2'] as $key) {
             $block = new BlockDescriptor(type: 'dense_table', key: $key, data: $this->table());
-            self::assertTrue($block->isServerModeTable());
             self::assertTrue($this->valid($block->jsonSerialize()), $key);
         }
     }

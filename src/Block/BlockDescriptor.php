@@ -133,17 +133,6 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         }
     }
 
-    /**
-     * Whether this block is a `dense_table` that asks the server for its rows:
-     * any `dense_table` whose `meta.clientSide` is not `true` (UI-004).
-     *
-     * @api
-     */
-    public function isServerModeTable(): bool
-    {
-        return $this->type === 'dense_table' && ($this->meta['clientSide'] ?? null) !== true;
-    }
-
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {

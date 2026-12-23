@@ -139,6 +139,7 @@ jobs:
       coverage: true
       coverage-floor: 98.2
       bc-check: true
+      bc-mode: block
       audit-blocking-severities: critical, high
 
   # The wire contract against the latest published tag: a break of
