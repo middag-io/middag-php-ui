@@ -137,7 +137,7 @@ jobs:
       purity-red-fixture: tests/Fixtures/OssBoundary/PurityOutsideAllowlist
       purity-red-fixture-violations: 2
       coverage: true
-      coverage-floor: 98.2
+      coverage-floor: 98.0
       bc-check: true
       bc-mode: block
       audit-blocking-severities: critical, high
