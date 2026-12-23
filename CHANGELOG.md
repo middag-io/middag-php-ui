@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0-rc.14](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.13...v2.0.0-rc.14) (2026-12-23)
+
+
+### Documentation
+
+* say what the library does not defend against ([ee8d0ef](https://github.com/middag-io/middag-php-ui/commit/ee8d0ef43f5f6c0c5e7b61238ed582e93d98d449))
+
 ## [2.0.0-rc.13](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.12...v2.0.0-rc.13) (2026-12-18)
 
 
