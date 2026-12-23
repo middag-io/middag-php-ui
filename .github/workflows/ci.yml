@@ -105,6 +105,12 @@ jobs:
   # composer validate, the PHP syntax lint, the schema drift gate and the
   # ceiling PHPStan pass (.phpstan-ceiling.neon, phpVersion 80600, which checks
   # the code against the top of the supported range from the 8.3 job).
+  #
+  # bc-check: the @api surface of the PHP code against the latest tag, on every
+  # run. bc-mode stays at its default, auto: it reports while the latest tag is
+  # a pre-release, and fails this job, so "ci-gate" too, once it is a stable
+  # release. An error of the tool itself fails the job in both modes. The
+  # report is in the summary of the run.
   ci:
     name: ci
     needs: changes
@@ -132,6 +138,8 @@ jobs:
       purity-red-fixture-violations: 2
       coverage: true
       coverage-floor: 98.2
+      bc-check: true
+      audit-blocking-severities: critical, high
 
   # The wire contract against the latest published tag: a break of
   # schema/*.json that no accepted exception covers fails the pull request.
@@ -162,21 +170,14 @@ jobs:
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
 
-  # The @api backward-compatibility report against the latest tag. A report,
-  # not a gate: this job is not in the needs of "ci-gate". It runs on the
-  # Release PR and on pushes to main (a schedule and a manual run too), in
-  # report mode while the latest tag is a pre-release (bc-mode auto). It is a
-  # job of this workflow, not the bc-check input of the reusable CI above: a
-  # called workflow reports one result for all its jobs, so a failure of the
-  # BC tool there would fail the "ci" job that "ci-gate" waits for.
-  #
-  # On the Release PR the report is also posted as a comment of the pull
-  # request (one comment, updated by each run); everywhere else it is in the
-  # summary of the run.
-  bc-report:
-    name: bc-report
+  # Posts the @api report on the Release PR as a comment (one comment, updated
+  # by each run). The gate is the bc-check of the ci job above, which cannot
+  # write to the pull request: this job only publishes, always in report mode,
+  # and is not in the needs of "ci-gate".
+  bc-report-comment:
+    name: bc-report-comment
     needs: changes
-    if: ${{ needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || startsWith(github.head_ref, 'release-please--')) }}
+    if: ${{ needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -197,9 +198,10 @@ jobs:
           static-checks: "false"
           test-script: ""
           bc-check: "true"
+          bc-mode: report
 
       - name: Post the report on the Release PR
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.bc.outputs.bc-report != '' }}
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository && steps.bc.outputs.bc-report != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -239,7 +241,7 @@ jobs:
   # job above failed, was cancelled or was skipped. A skip is accepted only for
   # the jobs that the changes job left out, when it answered "false". If the
   # changes job itself fails, its output is empty and the skip fails the gate.
-  # bc-report is a report and is not listed.
+  # bc-report-comment only publishes and is not listed.
   ci-gate:
     name: ci-gate
     if: always()
