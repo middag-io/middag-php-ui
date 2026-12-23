@@ -21,3 +21,9 @@ Include a description and its impact, steps to reproduce or a proof of concept, 
 - **Triage:** we confirm whether the report is accepted and share our plan for a fix. There is no fixed deadline for the fix.
 - **Coordinated disclosure:** please keep the report confidential until a fix is released.
 - **Credit:** we credit reporters who want it once the issue is resolved.
+
+## What the library does not defend against
+
+`middag-io/ui` describes a page as data. It does not escape or sanitize text, treats `markdown_panel` content as trusted HTML, validates no submission, checks no permission and handles no session, CSRF token or transport. Its check of URL schemes refuses three schemes and is not an allow-list. These belong to the client, the host and the caller.
+
+This is a summary and adds no promise. The full list, with what the library does guarantee, is in [`API-STABILITY.md`](API-STABILITY.md#security).
