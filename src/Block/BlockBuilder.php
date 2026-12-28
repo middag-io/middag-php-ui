@@ -138,7 +138,7 @@ class BlockBuilder
      *
      * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
-    public static function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
+    public static function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($href, 'metricCard href');
 
@@ -158,26 +158,26 @@ class BlockBuilder
      * reads `cta.label`, so a bare string would render a button with no text.
      *
      * `$ctaSecondary` adds a second, secondary link next to the button:
-     * `['label' => string, 'href' => string]`.
+     * `['label' => string|Translatable, 'href' => string]`.
      *
      * `$title` is the heading of the block (`BlockDescriptor::$title`). Without
      * it the client shows its own default heading for the variant.
      *
-     * @param null|array{label: string, href: string} $ctaSecondary
+     * @param null|array{label: string|Translatable, href: string} $ctaSecondary
      *
      * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
      */
-    public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
+    public static function emptyState(string $key, string $variant = 'first_use', string|Translatable|null $description = null, string|Translatable|null $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($ctaHref, 'emptyState ctaHref');
         UrlSchemeGuard::assertSafe($ctaSecondary['href'] ?? null, 'emptyState ctaSecondary href');
 
-        $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (?string $v): bool => $v !== null);
+        $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (string|Translatable|null $v): bool => $v !== null);
 
         return new BlockDescriptor(
             type: 'empty_state',
             key: $key,
-            data: array_filter(['variant' => $variant, 'description' => $description, 'cta' => $button, 'ctaSecondary' => $ctaSecondary, 'icon' => $icon], static fn (array|string|null $v): bool => $v !== null),
+            data: array_filter(['variant' => $variant, 'description' => $description, 'cta' => $button, 'ctaSecondary' => $ctaSecondary, 'icon' => $icon], static fn (array|string|Translatable|null $v): bool => $v !== null),
             title: $title,
         );
     }
@@ -203,7 +203,7 @@ class BlockBuilder
     /**
      * Build an activity-timeline block.
      *
-     * `$groups` is a list of `['label' => string, 'entries' => Entry[]]`. Each
+     * `$groups` is a list of `['label' => string|Translatable, 'entries' => Entry[]]`. Each
      * entry is a loose array (not modelled by a VO — FREE block-data stays loose
      * on the wire) with the shape:
      *   `id, actor, action, icon, tone, timestamp` (required) and the optional
@@ -292,7 +292,7 @@ class BlockBuilder
     }
 
     /**
-     * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
+     * @param array<int, array{label: string|Translatable, href: null|string, icon?: string, description?: string|Translatable, external?: bool}> $items
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */

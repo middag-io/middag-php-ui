@@ -48,10 +48,10 @@
                     ],
                     "properties": {
                         "title": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "body": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "learnMore": {
                             "type": "string"
@@ -119,10 +119,10 @@
                     ],
                     "properties": {
                         "title": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "body": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "learnMore": {
                             "type": [
@@ -1315,7 +1315,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "color": {
                     "type": "string"
@@ -2468,7 +2468,7 @@
                             ],
                             "properties": {
                                 "label": {
-                                    "type": "string"
+                                    "$ref": "#/$defs/Label"
                                 }
                             },
                             "additionalProperties": false
@@ -2613,7 +2613,7 @@
                     "const": "header"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 }
             },
             "additionalProperties": false
@@ -2629,13 +2629,13 @@
             },
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "placeholder": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "helpText": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "required": {
                     "type": "boolean"
@@ -2684,7 +2684,7 @@
                                         "type": "string"
                                     },
                                     "label": {
-                                        "type": "string"
+                                        "$ref": "#/$defs/Label"
                                     }
                                 },
                                 "additionalProperties": false
@@ -2753,7 +2753,7 @@
                     "description": "A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value."
                 },
                 "patternMessage": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 }
             },
             "additionalProperties": false
@@ -2904,10 +2904,10 @@
                     "type": "string"
                 },
                 "title": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "cta": {
                     "type": "object",
@@ -2917,7 +2917,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "href": {
                             "type": "string"
@@ -2992,7 +2992,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "kind": {
                     "enum": [
@@ -3035,7 +3035,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "sortable": {
                     "type": "boolean"
@@ -3173,7 +3173,7 @@
                     "pattern": "^[A-Za-z0-9_]+$"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "type": {
                     "enum": [
@@ -3197,7 +3197,7 @@
                                 "type": "string"
                             },
                             "label": {
-                                "type": "string"
+                                "$ref": "#/$defs/Label"
                             }
                         },
                         "additionalProperties": false
@@ -3305,7 +3305,7 @@
                     }
                 },
                 "searchPlaceholder": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "emptyState": {
                     "$ref": "#/$defs/EmptyStateDef"
@@ -3330,7 +3330,7 @@
             ],
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "tone": {
                     "$ref": "#/$defs/Tone"
@@ -3358,7 +3358,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "tone": {
                             "$ref": "#/$defs/Tone"
@@ -3388,7 +3388,7 @@
                     "type": "number"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "tone": {
                     "$ref": "#/$defs/Tone"
@@ -3414,7 +3414,7 @@
                     ]
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "external": {
                     "type": "boolean"
@@ -3429,7 +3429,7 @@
             ],
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "href": {
                     "type": [
@@ -3488,7 +3488,7 @@
                     "$ref": "#/$defs/DeltaDirection"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "icon": {
                     "type": "string"
@@ -3518,7 +3518,7 @@
                     "type": "string"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "cta": {
                     "type": "object",
@@ -3527,7 +3527,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "href": {
                             "type": "string"
@@ -3550,7 +3550,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "href": {
                             "type": "string"
@@ -3574,7 +3574,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "value": {
                     "type": "string"
@@ -3583,7 +3583,7 @@
                     "$ref": "#/$defs/Tone"
                 },
                 "tooltip": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "href": {
                     "type": "string"
@@ -3624,7 +3624,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "value": {
                     "type": [
@@ -3686,7 +3686,7 @@
                     "type": "string"
                 },
                 "title": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "fields": {
                     "type": "array",
@@ -3788,7 +3788,7 @@
                         ],
                         "properties": {
                             "label": {
-                                "type": "string"
+                                "$ref": "#/$defs/Label"
                             },
                             "entries": {
                                 "type": "array",
@@ -3836,7 +3836,7 @@
             ],
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "href": {
                     "type": [
@@ -3848,7 +3848,7 @@
                     "type": "string"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "external": {
                     "type": "boolean"
@@ -4023,10 +4023,10 @@
                     "const": true
                 },
                 "title": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 }
             },
             "additionalProperties": false

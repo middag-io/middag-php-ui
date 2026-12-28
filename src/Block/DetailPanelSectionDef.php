@@ -36,7 +36,7 @@ final class DetailPanelSectionDef
             'required' => ['id', 'title', 'fields'],
             'properties' => [
                 'id' => ['type' => 'string'],
-                'title' => ['type' => 'string'],
+                'title' => ['$ref' => '#/$defs/Label'],
                 'fields' => [
                     'type' => 'array',
                     'items' => ['$ref' => '#/$defs/DetailPanelFieldDef'],

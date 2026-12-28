@@ -43,7 +43,7 @@ final class ActivityTimelineBlockData
                         'type' => 'object',
                         'required' => ['label', 'entries'],
                         'properties' => [
-                            'label' => ['type' => 'string'],
+                            'label' => ['$ref' => '#/$defs/Label'],
                             'entries' => [
                                 'type' => 'array',
                                 'items' => ['$ref' => '#/$defs/ActivityTimelineEntry'],

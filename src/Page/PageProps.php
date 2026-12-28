@@ -59,8 +59,8 @@ final class PageProps
                     'type' => 'object',
                     'required' => ['title', 'body'],
                     'properties' => [
-                        'title' => ['type' => 'string'],
-                        'body' => ['type' => 'string'],
+                        'title' => ['$ref' => '#/$defs/Label'],
+                        'body' => ['$ref' => '#/$defs/Label'],
                         'learnMore' => ['type' => ['string', 'null']],
                     ],
                     'additionalProperties' => false,

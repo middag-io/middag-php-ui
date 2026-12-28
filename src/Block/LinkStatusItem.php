@@ -43,7 +43,7 @@ final class LinkStatusItem
             'type' => 'object',
             'required' => ['label'],
             'properties' => [
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'href' => [
                     'type' => ['string', 'null'],
                 ],

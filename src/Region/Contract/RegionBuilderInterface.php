@@ -44,7 +44,7 @@ interface RegionBuilderInterface
      *
      * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
      */
-    public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): static;
+    public function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): static;
 
     /**
      * @param array<int, mixed> $items
@@ -77,11 +77,11 @@ interface RegionBuilderInterface
      * `$title` is the block heading; without it the client shows its default
      * heading for the variant.
      *
-     * @param null|array{label: string, href: string} $ctaSecondary
+     * @param null|array{label: string|Translatable, href: string} $ctaSecondary
      *
      * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
      */
-    public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): static;
+    public function emptyState(string $key, string $variant = 'first_use', string|Translatable|null $description = null, string|Translatable|null $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): static;
 
     /**
      * @param list<FormSchemaNodeInterface> $schema Form schema nodes (value objects; see {@see BlockBuilder::formPanel})
@@ -109,7 +109,7 @@ interface RegionBuilderInterface
     public function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): static;
 
     /**
-     * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
+     * @param array<int, array{label: string|Translatable, href: null|string, icon?: string, description?: string|Translatable, external?: bool}> $items
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */

@@ -39,7 +39,7 @@ final class DetailPanelFieldDef
             'required' => ['key', 'label', 'value'],
             'properties' => [
                 'key' => ['type' => 'string'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'value' => [
                     'type' => ['string', 'number', 'boolean', 'null'],
                 ],

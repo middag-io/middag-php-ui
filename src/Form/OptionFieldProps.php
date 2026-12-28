@@ -47,7 +47,7 @@ final class OptionFieldProps
                                 'required' => ['value', 'label'],
                                 'properties' => [
                                     'value' => ['type' => 'string'],
-                                    'label' => ['type' => 'string'],
+                                    'label' => ['$ref' => '#/$defs/Label'],
                                 ],
                                 'additionalProperties' => false,
                             ],

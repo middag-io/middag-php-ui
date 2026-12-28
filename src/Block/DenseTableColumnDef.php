@@ -43,7 +43,7 @@ final class DenseTableColumnDef
             'required' => ['key', 'label'],
             'properties' => [
                 'key' => ['type' => 'string'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'sortable' => ['type' => 'boolean'],
                 'searchable' => ['type' => 'boolean'],
                 'variant' => [

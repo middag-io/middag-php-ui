@@ -108,7 +108,7 @@ final class DenseTableBlockData
                     'type' => 'array',
                     'items' => ['$ref' => '#/$defs/Action'],
                 ],
-                'searchPlaceholder' => ['type' => 'string'],
+                'searchPlaceholder' => ['$ref' => '#/$defs/Label'],
                 'emptyState' => ['$ref' => '#/$defs/EmptyStateDef'],
                 'saveViewAction' => ['$ref' => '#/$defs/Action'],
                 'saveViewActive' => ['type' => 'boolean'],

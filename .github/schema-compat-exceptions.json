@@ -1,1 +1,152 @@
-{}
+{
+  "v2.0.0-rc.14": [
+    {
+      "break": "ref-changed #/$defs/PageContract/properties/help/properties/title",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/PageContract/properties/help/properties/body",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/PageProps/properties/help/properties/title",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/PageProps/properties/help/properties/body",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/ChartSeries/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/FormFieldNode/oneOf/22/properties/props/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/FormHeaderNode/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/FieldPropsBase/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/FieldPropsBase/properties/placeholder",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/FieldPropsBase/properties/helpText",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/OptionFieldProps/allOf/1/properties/options/items/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/FormFieldValidation/properties/patternMessage",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/EmptyStateDef/properties/title",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/EmptyStateDef/properties/description",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/EmptyStateDef/properties/cta/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/CardGridColumnDef/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/DenseTableColumnDef/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/DenseTableFilterDef/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/DenseTableFilterDef/properties/options/items/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/DenseTableBlockData/properties/searchPlaceholder",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/RichStatusValue/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/AnnotatedValue/properties/badge/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/ProgressValue/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/LinkGroupItem/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/MetricCardBlockData/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/EmptyStateBlockData/properties/description",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/EmptyStateBlockData/properties/cta/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/EmptyStateBlockData/properties/ctaSecondary/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/StatusStripItem/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/StatusStripItem/properties/tooltip",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/DetailPanelFieldDef/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/DetailPanelSectionDef/properties/title",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/ActivityTimelineBlockData/properties/groups/items/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/LinkListItem/properties/label",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/LinkListItem/properties/description",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/ActionGridItem/properties/title",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "ref-changed #/$defs/ActionGridItem/properties/description",
+      "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    }
+  ]
+}

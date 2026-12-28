@@ -39,7 +39,7 @@ final class DenseTableFilterDef
             'properties' => [
                 // The last segment of <key>[filter][<field>] (UI-004).
                 'key' => ['type' => 'string', 'pattern' => '^[A-Za-z0-9_]+$'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'type' => [
                     'enum' => ['select', 'multiselect', 'date_range'],
                     'description' => 'What the filter applies: select one string, multiselect a list of strings, date_range a positional [from, to] pair of calendar days (YYYY-MM-DD) with an empty string for an end left open. The applied values live in the block data under filters.applied.',
@@ -52,7 +52,7 @@ final class DenseTableFilterDef
                         'required' => ['value', 'label'],
                         'properties' => [
                             'value' => ['type' => 'string'],
-                            'label' => ['type' => 'string'],
+                            'label' => ['$ref' => '#/$defs/Label'],
                         ],
                         'additionalProperties' => false,
                     ],

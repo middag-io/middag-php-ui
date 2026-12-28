@@ -29,6 +29,7 @@ use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\ValueFormat;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\Contract\CrudBuilderInterface;
 
@@ -262,14 +263,13 @@ class CrudBuilder implements CrudBuilderInterface
      * The index table is a `dense_table`, whose filters are `select` or
      * `date_range` (the `multiselect` type has no `FilterType` case): a
      * filter of another type is refused here, because the block's schema and
-     * the client refuse it. Its label and its option labels are plain strings
-     * and its option values scalars (written as strings); a filter's
-     * `placeholder` and `default` are not part of the dense_table shape and
-     * are left out.
+     * the client refuse it. Its option values are scalars (written as
+     * strings); a filter's `placeholder` and `default` are not part of the
+     * dense_table shape and are left out.
      *
      * @param FilterDefinition[] $filters
      *
-     * @throws InvalidArgumentException when a filter's type, label or options are not ones a dense_table takes
+     * @throws InvalidArgumentException when a filter's type or the value of an option is not one a dense_table takes
      */
     public function filters(array $filters): static
     {
@@ -278,13 +278,9 @@ class CrudBuilder implements CrudBuilderInterface
                 throw new InvalidArgumentException(\sprintf('The filter "%s" has type "%s"; a dense_table filter is select or date_range.', $filter->key, $filter->type->value));
             }
 
-            if (!\is_string($filter->label)) {
-                throw new InvalidArgumentException(\sprintf('The filter "%s" has a Translatable label; a dense_table filter label is a plain string.', $filter->key));
-            }
-
             foreach ($filter->options as $option) {
-                if (!\is_string($option['label']) || !\is_scalar($option['value'])) {
-                    throw new InvalidArgumentException(\sprintf('An option of the filter "%s" has a non-string label or a non-scalar value; a dense_table filter option is a string value and a string label.', $filter->key));
+                if (!\is_scalar($option['value'])) {
+                    throw new InvalidArgumentException(\sprintf('An option of the filter "%s" has a non-scalar value; a dense_table filter option has a string value.', $filter->key));
                 }
             }
         }
@@ -493,7 +489,7 @@ class CrudBuilder implements CrudBuilderInterface
 
     /**
      * A filter definition in the dense_table filter shape: key, label, type
-     * and options (each a string value and a string label, as a list);
+     * and options (each a string value and a label, as a list);
      * `placeholder` and `default` are not part of it. {@see self::filters()}
      * already refused anything else.
      *
@@ -501,10 +497,7 @@ class CrudBuilder implements CrudBuilderInterface
      */
     private static function denseTableFilter(FilterDefinition $filter): array
     {
-        // `filters()` refuses a Translatable label, so the label of a
-        // dense_table filter is always a plain string by the time it gets
-        // here; the option loop below narrows its own labels the same way.
-        $payload = ['key' => $filter->key, 'label' => \is_string($filter->label) ? $filter->label : '', 'type' => $filter->type->value];
+        $payload = ['key' => $filter->key, 'label' => Label::serialize($filter->label), 'type' => $filter->type->value];
 
         $options = [];
 
@@ -512,7 +505,7 @@ class CrudBuilder implements CrudBuilderInterface
             $value = $option['value'];
             $options[] = [
                 'value' => \is_scalar($value) ? (string) $value : '',
-                'label' => \is_string($option['label']) ? $option['label'] : '',
+                'label' => Label::serialize($option['label']),
             ];
         }
 

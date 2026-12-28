@@ -181,7 +181,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 self::branch('header', [
                     'type' => 'object',
                     'required' => ['label'],
-                    'properties' => ['label' => $str],
+                    'properties' => ['label' => ['$ref' => '#/$defs/Label']],
                     'additionalProperties' => false,
                 ]),
                 // Appended last so earlier variant indices stay stable for

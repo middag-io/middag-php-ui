@@ -39,7 +39,7 @@ final class LinkGroupItem
                 'href' => [
                     'type' => ['string', 'null'],
                 ],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'external' => ['type' => 'boolean'],
             ],
             'additionalProperties' => false,

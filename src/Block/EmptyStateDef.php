@@ -36,13 +36,13 @@ final class EmptyStateDef
             'type' => 'object',
             'properties' => [
                 'icon' => ['type' => 'string'],
-                'title' => ['type' => 'string'],
-                'description' => ['type' => 'string'],
+                'title' => ['$ref' => '#/$defs/Label'],
+                'description' => ['$ref' => '#/$defs/Label'],
                 'cta' => [
                     'type' => 'object',
                     'required' => ['label', 'href'],
                     'properties' => [
-                        'label' => ['type' => 'string'],
+                        'label' => ['$ref' => '#/$defs/Label'],
                         'href' => ['type' => 'string'],
                     ],
                     'additionalProperties' => false,

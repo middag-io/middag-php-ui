@@ -19,6 +19,7 @@ use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
 use Middag\Ui\Table\FilterDefinition;
 use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
+use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CrudBuilder::class)]
 final class CrudBuilderTest extends TestCase
 {
+    use ValidatesAgainstSchema;
+
     use ProvidesUrlSchemeCases;
 
     #[Test]
@@ -473,14 +476,21 @@ final class CrudBuilderTest extends TestCase
     }
 
     #[Test]
-    public function testATranslatableFilterLabelIsRefused(): void
+    public function testAFilterAndItsOptionsTakeTranslatableLabels(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('plain string');
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: new Translatable('status', 'local_x'), type: FilterType::Select, options: [
+                ['value' => 'paid', 'label' => new Translatable('paid', 'local_x')],
+            ]),
+        ])->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
 
-        CrudBuilder::for('App\Entity\Invoice')->filters([
-            new FilterDefinition(key: 'status', label: new Translatable('status', 'local_x'), type: FilterType::Select),
-        ]);
+        self::assertSame([[
+            'key' => 'status',
+            'label' => ['key' => 'status', 'domain' => 'local_x'],
+            'type' => 'select',
+            'options' => [['value' => 'paid', 'label' => ['key' => 'paid', 'domain' => 'local_x']]],
+        ]], $data['filters']['available']);
+        self::assertValidAgainst('DenseTableBlockData', json_decode((string) json_encode($data), true));
     }
 
     #[Test]

@@ -13,7 +13,12 @@ This entry grows with each release candidate and becomes the entry of `2.0.0`.
 
 ### Who writes a class of an interface of this library
 
-- **`Page\Contract\PageBuilderInterface`** has one more method, `allowedLinks(AllowedLinks $links): static`. A class that implements the interface and does not extend `PageBuilder` adds it.
+- **`Page\Contract\PageBuilderInterface`** has one more method, `allowedLinks(AllowedLinks $links): static`. A class that implements the interface and does not extend `PageBuilder` adds it. `help()` takes `string|Translatable` in `$title` and `$body`.
+- **`Region\Contract\RegionBuilderInterface`**: `metricCard()` takes `string|Translatable` in `$label`, and `emptyState()` takes `string|Translatable|null` in `$description` and `$cta`. An implementation widens its parameters in the same way.
+
+### Who reads the public properties
+
+- `ChartSeries::$label` and `FormHeaderNode::$label` are `string|Translatable`. Code that reads one as a string checks the type first.
 
 ### Who builds a page
 
@@ -24,3 +29,4 @@ This entry grows with each release candidate and becomes the entry of `2.0.0`.
   ```
 
   This library does not apply the list. Nothing changes until the client of the page reads it.
+- **Labels.** Every label, title, description, placeholder and help text that the author of a page writes takes a string or a `Translatable`. A string works as before. What comes from a record (the value of a cell, the `delta` of a metric, the text of a timeline entry) stays a string. A client translates each place in its own release: until yours does, keep the string where it does not. `CrudBuilder::filters()` no longer refuses a `Translatable`.

@@ -42,14 +42,15 @@ final class BlockTitleParameterTest extends TestCase
 {
     /**
      * Parameter lists of the block methods at the last published tag (the region builder and its
-     * interface carried the same lists). `emptyState` already ended with `$title`.
+     * interface carried the same lists). `emptyState` already ended with `$title`. The label of
+     * `metricCard` and the texts of `emptyState` have since been widened to take a Translatable.
      */
     private const array PREVIOUS_PARAMETERS = [
         'denseTable' => 'string $key, array $columns, array $rows = [], array $data = [], array $meta = []',
         'formPanel' => "string \$key, string \$action, string \$method = 'POST', array \$schema = [], array \$values = [], ?array \$steps = null, array \$data = []",
         'detailPanel' => 'string $key, array $sections, array $data = []',
-        'metricCard' => 'string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null',
-        'emptyState' => "string \$key, string \$variant = 'first_use', ?string \$description = null, ?string \$cta = null, ?string \$icon = null, ?string \$ctaHref = null, ?array \$ctaSecondary = null, Translatable|string|null \$title = null",
+        'metricCard' => 'string $key, mixed $value, Translatable|string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null',
+        'emptyState' => "string \$key, string \$variant = 'first_use', Translatable|string|null \$description = null, Translatable|string|null \$cta = null, ?string \$icon = null, ?string \$ctaHref = null, ?array \$ctaSecondary = null, Translatable|string|null \$title = null",
         'statusStrip' => 'string $key, array $items, ?Tone $tone = null, float|int|null $score = null',
         'activityTimeline' => 'string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null',
         'markdownPanel' => 'string $key, string $content, ?int $maxHeight = null',

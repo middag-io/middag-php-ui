@@ -87,7 +87,7 @@ class PageBuilder implements PageBuilderInterface
 
     private ?AllowedLinks $allowedLinks = null;
 
-    /** @var null|array{title: string, body: string, learnMore?: null|string} Contextual help, as {@see PageContract} takes it */
+    /** @var null|array{title: string|Translatable, body: string|Translatable, learnMore?: null|string} Contextual help, as {@see PageContract} takes it */
     private ?array $helpData = null;
 
     private ?InspectorDescriptor $inspector = null;
@@ -285,7 +285,7 @@ class PageBuilder implements PageBuilderInterface
      *
      * @throws InvalidArgumentException when $learnMore uses a javascript:, data: or vbscript: scheme
      */
-    public function help(string $title, string $body, ?string $learnMore = null): static
+    public function help(string|Translatable $title, string|Translatable $body, ?string $learnMore = null): static
     {
         UrlSchemeGuard::assertSafe($learnMore, 'PageBuilder help learnMore');
 

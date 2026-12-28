@@ -19,6 +19,7 @@ use Middag\Ui\Page\Contract\PageContractInterface;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * Top-level page contract envelope.
@@ -34,10 +35,10 @@ use Middag\Ui\Shared\ValueObject\Notification;
 final readonly class PageContract implements PageContractInterface
 {
     /**
-     * @param Notification[]                                                   $notifications
-     * @param array<string, string>                                            $entities      entity type → route pattern map; `{id}` in a pattern is the placeholder for the entity id, and blocks resolve entity refs against it (e.g. `['user' => '/users/{id}']`)
-     * @param null|array{title: string, body: string, learnMore?: null|string} $help          contextual help (title, body, optional learn-more link)
-     * @param null|AllowedLinks                                                $allowedLinks  what a link may open besides `https:` and the site itself; null or empty = nothing else, and the key is omitted
+     * @param Notification[]                                                                             $notifications
+     * @param array<string, string>                                                                      $entities      entity type → route pattern map; `{id}` in a pattern is the placeholder for the entity id, and blocks resolve entity refs against it (e.g. `['user' => '/users/{id}']`)
+     * @param null|array{title: string|Translatable, body: string|Translatable, learnMore?: null|string} $help          contextual help (title, body, optional learn-more link)
+     * @param null|AllowedLinks                                                                          $allowedLinks  what a link may open besides `https:` and the site itself; null or empty = nothing else, and the key is omitted
      *
      * @throws InvalidArgumentException when a key of $entities is not a string, a value of $entities, or the `learnMore` link of $help, uses a javascript:, data: or vbscript: scheme
      */
@@ -84,7 +85,7 @@ final readonly class PageContract implements PageContractInterface
         if ($this->help !== null) {
             $data['help'] = array_filter(
                 ['title' => $this->help['title'], 'body' => $this->help['body'], 'learnMore' => $this->help['learnMore'] ?? null],
-                static fn (?string $value): bool => $value !== null,
+                static fn (string|Translatable|null $value): bool => $value !== null,
             );
         }
 
@@ -113,7 +114,7 @@ final readonly class PageContract implements PageContractInterface
                 'entities' => ['type' => 'object', 'additionalProperties' => ['type' => 'string'],
                     'description' => 'Entity type to route pattern, for example {"user": "/users/{id}"}. `{id}` is the only placeholder: a client resolves an entity reference by substituting the entity id for that literal token, and leaves every other character of the pattern as it is. A pattern without `{id}` resolves to itself. Blocks that carry an entity reference (a table cell, a link) resolve it against this map.'],
                 'help' => ['type' => 'object', 'required' => ['title', 'body'],
-                    'properties' => ['title' => ['type' => 'string'], 'body' => ['type' => 'string'], 'learnMore' => ['type' => 'string']],
+                    'properties' => ['title' => ['$ref' => '#/$defs/Label'], 'body' => ['$ref' => '#/$defs/Label'], 'learnMore' => ['type' => 'string']],
                     'additionalProperties' => false],
                 'inspector' => ['$ref' => '#/$defs/InspectorDescriptor'],
                 'allowedLinks' => ['$ref' => '#/$defs/AllowedLinks']],

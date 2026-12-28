@@ -45,7 +45,7 @@ final class FormFieldValidation
                 'minLength' => ['type' => 'integer'],
                 'maxLength' => ['type' => 'integer'],
                 'pattern' => ['type' => 'string', 'description' => 'A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.'],
-                'patternMessage' => ['type' => 'string'],
+                'patternMessage' => ['$ref' => '#/$defs/Label'],
             ],
             'additionalProperties' => false,
         ];
