@@ -3419,6 +3419,27 @@
             },
             "additionalProperties": false
         },
+        "LinkStatusItem": {
+            "type": "object",
+            "required": [
+                "label"
+            ],
+            "properties": {
+                "label": {
+                    "type": "string"
+                },
+                "href": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/RichStatusValue"
+                }
+            },
+            "additionalProperties": false
+        },
         "MetricCardBlockData": {
             "type": "object",
             "required": [
@@ -4173,6 +4194,7 @@
                 "rich_status",
                 "html",
                 "link_group",
+                "link_status",
                 "annotated",
                 "progress"
             ],

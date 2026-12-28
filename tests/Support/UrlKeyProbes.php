@@ -80,6 +80,7 @@ final class UrlKeyProbes
             'Identity.avatarUrl' => static fn (string $url): Identity => new Identity('1', 'Ana', null, $url),
             'InspectorDescriptor.endpoint' => static fn (string $url): InspectorDescriptor => new InspectorDescriptor($url),
             'LinkGroupItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [], [['links' => [['icon' => 'x', 'href' => $url, 'label' => 'L']]]]),
+            'LinkStatusItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [], [['products' => [['label' => 'L', 'href' => $url]]]]),
             'LinkListItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::linkList('k', [['label' => 'L', 'href' => $url]]),
             'MetricCardBlockData.href' => static fn (string $url): BlockDescriptor => BlockBuilder::metricCard('k', 1, 'M', href: $url),
             'NavigationNode.href' => static fn (string $url): NavigationNode => new NavigationNode('n', 'N', null, $url),

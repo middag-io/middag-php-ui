@@ -43,6 +43,7 @@ use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\Block\LinkGroupItem;
 use Middag\Ui\Block\LinkListBlockData;
 use Middag\Ui\Block\LinkListItem;
+use Middag\Ui\Block\LinkStatusItem;
 use Middag\Ui\Block\MarkdownPanelBlockData;
 use Middag\Ui\Block\MetricCardBlockData;
 use Middag\Ui\Block\ProgressValue;
@@ -226,6 +227,7 @@ final class SchemaRegistry
         'AnnotatedValue' => AnnotatedValue::class,
         'ProgressValue' => ProgressValue::class,
         'LinkGroupItem' => LinkGroupItem::class,
+        'LinkStatusItem' => LinkStatusItem::class,
         'MetricCardBlockData' => MetricCardBlockData::class,
         'EmptyStateBlockData' => EmptyStateBlockData::class,
         'StatusStripItem' => StatusStripItem::class,

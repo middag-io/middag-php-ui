@@ -277,7 +277,7 @@ A shape leaves this list in a MINOR, together with a first-party client that rea
 | Block `type` | Payload `$def` | Nested `$defs` |
 |---|---|---|
 | `form_panel` | `Block\FormPanelBlockData` | `Form\FormSchemaNode` (the `schema` items), `Form\FormErrors`, `Form\FormStep` (`@internal`, see below) |
-| `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\Tone`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem` |
+| `dense_table` | `Block\DenseTableBlockData` | `Block\DenseTableColumnDef`, `Block\DenseTablePagination`, `Block\DenseTableSort`, `Block\DenseTableFilterDef`, `Block\EntityRef`, `Shared\Enum\TimestampFormat`, `Shared\Enum\Tone`; cell values `Block\RichStatusValue`, `Block\AnnotatedValue`, `Block\ProgressValue`, `Block\LinkGroupItem`, `Block\LinkStatusItem` |
 | `metric_card` | `Block\MetricCardBlockData` | `Shared\Enum\DeltaDirection` |
 | `empty_state` | `Block\EmptyStateBlockData` | `Shared\Enum\EmptyStateVariant` |
 | `status_strip` | `Block\StatusStripBlockData` | `Block\StatusStripItem`, `Shared\Enum\Tone` (the items and the strip `tone`) |

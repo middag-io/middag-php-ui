@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Shared\Enum;
 
+use Middag\Ui\Block\LinkGroupItem;
+use Middag\Ui\Block\LinkStatusItem;
 use Middag\Ui\Shared\Concerns\ProvidesJsonSchema;
 
 /**
@@ -53,7 +55,11 @@ enum ColumnVariant: string
 
     case Html = 'html';
 
+    /** Links drawn as icons, from a list of {@see LinkGroupItem}. */
     case LinkGroup = 'link_group';
+
+    /** Texts one under the other, each with an optional link and an optional state pill, from a list of {@see LinkStatusItem}. */
+    case LinkStatus = 'link_status';
 
     case Annotated = 'annotated';
 
