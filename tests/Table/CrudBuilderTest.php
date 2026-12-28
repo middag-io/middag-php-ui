@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Table;
 
 use InvalidArgumentException;
+use Middag\Ui\Action\Action;
+use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\FilterType;
@@ -673,6 +675,32 @@ final class CrudBuilderTest extends TestCase
         $this->expectExceptionMessage('entities must be a map with string keys');
 
         CrudBuilder::for('App\Entity\Invoice')->entities($list);
+    }
+
+    #[Test]
+    public function testRemovingAnActionRemovesItsButtonAndItsPage(): void
+    {
+        $crud = CrudBuilder::for('App\Entity\Invoice')->without('create', 'edit');
+        $index = $crud->build('index');
+
+        self::assertSame([], $index->page->actions);
+        self::assertSame(['delete'], array_column($index->layout->regions['content'][0]->jsonSerialize()['data']['rowActions'], 'id'));
+        self::assertArrayNotHasKey('rowActions', $crud->without('delete')->build('index')->layout->regions['content'][0]->jsonSerialize()['data']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('"edit" was removed');
+
+        $crud->build('edit', ['id' => 1]);
+    }
+
+    #[Test]
+    public function testAnActionTheCallerGivesStays(): void
+    {
+        $create = new Action('new', 'New', ActionTarget::link('/wizard'));
+        $index = CrudBuilder::for('App\Entity\Invoice')->without('create', 'edit')->pageActions([$create])->rowActions(['edit'])->build('index');
+
+        self::assertSame([$create], $index->page->actions);
+        self::assertSame(['edit'], array_column($index->layout->regions['content'][0]->jsonSerialize()['data']['rowActions'], 'id'));
     }
 
     /** @return array<string, mixed> */

@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Block;
 
 use InvalidArgumentException;
+use Middag\Ui\Action\Action;
+use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockBuilder;
 use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Page\PageBuilder;
@@ -44,21 +46,21 @@ final class DenseTableKeyTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new BlockDescriptor(type: 'dense_table', key: $key, data: $this->table());
+        new BlockDescriptor(type: 'dense_table', key: $key, data: self::table());
     }
 
     #[Test]
     #[DataProvider('refusedKeys')]
     public function theSchemaRefusesTheKeyOfAServerModeTable(string $key): void
     {
-        self::assertFalse($this->valid(['type' => 'dense_table', 'key' => $key, 'data' => $this->table()]));
+        self::assertFalse($this->valid(['type' => 'dense_table', 'key' => $key, 'data' => self::table()]));
     }
 
     #[Test]
     #[DataProvider('refusedKeys')]
     public function aClientSideTableKeepsAnyKey(string $key): void
     {
-        $block = new BlockDescriptor(type: 'dense_table', key: $key, data: $this->table(), meta: ['clientSide' => true]);
+        $block = new BlockDescriptor(type: 'dense_table', key: $key, data: self::table(), meta: ['clientSide' => true]);
 
         self::assertTrue($this->valid($block->jsonSerialize()));
     }
@@ -91,7 +93,7 @@ final class DenseTableKeyTest extends TestCase
     public function aPlainKeyIsAcceptedByTheBuilderAndTheSchema(): void
     {
         foreach (['tickets', 'agent_roster', 't2'] as $key) {
-            $block = new BlockDescriptor(type: 'dense_table', key: $key, data: $this->table());
+            $block = new BlockDescriptor(type: 'dense_table', key: $key, data: self::table());
             self::assertTrue($block->isServerModeTable());
             self::assertTrue($this->valid($block->jsonSerialize()), $key);
         }
@@ -100,7 +102,7 @@ final class DenseTableKeyTest extends TestCase
     #[Test]
     public function theSchemaRefusesAServerModeTableWithoutAKey(): void
     {
-        self::assertFalse($this->valid(['type' => 'dense_table', 'data' => $this->table()]));
+        self::assertFalse($this->valid(['type' => 'dense_table', 'data' => self::table()]));
     }
 
     #[Test]
@@ -114,21 +116,21 @@ final class DenseTableKeyTest extends TestCase
     #[Test]
     public function aFilterFieldIsAPlainName(): void
     {
-        $block = new BlockDescriptor(type: 'dense_table', key: 'tickets', data: $this->table('status_id'));
+        $block = new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table('status_id'));
         self::assertTrue($this->valid($block->jsonSerialize()));
 
-        self::assertFalse($this->valid(['type' => 'dense_table', 'key' => 'tickets', 'data' => $this->table('status.name')]));
+        self::assertFalse($this->valid(['type' => 'dense_table', 'key' => 'tickets', 'data' => self::table('status.name')]));
 
         $this->expectException(InvalidArgumentException::class);
-        new BlockDescriptor(type: 'dense_table', key: 'tickets', data: $this->table('status.name'));
+        new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table('status.name'));
     }
 
     #[Test]
     public function twoServerModeTablesOfAPageCannotShareAKey(): void
     {
         $page = PageBuilder::page('helpdesk.index')
-            ->region('content', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: $this->table())])
-            ->region('aside', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: $this->table())]);
+            ->region('content', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table())])
+            ->region('aside', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table())]);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('share the key "tickets"');
@@ -141,9 +143,9 @@ final class DenseTableKeyTest extends TestCase
     {
         $contract = PageBuilder::page('helpdesk.index')
             ->region('content', [
-                new BlockDescriptor(type: 'dense_table', key: 'tickets', data: $this->table()),
-                new BlockDescriptor(type: 'dense_table', key: 'agents', data: $this->table()),
-                new BlockDescriptor(type: 'dense_table', key: 'tickets', data: $this->table(), meta: ['clientSide' => true]),
+                new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table()),
+                new BlockDescriptor(type: 'dense_table', key: 'agents', data: self::table()),
+                new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table(), meta: ['clientSide' => true]),
             ])
             ->build();
 
@@ -207,6 +209,44 @@ final class DenseTableKeyTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('modalsThatRepeatAKeyOfThePage')]
+    public function aTableInAModalCannotShareTheKeyOfATableOfThePage(PageBuilder $page): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('share the key "tickets"');
+
+        $page->build();
+    }
+
+    /** @return iterable<string, array{PageBuilder}> */
+    public static function modalsThatRepeatAKeyOfThePage(): iterable
+    {
+        $page = static fn (): PageBuilder => PageBuilder::page('helpdesk.index');
+        $table = new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table());
+
+        yield 'opened by the page' => [$page()->region('content', [$table])->actions([self::opensATable('pick', 'tickets')])];
+
+        yield 'opened by a row of the table' => [$page()->region('content', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: [...self::table(), 'rowActions' => [self::opensATable('pick', 'tickets')]])])];
+
+        yield 'opened by a block above the table' => [$page()->region('content', [new BlockDescriptor(type: 'action_grid', key: 'tools', data: ['items' => [self::opensATable('pick', 'tickets')->jsonSerialize()]]), $table])];
+
+        yield 'opened by another modal' => [$page()->region('content', [$table])->actions([
+            new Action('first', 'First', ActionTarget::modal([new BlockDescriptor(type: 'action_grid', key: 'tools', data: ['items' => [self::opensATable('pick', 'tickets')]])])),
+        ])];
+    }
+
+    #[Test]
+    public function twoModalsMayShareAKey(): void
+    {
+        $contract = PageBuilder::page('helpdesk.index')
+            ->region('content', [new BlockDescriptor(type: 'dense_table', key: 'tickets', data: self::table())])
+            ->actions([self::opensATable('one', 'people'), self::opensATable('two', 'people')])
+            ->build();
+
+        self::assertCount(2, $contract->page->actions);
+    }
+
+    #[Test]
     public function tablesInTabsWithTheirOwnKeysBuild(): void
     {
         $contract = PageBuilder::page('helpdesk.index')
@@ -238,10 +278,15 @@ final class DenseTableKeyTest extends TestCase
         CrudBuilder::tableKey('');
     }
 
+    private static function opensATable(string $id, string $key): Action
+    {
+        return new Action($id, 'Open', ActionTarget::modal([new BlockDescriptor(type: 'dense_table', key: $key, data: self::table())]));
+    }
+
     /**
      * @return array<string, mixed>
      */
-    private function table(?string $filter = null): array
+    private static function table(?string $filter = null): array
     {
         $data = ['columns' => [['key' => 'subject', 'label' => 'Subject']], 'rows' => []];
 

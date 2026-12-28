@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Region;
 
+use InvalidArgumentException;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,6 +27,23 @@ use ReflectionClass;
 final class PollConfigTest extends TestCase
 {
     use ValidatesAgainstSchema;
+
+    #[Test]
+    public function testAnIntervalThatNeverPassesIsRefused(): void
+    {
+        self::assertSame(1, (new PollConfig('/poll', 1, stopAfterMs: 0))->intervalMs);
+
+        foreach ([[0, null], [-1, null], [1000, -1]] as [$interval, $stopAfter]) {
+            self::assertInvalidAgainst('PollConfig', ['endpoint' => '/poll', 'intervalMs' => $interval, 'pauseWhenHidden' => true] + ($stopAfter === null ? [] : ['stopAfterMs' => $stopAfter]));
+
+            try {
+                new PollConfig('/poll', $interval, stopAfterMs: $stopAfter);
+                self::fail('The interval was accepted.');
+            } catch (InvalidArgumentException $exception) {
+                self::assertStringContainsString($stopAfter === null ? 'intervalMs' : 'stopAfterMs', $exception->getMessage());
+            }
+        }
+    }
 
     #[Test]
     public function testIsReadonlyClass(): void

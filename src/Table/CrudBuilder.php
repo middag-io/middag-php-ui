@@ -66,7 +66,10 @@ class CrudBuilder implements CrudBuilderInterface
     /** @var array<string, Closure> Column configurators */
     private array $columnConfigs = [];
 
-    /** @var null|array<ActionInterface|string> Row actions (null = default ['edit', 'delete']) */
+    /** @var list<string> The row actions of an index that sets none, less what {@see without()} removed */
+    private array $defaultRowActions = ['edit', 'delete'];
+
+    /** @var null|array<ActionInterface|string> Row actions (null = {@see}) */
     private ?array $rowActionsList = null;
 
     /** @var null|string[] Bulk actions */
@@ -136,13 +139,18 @@ class CrudBuilder implements CrudBuilderInterface
     // --- Level 2 Override API ---
 
     /**
-     * Remove specific CRUD actions from generation.
+     * Remove specific CRUD actions from generation: the page, which
+     * {@see build()} then refuses, and the button that leads to it, which the
+     * index has by default (`create` on the page, `edit` and `delete` on each
+     * row). An action given by the caller in {@see rowActions()} or
+     * {@see pageActions()} stays.
      *
-     * @param string ...$actions Actions to exclude (index, create, edit, show)
+     * @param string ...$actions Actions to exclude (index, create, edit, show, delete)
      */
     public function without(string ...$actions): static
     {
         $this->actions = array_values(array_diff($this->actions, $actions));
+        $this->defaultRowActions = array_values(array_diff($this->defaultRowActions, $actions));
 
         return $this;
     }
@@ -672,6 +680,10 @@ class CrudBuilder implements CrudBuilderInterface
             default => throw new InvalidArgumentException('Unknown CRUD action: ' . $action),
         };
 
+        if (!$this->hasAction($action)) {
+            throw new InvalidArgumentException(sprintf('The CRUD action "%s" was removed with without().', $action));
+        }
+
         if ($this->entityMap !== []) {
             $page->entities($this->entityMap);
         }
@@ -687,8 +699,8 @@ class CrudBuilder implements CrudBuilderInterface
     {
         $title = $this->actionTitle('index');
         $columns = $this->columnsList ?? ['name', 'status', 'created_at'];
-        $rowActions = $this->rowActionsList ?? ['edit', 'delete'];
-        $pageActions = $this->pageActionsList ?? [
+        $rowActions = $this->rowActionsList ?? $this->defaultRowActions;
+        $pageActions = $this->pageActionsList ?? (!$this->hasAction('create') ? [] : [
             new Action(
                 id: 'create',
                 label: 'Create',
@@ -696,7 +708,7 @@ class CrudBuilder implements CrudBuilderInterface
                 intent: ActionIntent::Primary,
                 capability: $this->capability,
             ),
-        ];
+        ]);
 
         $pagination = $data['pagination'] ?? Pagination::of(1, $this->perPage, 0);
 

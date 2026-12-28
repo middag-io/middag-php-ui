@@ -27,7 +27,11 @@ use Middag\Ui\Shared\UrlSchemeGuard;
 final readonly class PollConfig implements JsonSerializable
 {
     /**
-     * @throws InvalidArgumentException when $endpoint uses a javascript:, data: or vbscript: scheme
+     * @param int      $intervalMs  time between two requests, at least 1
+     * @param null|int $stopAfterMs time after which the client stops asking; null or 0 = never
+     *
+     * @throws InvalidArgumentException when $endpoint uses a javascript:, data: or vbscript: scheme, $intervalMs is
+     *                                  less than 1, or $stopAfterMs is negative
      */
     public function __construct(
         public string $endpoint,
@@ -36,6 +40,14 @@ final readonly class PollConfig implements JsonSerializable
         public bool $pauseWhenHidden = true,
     ) {
         UrlSchemeGuard::assertSafe($endpoint, 'PollConfig endpoint');
+
+        if ($intervalMs < 1) {
+            throw new InvalidArgumentException(sprintf('PollConfig intervalMs is at least 1, %d given.', $intervalMs));
+        }
+
+        if ($stopAfterMs !== null && $stopAfterMs < 0) {
+            throw new InvalidArgumentException(sprintf('PollConfig stopAfterMs is not negative, %d given.', $stopAfterMs));
+        }
     }
 
     /** @return array<string, mixed> */
@@ -62,7 +74,7 @@ final readonly class PollConfig implements JsonSerializable
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['endpoint', 'intervalMs', 'pauseWhenHidden'],
-            'properties' => ['endpoint' => ['type' => 'string'], 'intervalMs' => ['type' => 'integer'], 'pauseWhenHidden' => ['type' => 'boolean'], 'stopAfterMs' => ['type' => 'integer']],
+            'properties' => ['endpoint' => ['type' => 'string'], 'intervalMs' => ['type' => 'integer', 'minimum' => 1], 'pauseWhenHidden' => ['type' => 'boolean'], 'stopAfterMs' => ['type' => 'integer', 'minimum' => 0]],
             'additionalProperties' => false];
     }
 }

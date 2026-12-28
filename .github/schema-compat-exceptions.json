@@ -155,6 +155,14 @@
     {
       "break": "ref-changed #/$defs/PageMeta/properties/title",
       "reason": "The title of a page may still be empty, so it is written out in place of the Label, with the same two shapes. Every payload that was valid is still valid."
+    },
+    {
+      "break": "constraint-tightened #/$defs/PollConfig/properties/intervalMs/minimum",
+      "reason": "An interval that never passes is refused: the client would ask without a pause."
+    },
+    {
+      "break": "constraint-tightened #/$defs/PollConfig/properties/stopAfterMs/minimum",
+      "reason": "An interval that never passes is refused: the client would ask without a pause."
     }
   ]
 }

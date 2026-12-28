@@ -1302,13 +1302,15 @@
                     "type": "string"
                 },
                 "intervalMs": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 1
                 },
                 "pauseWhenHidden": {
                     "type": "boolean"
                 },
                 "stopAfterMs": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 0
                 }
             },
             "additionalProperties": false
