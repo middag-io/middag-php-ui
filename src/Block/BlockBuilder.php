@@ -455,19 +455,20 @@ class BlockBuilder
     }
 
     /**
-     * A list whose entries hold a list of their own, both read.
+     * A list whose entries hold a list of their own, both read. The list may come
+     * as an object, such as an `ArrayObject`, and leaves as a list.
      *
-     * @param array<array-key, mixed> $entries
-     * @param array<string, string>   $members
-     * @param array<string, string>   $innerMembers
+     * @param array<string, string> $members
+     * @param array<string, string> $innerMembers
      *
      * @return array<array-key, mixed>
      *
      * @throws InvalidArgumentException
      */
-    private static function readNested(array $entries, array $members, string $inner, array $innerMembers, string $field): array
+    private static function readNested(mixed $entries, array $members, string $inner, array $innerMembers, string $field): array
     {
-        $entries = RequiredMembers::read($entries, $members, $field);
+        $list = RecordAddresses::members($entries) ?? throw new InvalidArgumentException(sprintf('%s: a list is needed, %s given.', $field, get_debug_type($entries)));
+        $entries = RequiredMembers::read(array_values($list), $members, $field);
 
         foreach ($entries as $index => $given) {
             $entry = RecordAddresses::members($given) ?? [];

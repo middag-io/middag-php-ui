@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Block;
 
+use ArrayObject;
 use Closure;
 use InvalidArgumentException;
 use Middag\Ui\Action\Action;
@@ -181,6 +182,8 @@ final class BuilderSchemaTest extends TestCase
             yield 'a field with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [$without($field, $name)]]]), 'detailPanel sections[0].fields[0] needs "' . $name . '"'];
         }
 
+        yield 'sections that are not a list' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [], ['sections' => 'all']), 'detailPanel sections: a list is needed, string given'];
+
         yield 'a field with a list as value' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [['value' => [1]] + $field]]]), 'needs "value", a text, a number, a boolean or null: array given'];
 
         foreach (array_keys($item) as $name) {
@@ -261,6 +264,22 @@ final class BuilderSchemaTest extends TestCase
      * `Tone` is an open list: the client draws a tone that it does not know, and
      * an empty one, as neutral.
      */
+    /**
+     * As a collection gives them, with the keys of a filter in the middle.
+     */
+    #[Test]
+    public function sectionsMayComeAsAnObjectAndLeaveAsAList(): void
+    {
+        $section = ['id' => 'a', 'title' => 'A', 'fields' => new ArrayObject([['key' => 'k', 'label' => 'K', 'value' => 1]])];
+
+        foreach ([new ArrayObject([3 => $section]), (object) ['first' => $section], [3 => $section]] as $sections) {
+            $data = json_decode((string) json_encode(BlockBuilder::detailPanel('d', [], ['sections' => $sections])->data), true);
+
+            self::assertValidAgainst('DetailPanelBlockData', $data);
+            self::assertSame(1, $data['sections'][0]['fields'][0]['value']);
+        }
+    }
+
     #[Test]
     public function aToneThatNobodyKnowsGoesAsItIs(): void
     {
