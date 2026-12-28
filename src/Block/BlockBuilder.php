@@ -43,8 +43,8 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  *
  * An entry of a list (a column, a section, a field, an item, a group) that
  * misses a member the schema requires, or has another kind of value in it, is
- * refused with an `InvalidArgumentException` that says its place. A text may be
- * empty.
+ * refused with an `InvalidArgumentException` that says its place. A text that is
+ * shown may be empty or null, and a tone may be any text.
  *
  * Call surface: see API-STABILITY.md, Builders are a call surface.
  *
@@ -72,7 +72,7 @@ class BlockBuilder
     public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): BlockDescriptor
     {
         $data = array_merge(['columns' => $columns, 'rows' => $rows], $data);
-        RequiredMembers::assert($data['columns'], ['key' => 'text', 'label' => 'label'], 'denseTable columns');
+        $data['columns'] = RequiredMembers::read($data['columns'], ['key' => 'name', 'label' => 'label'], 'denseTable columns');
 
         return new BlockDescriptor(
             type: 'dense_table',
@@ -146,11 +146,13 @@ class BlockBuilder
     public static function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
         $data = array_merge(['sections' => $sections], $data);
-        RequiredMembers::assert($data['sections'], ['id' => 'text', 'title' => 'label', 'fields' => 'list'], 'detailPanel sections');
-
-        foreach (RecordAddresses::members($data['sections']) ?? [] as $index => $section) {
-            RequiredMembers::assert((RecordAddresses::members($section) ?? [])['fields'] ?? [], ['key' => 'text', 'label' => 'label', 'value' => 'value'], sprintf('detailPanel sections[%s].fields', $index));
-        }
+        $data['sections'] = self::readNested(
+            $data['sections'],
+            ['id' => 'name', 'title' => 'label', 'fields' => 'list'],
+            'fields',
+            ['key' => 'name', 'label' => 'label', 'value' => 'value'],
+            'detailPanel sections',
+        );
 
         return new BlockDescriptor(
             type: 'detail_panel',
@@ -242,7 +244,7 @@ class BlockBuilder
      */
     public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null, string|Translatable|null $title = null): BlockDescriptor
     {
-        RequiredMembers::assert($items, ['key' => 'text', 'label' => 'label', 'value' => 'text', 'tone' => 'tone'], 'statusStrip items');
+        $items = RequiredMembers::read($items, ['key' => 'name', 'label' => 'label', 'value' => 'text', 'tone' => 'tone'], 'statusStrip items');
 
         return new BlockDescriptor(
             type: 'status_strip',
@@ -277,11 +279,13 @@ class BlockBuilder
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($loadMoreHref, 'activityTimeline loadMoreHref');
-        RequiredMembers::assert($groups, ['label' => 'label', 'entries' => 'list'], 'activityTimeline groups');
-
-        foreach ($groups as $index => $group) {
-            RequiredMembers::assert((RecordAddresses::members($group) ?? [])['entries'] ?? [], ['id' => 'text', 'actor' => 'text', 'action' => 'text', 'icon' => 'text', 'tone' => 'tone', 'timestamp' => 'number'], sprintf('activityTimeline groups[%s].entries', $index));
-        }
+        $groups = self::readNested(
+            $groups,
+            ['label' => 'label', 'entries' => 'list'],
+            'entries',
+            ['id' => 'name', 'actor' => 'text', 'action' => 'text', 'icon' => 'text', 'tone' => 'tone', 'timestamp' => 'number'],
+            'activityTimeline groups',
+        );
 
         return new BlockDescriptor(
             type: 'activity_timeline',
@@ -324,7 +328,7 @@ class BlockBuilder
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
         $data = array_merge(['columns' => $columns, 'rows' => $rows], $variant !== null ? ['variant' => $variant] : [], $data);
-        RequiredMembers::assert($data['columns'], ['key' => 'text', 'label' => 'label'], 'cardGrid columns');
+        $data['columns'] = RequiredMembers::read($data['columns'], ['key' => 'name', 'label' => 'label'], 'cardGrid columns');
 
         return new BlockDescriptor(
             type: 'card_grid',
@@ -344,7 +348,7 @@ class BlockBuilder
      */
     public static function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): BlockDescriptor
     {
-        RequiredMembers::assert($items, ['id' => 'text', 'label' => 'label', 'target' => 'map', 'intent' => 'text', 'title' => 'label', 'description' => 'label'], 'actionGrid items');
+        $items = RequiredMembers::read($items, ['id' => 'name', 'label' => 'label', 'target' => 'map', 'intent' => 'name', 'title' => 'label', 'description' => 'label'], 'actionGrid items');
 
         return new BlockDescriptor(
             type: 'action_grid',
@@ -361,7 +365,7 @@ class BlockBuilder
      */
     public static function linkList(string $key, array $items, string|Translatable|null $title = null): BlockDescriptor
     {
-        RequiredMembers::assert($items, ['label' => 'label', 'href' => 'address'], 'linkList items');
+        $items = RequiredMembers::read($items, ['label' => 'label', 'href' => 'address'], 'linkList items');
 
         foreach ($items as $item) {
             UrlSchemeGuard::assertSafe($item['href'] ?? null, 'linkList item href');
@@ -448,5 +452,32 @@ class BlockBuilder
         Label::assertFilled($label, 'emptyState ctaSecondary label');
 
         return ['label' => $label, 'href' => $href];
+    }
+
+    /**
+     * A list whose entries hold a list of their own, both read.
+     *
+     * @param array<array-key, mixed> $entries
+     * @param array<string, string>   $members
+     * @param array<string, string>   $innerMembers
+     *
+     * @return array<array-key, mixed>
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function readNested(array $entries, array $members, string $inner, array $innerMembers, string $field): array
+    {
+        $entries = RequiredMembers::read($entries, $members, $field);
+
+        foreach ($entries as $index => $given) {
+            $entry = RecordAddresses::members($given) ?? [];
+            $read = RequiredMembers::read($entry[$inner], $innerMembers, sprintf('%s[%s].%s', $field, $index, $inner));
+
+            if ($read !== RecordAddresses::members($entry[$inner])) {
+                $entries[$index] = array_replace($entry, [$inner => $read]);
+            }
+        }
+
+        return $entries;
     }
 }

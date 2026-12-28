@@ -306,6 +306,17 @@ final class BlockDataUrlGuardTest extends TestCase
     }
 
     #[Test]
+    public function testTheCellThatTheLibraryAddsDoesNotTakeTheNameOfACellOfTheRecord(): void
+    {
+        $rows = [['id' => 1, 'site' => 'javascript:x', 'rowAddress1' => 'kept']];
+        $table = BlockBuilder::denseTable('t', [['key' => 'id', 'label' => 'Id', 'href' => '{site}']], $rows);
+
+        self::assertSame('{rowAddress2}', $table->data['columns'][0]['href']);
+        self::assertSame('kept', $table->data['rows'][0]['rowAddress1']);
+        self::assertSame('', $table->data['rows'][0]['rowAddress2']);
+    }
+
+    #[Test]
     public function testAFormShowsWhatAPersonTypedSoItCanBeCorrected(): void
     {
         $form = BlockBuilder::formPanel('f', '/save', values: ['url' => 'javascript:x']);

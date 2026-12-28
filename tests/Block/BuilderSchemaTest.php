@@ -24,6 +24,7 @@ use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\RequiredMembers;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
 use Middag\Ui\Table\TableBuilder;
@@ -43,6 +44,7 @@ use ReflectionMethod;
  * @internal
  */
 #[CoversClass(BlockBuilder::class)]
+#[CoversClass(RequiredMembers::class)]
 #[CoversClass(TableBuilder::class)]
 #[CoversClass(CrudBuilder::class)]
 final class BuilderSchemaTest extends TestCase
@@ -179,19 +181,21 @@ final class BuilderSchemaTest extends TestCase
             yield 'a field with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [$without($field, $name)]]]), 'detailPanel sections[0].fields[0] needs "' . $name . '"'];
         }
 
-        yield 'a field with a null label' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [['label' => null] + $field]]]), 'needs "label", a text or a Translatable: null given'];
-
         yield 'a field with a list as value' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [['value' => [1]] + $field]]]), 'needs "value", a text, a number, a boolean or null: array given'];
 
         foreach (array_keys($item) as $name) {
             yield 'a strip item with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [$without($item, $name)]), 'statusStrip items[0] needs "' . $name . '"'];
         }
 
-        yield 'a strip item with an unknown tone' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [$item, ['tone' => 'purple'] + $item]), 'statusStrip items[1] needs "tone", one of'];
+        yield 'a strip item with a number' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [['value' => 1] + $item]), 'needs "value", a text or null: int given'];
 
-        yield 'a strip item with a number' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [['value' => 1] + $item]), 'needs "value", a text: int given'];
+        yield 'a strip item with a number as tone' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [$item, ['tone' => 1] + $item]), 'statusStrip items[1] needs "tone", a text or null: int given'];
 
-        yield 'a strip item with a null value' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [['value' => null] + $item]), 'needs "value", a text: null given'];
+        yield 'a strip item with a null key' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [['key' => null] + $item]), 'needs "key", a text: null given'];
+
+        foreach (['yesterday', '', '1700000000 ', '1e3', '2026-12-28 10:00', null] as $moment) {
+            yield 'an entry whose moment is ' . json_encode($moment) => [static fn (): BlockDescriptor => BlockBuilder::activityTimeline('a', [['label' => 'Today', 'entries' => [['timestamp' => $moment] + $entry]]]), 'needs "timestamp", a number'];
+        }
 
         foreach (['label', 'entries'] as $name) {
             yield 'a group with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::activityTimeline('a', [$without(['label' => 'Today', 'entries' => []], $name)]), 'activityTimeline groups[0] needs "' . $name . '"'];
@@ -226,6 +230,46 @@ final class BuilderSchemaTest extends TestCase
 
         foreach ($blocks as $block) {
             self::assertValidAgainst('BlockDescriptor', $block);
+        }
+    }
+
+    #[Test]
+    public function whatADatabaseGivesIsReadAndPassesTheSchema(): void
+    {
+        $blocks = [
+            BlockBuilder::denseTable('t', [['key' => 'a', 'label' => null]]),
+            BlockBuilder::cardGrid('c', [(object) ['key' => 'a', 'label' => null]]),
+            BlockBuilder::detailPanel('d', [(object) ['id' => 'a', 'title' => null, 'fields' => [(object) ['key' => 'a', 'label' => null, 'value' => null]]]]),
+            BlockBuilder::statusStrip('s', [['key' => 'a', 'label' => null, 'value' => null, 'tone' => null]]),
+            BlockBuilder::activityTimeline('a', [['label' => null, 'entries' => [['id' => '1', 'actor' => null, 'action' => null, 'icon' => null, 'tone' => null, 'timestamp' => '1700000000'], ['id' => '2', 'actor' => 'Ada', 'action' => 'left', 'icon' => 'x', 'tone' => 'info', 'timestamp' => '1700000000.5']]]]),
+            BlockBuilder::linkList('l', [['label' => null, 'href' => null]]),
+            BlockBuilder::actionGrid('g', [[...(new Action('a', 'A', ActionTarget::link('/a')))->jsonSerialize(), 'title' => null, 'description' => null]]),
+        ];
+
+        foreach ($blocks as $block) {
+            self::assertValidAgainst('BlockDescriptor', $block);
+        }
+
+        self::assertSame(['key' => 'a', 'label' => ''], $blocks[1]->data['columns'][0]);
+        self::assertSame(['id' => 'a', 'title' => '', 'fields' => [['key' => 'a', 'label' => '', 'value' => null]]], $blocks[2]->data['sections'][0]);
+        self::assertSame(['key' => 'a', 'label' => '', 'value' => '', 'tone' => 'neutral'], $blocks[3]->data['items'][0]);
+        self::assertSame(['id' => '1', 'actor' => '', 'action' => '', 'icon' => '', 'tone' => 'neutral', 'timestamp' => 1_700_000_000], $blocks[4]->data['groups'][0]['entries'][0]);
+        self::assertSame(1_700_000_000.5, $blocks[4]->data['groups'][0]['entries'][1]['timestamp']);
+    }
+
+    /**
+     * `Tone` is an open list: the client draws a tone that it does not know, and
+     * an empty one, as neutral.
+     */
+    #[Test]
+    public function aToneThatNobodyKnowsGoesAsItIs(): void
+    {
+        foreach (['purple', ''] as $tone) {
+            $item = ['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => $tone];
+            $entry = ['id' => '1', 'actor' => 'Ada', 'action' => 'left', 'icon' => 'x', 'tone' => $tone, 'timestamp' => 1];
+
+            self::assertSame([$item], BlockBuilder::statusStrip('s', [$item])->data['items']);
+            self::assertSame([$entry], BlockBuilder::activityTimeline('a', [['label' => 'Today', 'entries' => [$entry]]])->data['groups'][0]['entries']);
         }
     }
 

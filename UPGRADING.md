@@ -41,12 +41,12 @@ This entry grows with each release candidate and becomes the entry of `2.0.0`.
   |---|---|
   | `denseTable()`, `cardGrid()` | a column: `key`, `label` |
   | `detailPanel()` | a section: `id`, `title`, `fields`; a field: `key`, `label`, `value` (a text, a number, a boolean or `null`) |
-  | `statusStrip()` | `key`, `label`, `value` (a text: write a number as `(string) $count`) and `tone`, one of `Tone` |
-  | `activityTimeline()` | a group: `label`, `entries`; an entry: `id`, `actor`, `action`, `icon`, `tone`, `timestamp` |
+  | `statusStrip()` | `key`, `label`, `value` (a text: write a number as `(string) $count`) and `tone` |
+  | `activityTimeline()` | a group: `label`, `entries`; an entry: `id`, `actor`, `action`, `icon`, `tone`, `timestamp` (a number) |
   | `linkList()` | `label` and `href`, which may be `null` |
   | `actionGrid()` | `id`, `label`, `target`, `intent`, `title`, `description` |
 
-  A text may still be empty, because it may come from a record.
+  What comes from a database does not stop the page. A text that is shown may be empty or `null`, which goes as an empty text. A `tone` that the client does not know, or that is empty, is drawn neutral, and `null` goes as `neutral`. A `timestamp` that is a number written as text (`'1700000000'`) goes as the number; any other text is refused. The key and the id of an entry are needed.
 - **`CrudBuilder` names what it deletes.** The question of the `delete` row action is `Delete "{name}"?`, or the entity and its `{id}` when the table has no `name` column in plain text; the client fills the placeholder. With `i18n()`, or with a `Translatable` label, the texts are intents in the verb domain, as `crud_create` and `crud_edit` already are. A host that uses them adds three keys: `crud_delete`, `crud_delete_message` (placeholder `name`) and `crud_delete_selected`. To write another question, pass an `Action` of your own to `rowActions()`.
 - **`CrudBuilder::without()` removes the button too.** `without('create')` no longer leaves the default Create button, `without('edit')` and `without('delete')` no longer leave the default row action, and `build()` refuses the page of an action that was removed. An action you pass to `pageActions()` or `rowActions()` stays.
 - **`PollConfig`** refuses a negative `intervalMs` or `stopAfterMs`. `0` still turns the polling, or its limit, off.
