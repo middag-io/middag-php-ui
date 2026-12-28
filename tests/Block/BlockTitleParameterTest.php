@@ -69,7 +69,7 @@ final class BlockTitleParameterTest extends TestCase
         // Every public static factory of BlockBuilder is a block method.
         $factories = array_map(
             static fn (ReflectionMethod $m): string => $m->getName(),
-            (new ReflectionClass(BlockBuilder::class))->getMethods(ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_STATIC),
+            (new ReflectionClass(BlockBuilder::class))->getMethods(ReflectionMethod::IS_PUBLIC),
         );
         self::assertEqualsCanonicalizing(array_keys(self::PREVIOUS_PARAMETERS), $factories);
         self::assertCount(13, $factories);

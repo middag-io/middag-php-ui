@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use BackedEnum;
 use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
@@ -19,6 +20,8 @@ use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\DeltaDirection;
+use Middag\Ui\Shared\Enum\EmptyStateVariant;
 use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
@@ -42,6 +45,9 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  */
 class BlockBuilder
 {
+    /** What a metric card shows when it has no value. */
+    public const string NO_VALUE = '—';
+
     /**
      * @param array<string, mixed> $data Extra data merged into the block payload
      * @param array<string, mixed> $meta Block-level meta the React DenseTableBlock
@@ -137,17 +143,27 @@ class BlockBuilder
      * `$deltaDirection` tells the client how to colour `$delta`: `positive`,
      * `negative` or `neutral`.
      *
-     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
+     * `$value` is a number or a string. An empty one (`null` or `''`) is drawn
+     * as a dash, {@see self::NO_VALUE}: the metric has no number yet.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme, $label is empty,
+     *                                  $value is not a finite number, a string or null, or $deltaDirection is not a DeltaDirection
      */
     public static function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($href, 'metricCard href');
         Label::assertFilled($label, 'metricCard label');
 
+        if ($value !== null && !is_string($value) && !is_int($value) && (!is_float($value) || !is_finite($value))) {
+            throw new InvalidArgumentException(sprintf('The value of the metric card "%s" is a finite number, a string or null, %s given.', $key, is_float($value) ? 'a number that is not finite' : get_debug_type($value)));
+        }
+
+        self::assertCase(DeltaDirection::class, $deltaDirection, 'metricCard deltaDirection');
+
         return new BlockDescriptor(
             type: 'metric_card',
             key: $key,
-            data: array_filter(['value' => $value, 'label' => $label, 'delta' => $delta, 'deltaDirection' => $deltaDirection, 'icon' => $icon, 'href' => $href], static fn ($v): bool => $v !== null),
+            data: array_filter(['value' => $value === null || $value === '' ? self::NO_VALUE : $value, 'label' => $label, 'delta' => $delta, 'deltaDirection' => $deltaDirection, 'icon' => $icon, 'href' => $href], static fn (float|int|string|Translatable|null $v): bool => $v !== null),
             title: $title,
         );
     }
@@ -167,12 +183,22 @@ class BlockBuilder
      *
      * @param null|array{label: string|Translatable, href: string} $ctaSecondary
      *
-     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme,
+     *                                  $variant is not an EmptyStateVariant, or $ctaSecondary has no label or no href
      */
     public static function emptyState(string $key, string $variant = 'first_use', string|Translatable|null $description = null, string|Translatable|null $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($ctaHref, 'emptyState ctaHref');
         UrlSchemeGuard::assertSafe($ctaSecondary['href'] ?? null, 'emptyState ctaSecondary href');
+        self::assertCase(EmptyStateVariant::class, $variant, 'emptyState variant');
+
+        if ($ctaSecondary !== null) {
+            if (array_diff(['label', 'href'], array_keys($ctaSecondary)) !== []) {
+                throw new InvalidArgumentException('emptyState ctaSecondary needs a label and an href.');
+            }
+
+            Label::assertFilled($ctaSecondary['label'], 'emptyState ctaSecondary label');
+        }
 
         $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (string|Translatable|null $v): bool => $v !== null);
 
@@ -353,5 +379,18 @@ class BlockBuilder
             ),
             title: $title,
         );
+    }
+
+    /**
+     * Refuse a word the vocabulary does not have: the client would draw its
+     * default for it, and the mistake would never show.
+     *
+     * @param class-string<BackedEnum> $enum
+     */
+    private static function assertCase(string $enum, ?string $value, string $field): void
+    {
+        if ($value !== null && !$enum::tryFrom($value) instanceof $enum) {
+            throw new InvalidArgumentException(sprintf('%s is one of %s, "%s" given.', $field, implode(', ', array_column($enum::cases(), 'value')), $value));
+        }
     }
 }

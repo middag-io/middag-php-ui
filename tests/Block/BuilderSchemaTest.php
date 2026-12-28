@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * middag-io/ui — MIDDAG UI contract builders.
+ *
+ * @author      MIDDAG <opensource@middag.io>
+ * @copyright   2026 MIDDAG (https://middag.io)
+ * @license     Apache-2.0
+ */
+
+namespace Middag\Ui\Tests\Block;
+
+use Closure;
+use InvalidArgumentException;
+use Middag\Ui\Action\Action;
+use Middag\Ui\Action\ActionTarget;
+use Middag\Ui\Block\BlockBuilder;
+use Middag\Ui\Block\BlockDescriptor;
+use Middag\Ui\Block\ChartSeries;
+use Middag\Ui\Form\FormStep;
+use Middag\Ui\Page\Tab;
+use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\FilterType;
+use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Table\CrudBuilder;
+use Middag\Ui\Table\TableBuilder;
+use Middag\Ui\Table\TableDisplayOptions;
+use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionMethod;
+
+/**
+ * What a builder writes passes the schema: a value that cannot be drawn is
+ * refused when the block is built, and an empty number is a dash.
+ *
+ * @internal
+ */
+#[CoversClass(BlockBuilder::class)]
+#[CoversClass(TableBuilder::class)]
+#[CoversClass(CrudBuilder::class)]
+final class BuilderSchemaTest extends TestCase
+{
+    use ValidatesAgainstSchema;
+
+    #[Test]
+    #[DataProvider('blocks')]
+    public function aBlockPassesTheSchemaOfItsType(string $factory, BlockDescriptor $block): void
+    {
+        $def = str_replace(' ', '', ucwords(str_replace('_', ' ', $block->type))) . 'BlockData';
+
+        self::assertSame($factory, lcfirst(substr($def, 0, -9)));
+        self::assertValidAgainst($def, $block->jsonSerialize()['data']);
+        self::assertValidAgainst('BlockDescriptor', $block);
+    }
+
+    /** @return iterable<string, array{string, BlockDescriptor}> the factory and a block with every argument it takes */
+    public static function blocks(): iterable
+    {
+        yield 'denseTable' => ['denseTable', BlockBuilder::denseTable('t', [['key' => 'name', 'label' => 'Name']], [['name' => 'A']])];
+
+        yield 'formPanel' => ['formPanel', BlockBuilder::formPanel('f', '/save', 'PUT', [], ['a' => 1], [new FormStep('one', 'One')])];
+
+        yield 'detailPanel' => ['detailPanel', BlockBuilder::detailPanel('d', [['id' => 'main', 'title' => 'Main', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 1]]]])];
+
+        yield 'metricCard' => ['metricCard', BlockBuilder::metricCard('m', 1.5, 'Orders', '+2', 'box', '/orders', 'positive', 'Today')];
+
+        yield 'metricCard, minimal' => ['metricCard', BlockBuilder::metricCard('m', 0, 'Orders')];
+
+        yield 'metricCard, no value' => ['metricCard', BlockBuilder::metricCard('m', null, 'Orders')];
+
+        yield 'emptyState' => ['emptyState', BlockBuilder::emptyState('e', 'no_results', 'None', 'New', 'box', '/new', ['label' => 'Help', 'href' => '/help'], 'Nothing')];
+
+        yield 'emptyState, minimal' => ['emptyState', BlockBuilder::emptyState('e')];
+
+        yield 'statusStrip' => ['statusStrip', BlockBuilder::statusStrip('s', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info']], Tone::Success, 80)];
+
+        yield 'activityTimeline' => ['activityTimeline', BlockBuilder::activityTimeline('a', [['label' => 'Today', 'entries' => []]], true, '/more', 5)];
+
+        yield 'markdownPanel' => ['markdownPanel', BlockBuilder::markdownPanel('md', '# Hi', 300)];
+
+        yield 'cardGrid' => ['cardGrid', BlockBuilder::cardGrid('c', [['key' => 'name', 'label' => 'Name']], [['id' => 1, 'name' => 'A']])];
+
+        yield 'actionGrid' => ['actionGrid', BlockBuilder::actionGrid('ag', [[...(new Action('sync', 'Sync', ActionTarget::request('/sync')))->jsonSerialize(), 'title' => 'Sync', 'description' => 'Bring the orders']])];
+
+        yield 'linkList' => ['linkList', BlockBuilder::linkList('l', [['label' => 'A', 'href' => '/a']])];
+
+        yield 'chart' => ['chart', BlockBuilder::chart('ch', ChartType::Line, [new ChartSeries('n', 'N')], 'x', [['x' => 'Jan', 'n' => 1]])];
+
+        yield 'tabs' => ['tabs', BlockBuilder::tabs('tb', [new Tab('one', 'One')], 'one')];
+    }
+
+    #[Test]
+    public function everyFactoryIsInTheList(): void
+    {
+        $factories = array_map(static fn (ReflectionMethod $method): string => $method->getName(), (new ReflectionClass(BlockBuilder::class))->getMethods(ReflectionMethod::IS_PUBLIC));
+
+        self::assertEqualsCanonicalizing($factories, array_values(array_unique(array_column(iterator_to_array(self::blocks()), 0))));
+    }
+
+    #[Test]
+    public function anEmptyMetricIsADash(): void
+    {
+        self::assertSame('—', BlockBuilder::metricCard('m', null, 'Orders')->data['value']);
+        self::assertSame('—', BlockBuilder::metricCard('m', '', 'Orders')->data['value']);
+        self::assertSame(0, BlockBuilder::metricCard('m', 0, 'Orders')->data['value']);
+        self::assertSame('0', BlockBuilder::metricCard('m', '0', 'Orders')->data['value']);
+    }
+
+    /** @param Closure(): BlockDescriptor $build */
+    #[Test]
+    #[DataProvider('whatCannotBeDrawn')]
+    public function whatCannotBeDrawnIsRefusedWhenItIsBuilt(Closure $build, string $message): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+
+        $build();
+    }
+
+    /** @return iterable<string, array{Closure(): BlockDescriptor, string}> */
+    public static function whatCannotBeDrawn(): iterable
+    {
+        yield 'a boolean metric' => [static fn (): BlockDescriptor => BlockBuilder::metricCard('m', true, 'Orders'), 'bool given'];
+
+        yield 'a list as a metric' => [static fn (): BlockDescriptor => BlockBuilder::metricCard('m', [1], 'Orders'), 'array given'];
+
+        yield 'a metric that is not finite' => [static fn (): BlockDescriptor => BlockBuilder::metricCard('m', NAN, 'Orders'), 'not finite'];
+
+        yield 'an unknown direction' => [static fn (): BlockDescriptor => BlockBuilder::metricCard('m', 1, 'Orders', '+1', deltaDirection: 'up'), 'positive, negative, neutral, "up" given'];
+
+        yield 'an unknown variant' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', 'warning'), '"warning" given'];
+
+        yield 'a second link with no address' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'Help']), 'needs a label and an href'];
+
+        yield 'a second link with an empty label' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => '', 'href' => '/help']), 'label is empty'];
+    }
+
+    #[Test]
+    public function aTablePassesItsSchema(): void
+    {
+        $table = TableBuilder::make()
+            ->column('name', 'Name', ['sortable' => true])
+            ->filter('status', 'Status', FilterType::Select, [['value' => 'paid', 'label' => 'Paid']])
+            ->rowAction(new Action('edit', 'Edit', ActionTarget::link('/orders/{id}/edit')))
+            ->bulkAction(new Action('close', 'Close', ActionTarget::request('/orders/close')))
+            ->options(new TableDisplayOptions(perPage: 25))
+            ->build();
+
+        self::assertValidAgainst('TableConfig', $table);
+    }
+
+    #[Test]
+    #[DataProvider('crudActions')]
+    public function theBlocksOfACrudPagePassTheSchema(string $action): void
+    {
+        $page = json_decode((string) json_encode(CrudBuilder::for('App\Entity\Invoice')->bulkActions(['delete'])->build($action, ['id' => 7])), true);
+        self::assertValidAgainst('PageContract', $page);
+
+        foreach ($page['layout']['regions'] as $blocks) {
+            foreach ($blocks as $block) {
+                self::assertValidAgainst(str_replace(' ', '', ucwords(str_replace('_', ' ', $block['type']))) . 'BlockData', $block['data']);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function crudActions(): iterable
+    {
+        foreach (['index', 'create', 'edit', 'show'] as $action) {
+            yield $action => [$action];
+        }
+    }
+}
