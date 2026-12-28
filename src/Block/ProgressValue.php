@@ -38,7 +38,7 @@ final class ProgressValue
             'properties' => [
                 'value' => ['type' => 'number'],
                 'max' => ['type' => 'number'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'tone' => ['$ref' => '#/$defs/Tone'],
             ],
             'additionalProperties' => false,

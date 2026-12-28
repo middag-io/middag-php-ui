@@ -41,7 +41,7 @@ final class MetricCardBlockData
                 ],
                 'delta' => ['type' => 'string'],
                 'deltaDirection' => ['$ref' => '#/$defs/DeltaDirection'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'icon' => ['type' => 'string'],
                 'href' => ['type' => 'string'],
                 'locale' => ['type' => 'string'],

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Block;
 
+use BackedEnum;
 use InvalidArgumentException;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
@@ -19,8 +20,14 @@ use Middag\Ui\Form\FormStep;
 use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\Enum\DeltaDirection;
+use Middag\Ui\Shared\Enum\EmptyStateVariant;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\RecordAddresses;
+use Middag\Ui\Shared\RequiredMembers;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
+use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
@@ -34,12 +41,20 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * BlockBuilder, RegionBuilder and RegionBuilderInterface. Without it the
  * block has no `title` key.
  *
+ * An entry of a list (a column, a section, a field, an item, a group) that
+ * misses a member the schema requires, or has another kind of value in it, is
+ * refused with an `InvalidArgumentException` that says its place. A text that is
+ * shown may be empty or null, and a tone may be any text.
+ *
  * Call surface: see API-STABILITY.md, Builders are a call surface.
  *
  * @api
  */
 class BlockBuilder
 {
+    /** What a metric card shows when it has no value. */
+    public const string NO_VALUE = '—';
+
     /**
      * @param array<string, mixed> $data Extra data merged into the block payload
      * @param array<string, mixed> $meta Block-level meta the React DenseTableBlock
@@ -48,15 +63,21 @@ class BlockBuilder
      *                                   browser on the supplied rows),
      *                                   `partialReloadKey`, `rowKey`, `loading`.
      *
-     * @throws InvalidArgumentException when a URL field (the `href` of a column, `rowHref`, any key
-     *                                  ending in `Href`, `Url` or `Endpoint`) uses a javascript:, data: or vbscript: scheme
+     * An address in a row that uses a javascript:, data: or vbscript: scheme leaves the wire: the
+     * text of the row stays, and the other rows keep their links.
+     *
+     * @throws InvalidArgumentException when a URL field outside the rows (the `href` of a column, `rowHref`,
+     *                                  any key ending in `Href`, `Url` or `Endpoint`) uses one of these schemes
      */
     public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): BlockDescriptor
     {
+        $data = array_merge(['columns' => $columns, 'rows' => $rows], $data);
+        $data['columns'] = RequiredMembers::read($data['columns'], ['key' => 'name', 'label' => 'label'], 'denseTable columns');
+
         return new BlockDescriptor(
             type: 'dense_table',
             key: $key,
-            data: array_merge(['columns' => $columns, 'rows' => $rows], $data),
+            data: $data,
             title: $title,
             meta: $meta,
         );
@@ -115,16 +136,28 @@ class BlockBuilder
 
     /**
      * @param array<int, array<string, mixed>> $sections
-     * @param array<string, mixed>             $data     Extra data merged into the block payload
+     * @param array<string, mixed>             $data     extra data merged into the block payload
      *
-     * @throws InvalidArgumentException when the `href` of a field, or any other URL field, uses a javascript:, data: or vbscript: scheme
+     * A field whose address (its `href`, or the value of the kind `link`) uses a javascript:, data: or
+     * vbscript: scheme keeps its text and loses the address
+     *
+     * @throws InvalidArgumentException when any other URL field uses one of these schemes
      */
     public static function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
+        $data = array_merge(['sections' => $sections], $data);
+        $data['sections'] = self::readNested(
+            $data['sections'],
+            ['id' => 'name', 'title' => 'label', 'fields' => 'list'],
+            'fields',
+            ['key' => 'name', 'label' => 'label', 'value' => 'value'],
+            'detailPanel sections',
+        );
+
         return new BlockDescriptor(
             type: 'detail_panel',
             key: $key,
-            data: array_merge(['sections' => $sections], $data),
+            data: $data,
             title: $title,
         );
     }
@@ -135,16 +168,26 @@ class BlockBuilder
      * `$deltaDirection` tells the client how to colour `$delta`: `positive`,
      * `negative` or `neutral`.
      *
-     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
+     * `$value` is a number or a string. An empty one (`null` or `''`) is drawn
+     * as a dash, {@see self::NO_VALUE}: the metric has no number yet.
+     *
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme,
+     *                                  $value is not a finite number, a string or null, or $deltaDirection is not a DeltaDirection
      */
-    public static function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
+    public static function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($href, 'metricCard href');
+
+        if ($value !== null && !is_string($value) && !is_int($value) && (!is_float($value) || !is_finite($value))) {
+            throw new InvalidArgumentException(sprintf('The value of the metric card "%s" is a finite number, a string or null, %s given.', $key, is_float($value) ? 'a number that is not finite' : get_debug_type($value)));
+        }
+
+        self::assertCase(DeltaDirection::class, $deltaDirection, 'metricCard deltaDirection');
 
         return new BlockDescriptor(
             type: 'metric_card',
             key: $key,
-            data: array_filter(['value' => $value, 'label' => $label, 'delta' => $delta, 'deltaDirection' => $deltaDirection, 'icon' => $icon, 'href' => $href], static fn ($v): bool => $v !== null),
+            data: array_filter(['value' => $value === null || $value === '' ? self::NO_VALUE : $value, 'label' => $label, 'delta' => $delta, 'deltaDirection' => $deltaDirection, 'icon' => $icon, 'href' => $href], static fn (float|int|string|Translatable|null $v): bool => $v !== null),
             title: $title,
         );
     }
@@ -157,26 +200,36 @@ class BlockBuilder
      * reads `cta.label`, so a bare string would render a button with no text.
      *
      * `$ctaSecondary` adds a second, secondary link next to the button:
-     * `['label' => string, 'href' => string]`.
+     * `['label' => string|Translatable, 'href' => string]`.
      *
      * `$title` is the heading of the block (`BlockDescriptor::$title`). Without
      * it the client shows its own default heading for the variant.
      *
-     * @param null|array{label: string, href: string} $ctaSecondary
+     * @param null|array{label: string|Translatable, href: string} $ctaSecondary
      *
-     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme,
+     *                                  $variant is not an EmptyStateVariant, $cta is empty, or $ctaSecondary has no label or no href
      */
-    public static function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
+    public static function emptyState(string $key, string $variant = 'first_use', string|Translatable|null $description = null, string|Translatable|null $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($ctaHref, 'emptyState ctaHref');
         UrlSchemeGuard::assertSafe($ctaSecondary['href'] ?? null, 'emptyState ctaSecondary href');
+        self::assertCase(EmptyStateVariant::class, $variant, 'emptyState variant');
 
-        $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (?string $v): bool => $v !== null);
+        if ($cta !== null) {
+            Label::assertFilled($cta, 'emptyState cta');
+        }
+
+        if ($ctaSecondary !== null) {
+            $ctaSecondary = self::secondLink($ctaSecondary);
+        }
+
+        $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (string|Translatable|null $v): bool => $v !== null);
 
         return new BlockDescriptor(
             type: 'empty_state',
             key: $key,
-            data: array_filter(['variant' => $variant, 'description' => $description, 'cta' => $button, 'ctaSecondary' => $ctaSecondary, 'icon' => $icon], static fn (array|string|null $v): bool => $v !== null),
+            data: array_filter(['variant' => $variant, 'description' => $description, 'cta' => $button, 'ctaSecondary' => $ctaSecondary, 'icon' => $icon], static fn (array|string|Translatable|null $v): bool => $v !== null),
             title: $title,
         );
     }
@@ -191,6 +244,8 @@ class BlockBuilder
      */
     public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null, string|Translatable|null $title = null): BlockDescriptor
     {
+        $items = RequiredMembers::read($items, ['key' => 'name', 'label' => 'label', 'value' => 'text', 'tone' => 'tone'], 'statusStrip items');
+
         return new BlockDescriptor(
             type: 'status_strip',
             key: $key,
@@ -202,7 +257,7 @@ class BlockBuilder
     /**
      * Build an activity-timeline block.
      *
-     * `$groups` is a list of `['label' => string, 'entries' => Entry[]]`. Each
+     * `$groups` is a list of `['label' => string|Translatable, 'entries' => Entry[]]`. Each
      * entry is a loose array (not modelled by a VO — FREE block-data stays loose
      * on the wire) with the shape:
      *   `id, actor, action, icon, tone, timestamp` (required) and the optional
@@ -216,12 +271,21 @@ class BlockBuilder
      * enforce it, and the first-party client does not read it (it renders every
      * entry it receives). Cap the entries on the server.
      *
-     * @throws InvalidArgumentException when $loadMoreHref, or the `actorHref` or `markReadHref` of an entry,
-     *                                  uses a javascript:, data: or vbscript: scheme
+     * An entry whose `actorHref` or `markReadHref` uses a javascript:, data: or vbscript: scheme loses
+     * that address and stays.
+     *
+     * @throws InvalidArgumentException when $loadMoreHref uses one of these schemes
      */
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($loadMoreHref, 'activityTimeline loadMoreHref');
+        $groups = self::readNested(
+            $groups,
+            ['label' => 'label', 'entries' => 'list'],
+            'entries',
+            ['id' => 'name', 'actor' => 'text', 'action' => 'text', 'icon' => 'text', 'tone' => 'tone', 'timestamp' => 'number'],
+            'activityTimeline groups',
+        );
 
         return new BlockDescriptor(
             type: 'activity_timeline',
@@ -234,10 +298,12 @@ class BlockBuilder
     /**
      * Build a Markdown panel block.
      *
-     * SECURITY: `$content` is trusted HTML that the client renders as it is.
-     * Callers MUST NOT pass untrusted input: this builder is a
-     * transport-agnostic serializer, and neither it nor the contract escapes or
-     * sanitizes markup.
+     * `$content` is Markdown, and the block type is what says that it carries
+     * formatted text. The client draws the formatting, leaves out raw HTML, and
+     * follows the rule of any other address of the page for a link or an image
+     * ({@see AllowedLinks}). This builder is a transport-agnostic serializer: it
+     * keeps the text as given, and neither escapes nor sanitizes it. A client
+     * that turns the text into markup by itself has to sanitize the result.
      */
     public static function markdownPanel(string $key, string $content, ?int $maxHeight = null, string|Translatable|null $title = null): BlockDescriptor
     {
@@ -252,20 +318,22 @@ class BlockBuilder
     /**
      * @param null|string          $variant A {@see CardGridVariant} value or any other
      *                                      string; a client renders an unknown variant as the default card
-     * @param array<string, mixed> $data    Extra data merged into the block payload
+     * @param array<string, mixed> $data    extra data merged into the block payload
      *
-     * @throws InvalidArgumentException when a URL field (such as `editHref`) uses a javascript:, data: or vbscript: scheme
+     * An address in a row that uses a javascript:, data: or vbscript: scheme leaves the wire: the
+     * card stays, and the other cards keep their links
+     *
+     * @throws InvalidArgumentException when a URL field outside the rows (such as `editHref`) uses one of these schemes
      */
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
+        $data = array_merge(['columns' => $columns, 'rows' => $rows], $variant !== null ? ['variant' => $variant] : [], $data);
+        $data['columns'] = RequiredMembers::read($data['columns'], ['key' => 'name', 'label' => 'label'], 'cardGrid columns');
+
         return new BlockDescriptor(
             type: 'card_grid',
             key: $key,
-            data: array_merge(
-                ['columns' => $columns, 'rows' => $rows],
-                $variant !== null ? ['variant' => $variant] : [],
-                $data,
-            ),
+            data: $data,
             title: $title,
         );
     }
@@ -280,6 +348,8 @@ class BlockBuilder
      */
     public static function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): BlockDescriptor
     {
+        $items = RequiredMembers::read($items, ['id' => 'name', 'label' => 'label', 'target' => 'map', 'intent' => 'name', 'title' => 'label', 'description' => 'label'], 'actionGrid items');
+
         return new BlockDescriptor(
             type: 'action_grid',
             key: $key,
@@ -289,12 +359,14 @@ class BlockBuilder
     }
 
     /**
-     * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
+     * @param array<int, array{label: string|Translatable, href: null|string, icon?: string, description?: string|Translatable, external?: bool}> $items
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
     public static function linkList(string $key, array $items, string|Translatable|null $title = null): BlockDescriptor
     {
+        $items = RequiredMembers::read($items, ['label' => 'label', 'href' => 'address'], 'linkList items');
+
         foreach ($items as $item) {
             UrlSchemeGuard::assertSafe($item['href'] ?? null, 'linkList item href');
         }
@@ -348,5 +420,64 @@ class BlockBuilder
             ),
             title: $title,
         );
+    }
+
+    /**
+     * Refuse a word the vocabulary does not have: the client would draw its
+     * default for it, and the mistake would never show.
+     *
+     * @param class-string<BackedEnum> $enum
+     */
+    private static function assertCase(string $enum, ?string $value, string $field): void
+    {
+        if ($value !== null && !$enum::tryFrom($value) instanceof $enum) {
+            throw new InvalidArgumentException(sprintf('%s is one of %s, "%s" given.', $field, implode(', ', array_column($enum::cases(), 'value')), $value));
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $link
+     *
+     * @return array{label: string|Translatable, href: string}
+     */
+    private static function secondLink(array $link): array
+    {
+        $label = $link['label'] ?? null;
+        $href = $link['href'] ?? null;
+
+        if ((!is_string($label) && !$label instanceof Translatable) || !is_string($href) || $href === '') {
+            throw new InvalidArgumentException('emptyState ctaSecondary needs a label and an href.');
+        }
+
+        Label::assertFilled($label, 'emptyState ctaSecondary label');
+
+        return ['label' => $label, 'href' => $href];
+    }
+
+    /**
+     * A list whose entries hold a list of their own, both read.
+     *
+     * @param array<array-key, mixed> $entries
+     * @param array<string, string>   $members
+     * @param array<string, string>   $innerMembers
+     *
+     * @return array<array-key, mixed>
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function readNested(array $entries, array $members, string $inner, array $innerMembers, string $field): array
+    {
+        $entries = RequiredMembers::read($entries, $members, $field);
+
+        foreach ($entries as $index => $given) {
+            $entry = RecordAddresses::members($given) ?? [];
+            $read = RequiredMembers::read($entry[$inner], $innerMembers, sprintf('%s[%s].%s', $field, $index, $inner));
+
+            if ($read !== RecordAddresses::members($entry[$inner])) {
+                $entries[$index] = array_replace($entry, [$inner => $read]);
+            }
+        }
+
+        return $entries;
     }
 }

@@ -53,22 +53,20 @@ final class UrlSchemeGuard
      * under a URL key (see {@see self::isUrlKey()}) goes through
      * {@see self::assertSafe()}. Other values are not read.
      *
+     * A block inside the data was checked when it was built, and only what its
+     * author wrote is read again ({@see RecordAddresses::authored()}).
+     *
      * @param string $field names the data in the exception message, e.g. `dense_table block data`
      *
      * @throws InvalidArgumentException when a URL field uses an unsafe scheme
      */
     public static function assertTree(mixed $data, string $field): void
     {
-        if ($data instanceof JsonSerializable) {
-            $data = $data->jsonSerialize();
-        }
+        $data = self::asArray($data);
+        $type = $data['type'] ?? null;
 
-        if ($data instanceof stdClass) {
-            $data = get_object_vars($data);
-        }
-
-        if (!is_array($data)) {
-            return;
+        if (is_string($type) && is_array($data['data'] ?? null) && RecordAddresses::clean($type, $data['data']) === $data['data']) {
+            $data['data'] = RecordAddresses::authored($type, $data['data']);
         }
 
         foreach ($data as $key => $value) {
@@ -116,12 +114,45 @@ final class UrlSchemeGuard
             return;
         }
 
+        $scheme = self::unsafeScheme($url);
+
+        if ($scheme !== null) {
+            throw new InvalidArgumentException(sprintf('%s must not use the %s scheme.', $field, rtrim($scheme, ':')));
+        }
+    }
+
+    /**
+     * Whether an address uses a scheme that runs code or embeds content.
+     */
+    public static function isUnsafe(string $url): bool
+    {
+        return self::unsafeScheme($url) !== null;
+    }
+
+    /** @return array<array-key, mixed> the value as the array it is on the wire, or an empty one when it is not a map or a list */
+    private static function asArray(mixed $data): array
+    {
+        if ($data instanceof JsonSerializable) {
+            $data = $data->jsonSerialize();
+        }
+
+        if ($data instanceof stdClass) {
+            $data = get_object_vars($data);
+        }
+
+        return is_array($data) ? $data : [];
+    }
+
+    private static function unsafeScheme(string $url): ?string
+    {
         $normalized = strtolower((string) preg_replace('/[\x00-\x20\x7F]+/', '', $url));
 
         foreach (self::UNSAFE_SCHEMES as $scheme) {
             if (str_starts_with($normalized, $scheme)) {
-                throw new InvalidArgumentException(sprintf('%s must not use the %s scheme.', $field, rtrim($scheme, ':')));
+                return $scheme;
             }
         }
+
+        return null;
     }
 }

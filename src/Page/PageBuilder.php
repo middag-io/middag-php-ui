@@ -14,6 +14,7 @@ namespace Middag\Ui\Page;
 
 use Closure;
 use InvalidArgumentException;
+use JsonSerializable;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Action\Contract\ActionInterface;
@@ -31,6 +32,7 @@ use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
@@ -84,7 +86,9 @@ class PageBuilder implements PageBuilderInterface
     /** @var array<string, string> */
     private array $entityMap = [];
 
-    /** @var null|array{title: string, body: string, learnMore?: null|string} Contextual help, as {@see PageContract} takes it */
+    private ?AllowedLinks $allowedLinks = null;
+
+    /** @var null|array{title: string|Translatable, body: string|Translatable, learnMore?: null|string} Contextual help, as {@see PageContract} takes it */
     private ?array $helpData = null;
 
     private ?InspectorDescriptor $inspector = null;
@@ -204,6 +208,18 @@ class PageBuilder implements PageBuilderInterface
     }
 
     /**
+     * Declare what a link of this page may open besides `https:` and the site
+     * itself: `mailto:`, `tel:`, or a site that has no `https:`. Replaces any
+     * list set before. Without it, nothing else opens.
+     */
+    public function allowedLinks(AllowedLinks $links): static
+    {
+        $this->allowedLinks = $links;
+
+        return $this;
+    }
+
+    /**
      * Add a layout region with blocks.
      *
      * Accepts either a pre-built array of BlockDescriptor objects or a
@@ -270,7 +286,7 @@ class PageBuilder implements PageBuilderInterface
      *
      * @throws InvalidArgumentException when $learnMore uses a javascript:, data: or vbscript: scheme
      */
-    public function help(string $title, string $body, ?string $learnMore = null): static
+    public function help(string|Translatable $title, string|Translatable $body, ?string $learnMore = null): static
     {
         UrlSchemeGuard::assertSafe($learnMore, 'PageBuilder help learnMore');
 
@@ -417,6 +433,7 @@ class PageBuilder implements PageBuilderInterface
             entities: $this->entityMap,
             help: $this->helpData,
             inspector: $this->inspector,
+            allowedLinks: $this->allowedLinks,
         );
     }
 
@@ -460,28 +477,59 @@ class PageBuilder implements PageBuilderInterface
      * the same `<key>[...]` query parameters (UI-004). The check walks the
      * serialized tree of every region, so a table inside another block (the
      * blocks of a `tabs` block, or any block a custom descriptor emits) counts
-     * as well as one at the top of a region.
+     * as well as one at the top of a region. The body of a modal, opened by an
+     * action of the page or of a block, is checked against the tables of the
+     * page: it opens on top of them. Two modals are never open together, so
+     * they may share a key.
      */
     private function assertDistinctTableKeys(): void
     {
-        $seen = [];
+        $nodes = [];
 
         foreach ($this->regions as $region => $blocks) {
             foreach ($blocks as $index => $block) {
                 $node = $block->jsonSerialize();
 
                 if (is_array($node)) {
-                    $this->collectTableKeys($node, $region . '[' . $index . ']', $seen);
+                    $nodes[$region . '[' . $index . ']'] = $node;
                 }
             }
+        }
+
+        foreach ($this->actions as $index => $action) {
+            $node = $action->jsonSerialize();
+
+            if (is_array($node)) {
+                $nodes['actions[' . $index . ']'] = $node;
+            }
+        }
+
+        $this->assertDistinctTableKeysOf($nodes, []);
+    }
+
+    /**
+     * @param array<string, array<array-key, mixed>> $nodes what is on the screen together, by where it is
+     * @param array<string, string>                  $seen  the keys of what is below it
+     */
+    private function assertDistinctTableKeysOf(array $nodes, array $seen): void
+    {
+        $modals = [];
+
+        foreach ($nodes as $where => $node) {
+            $this->collectTableKeys($node, $where, $seen, $modals);
+        }
+
+        foreach ($modals as $where => $body) {
+            $this->assertDistinctTableKeysOf([$where => $body], $seen);
         }
     }
 
     /**
-     * @param array<array-key, mixed> $node
-     * @param array<string, string>   $seen key => where it was first found
+     * @param array<array-key, mixed>                $node
+     * @param array<string, string>                  $seen   key => where it was first found
+     * @param array<string, array<array-key, mixed>> $modals the bodies of the modals found on the way, by where they are
      */
-    private function collectTableKeys(array $node, string $where, array &$seen): void
+    private function collectTableKeys(array $node, string $where, array &$seen, array &$modals): void
     {
         if (($node['type'] ?? null) === 'dense_table' && is_string($node['key'] ?? null) && array_key_exists('data', $node)) {
             $meta = is_array($node['meta'] ?? null) ? $node['meta'] : [];
@@ -498,12 +546,22 @@ class PageBuilder implements PageBuilderInterface
         }
 
         foreach ($node as $name => $child) {
+            if ($child instanceof JsonSerializable) {
+                $child = $child->jsonSerialize();
+            }
+
             // Rows carry cell values, never blocks.
             if ($name === 'rows' || !is_array($child)) {
                 continue;
             }
 
-            $this->collectTableKeys($child, $where . '.' . $name, $seen);
+            if (($child['kind'] ?? null) === 'modal' && is_array($child['blocks'] ?? null)) {
+                $modals[$where . '.' . $name] = $child['blocks'];
+
+                continue;
+            }
+
+            $this->collectTableKeys($child, $where . '.' . $name, $seen, $modals);
         }
     }
 }

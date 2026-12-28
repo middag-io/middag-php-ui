@@ -13,6 +13,9 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Navigation;
 
 use Middag\Ui\Navigation\Contract\NavigationRegistryInterface;
+use Middag\Ui\Shared\Enum\Emphasis;
+use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\ValueObject\Translatable;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,12 +34,12 @@ final class NavigationRegistryInterfaceTest extends TestCase
 {
     private const array LEVEL = [
         'key: string',
-        'label: Middag\Ui\Shared\ValueObject\Translatable|string',
+        'label: ' . Translatable::class . '|string',
         'icon: ?string = null',
         'weight: int = 50',
         'entityType: ?string = null',
-        'badgeEmphasis: ?Middag\Ui\Shared\Enum\Emphasis = null',
-        'tone: ?Middag\Ui\Shared\Enum\Tone = null',
+        'badgeEmphasis: ?' . Emphasis::class . ' = null',
+        'tone: ?' . Tone::class . ' = null',
     ];
 
     /**
@@ -66,14 +69,14 @@ final class NavigationRegistryInterfaceTest extends TestCase
 
         yield 'item' => ['item', [
             'key: string',
-            'label: Middag\Ui\Shared\ValueObject\Translatable|string',
+            'label: ' . Translatable::class . '|string',
             'route: ?string',
             'routeParams: array = []',
             'icon: ?string = null',
             'weight: int = 50',
             'entityType: ?string = null',
-            'badgeEmphasis: ?Middag\Ui\Shared\Enum\Emphasis = null',
-            'tone: ?Middag\Ui\Shared\Enum\Tone = null',
+            'badgeEmphasis: ?' . Emphasis::class . ' = null',
+            'tone: ?' . Tone::class . ' = null',
             'target: ?string = null',
             'href: ?string = null',
         ]];

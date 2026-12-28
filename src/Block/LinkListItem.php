@@ -36,12 +36,12 @@ final class LinkListItem
             'type' => 'object',
             'required' => ['label', 'href'],
             'properties' => [
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'href' => [
                     'type' => ['string', 'null'],
                 ],
                 'icon' => ['type' => 'string'],
-                'description' => ['type' => 'string'],
+                'description' => ['$ref' => '#/$defs/Label'],
                 'external' => ['type' => 'boolean'],
                 'trailing' => ['type' => 'string'],
                 'active' => ['type' => 'boolean'],

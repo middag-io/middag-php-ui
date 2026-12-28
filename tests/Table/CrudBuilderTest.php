@@ -13,12 +13,16 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Table;
 
 use InvalidArgumentException;
+use Middag\Ui\Action\Action;
+use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Page\PageContract;
+use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
 use Middag\Ui\Table\FilterDefinition;
 use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
+use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CrudBuilder::class)]
 final class CrudBuilderTest extends TestCase
 {
+    use ValidatesAgainstSchema;
+
     use ProvidesUrlSchemeCases;
 
     #[Test]
@@ -473,14 +479,65 @@ final class CrudBuilderTest extends TestCase
     }
 
     #[Test]
-    public function testATranslatableFilterLabelIsRefused(): void
+    public function testTheDeleteQuestionNamesTheRow(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('plain string');
+        $crud = static fn (): CrudBuilder => CrudBuilder::for('App\Entity\Invoice');
 
-        CrudBuilder::for('App\Entity\Invoice')->filters([
-            new FilterDefinition(key: 'status', label: new Translatable('status', 'local_x'), type: FilterType::Select),
-        ]);
+        self::assertSame(['title' => 'Delete', 'message' => 'Delete "{name}"?', 'intent' => 'danger', 'confirmLabel' => 'Delete'], self::deleteQuestion($crud()));
+        self::assertSame('Delete Invoice {id}?', self::deleteQuestion($crud()->columns(['number', 'total']))['message']);
+        self::assertSame('Delete the selected items?', self::deleteQuestion($crud()->bulkActions(['delete']), 'bulkActions')['message']);
+    }
+
+    #[Test]
+    public function testTheDeleteQuestionNamesARowWhoseNameIsALink(): void
+    {
+        $crud = CrudBuilder::for('App\Entity\Invoice')->column('name', static function (array &$column): void {
+            $column['variant'] = ColumnVariant::Link;
+        });
+
+        self::assertSame('Delete "{name}"?', self::deleteQuestion($crud)['message']);
+    }
+
+    #[Test]
+    public function testTheDeleteQuestionUsesTheIdWhenTheNameIsNotPlainText(): void
+    {
+        $crud = CrudBuilder::for('App\Entity\Invoice')->column('name', static function (array &$column): void {
+            $column['variant'] = ColumnVariant::Annotated;
+        });
+
+        self::assertSame('Delete Invoice {id}?', self::deleteQuestion($crud)['message']);
+    }
+
+    #[Test]
+    public function testTheDeleteQuestionIsAnIntentWithI18n(): void
+    {
+        $crud = static fn (): CrudBuilder => CrudBuilder::for('App\Entity\Invoice')->i18n('billing', 'verbs');
+        $delete = ['key' => 'crud_delete', 'domain' => 'verbs'];
+
+        self::assertSame(
+            ['title' => $delete, 'message' => ['key' => 'crud_delete_message', 'domain' => 'verbs', 'params' => ['name' => '{name}']], 'intent' => 'danger', 'confirmLabel' => $delete],
+            json_decode((string) json_encode(self::deleteQuestion($crud())), true),
+        );
+        self::assertSame(['name' => '{id}'], json_decode((string) json_encode(self::deleteQuestion($crud()->columns(['number']))['message']['params']), true));
+        self::assertSame('crud_delete_selected', self::deleteQuestion($crud()->bulkActions(['delete']), 'bulkActions')['message']['key']);
+    }
+
+    #[Test]
+    public function testAFilterAndItsOptionsTakeTranslatableLabels(): void
+    {
+        $data = CrudBuilder::for('App\Entity\Invoice')->filters([
+            new FilterDefinition(key: 'status', label: new Translatable('status', 'local_x'), type: FilterType::Select, options: [
+                ['value' => 'paid', 'label' => new Translatable('paid', 'local_x')],
+            ]),
+        ])->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame([[
+            'key' => 'status',
+            'label' => ['key' => 'status', 'domain' => 'local_x'],
+            'type' => 'select',
+            'options' => [['value' => 'paid', 'label' => ['key' => 'paid', 'domain' => 'local_x']]],
+        ]], $data['filters']['available']);
+        self::assertValidAgainst('DenseTableBlockData', json_decode((string) json_encode($data), true));
     }
 
     #[Test]
@@ -628,5 +685,39 @@ final class CrudBuilderTest extends TestCase
         $this->expectExceptionMessage('entities must be a map with string keys');
 
         CrudBuilder::for('App\Entity\Invoice')->entities($list);
+    }
+
+    #[Test]
+    public function testRemovingAnActionRemovesItsButtonAndItsPage(): void
+    {
+        $crud = CrudBuilder::for('App\Entity\Invoice')->without('create', 'edit');
+        $index = $crud->build('index');
+
+        self::assertSame([], $index->page->actions);
+        self::assertSame(['delete'], array_column($index->layout->regions['content'][0]->jsonSerialize()['data']['rowActions'], 'id'));
+        self::assertArrayNotHasKey('rowActions', $crud->without('delete')->build('index')->layout->regions['content'][0]->jsonSerialize()['data']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('"edit" was removed');
+
+        $crud->build('edit', ['id' => 1]);
+    }
+
+    #[Test]
+    public function testAnActionTheCallerGivesStays(): void
+    {
+        $create = new Action('new', 'New', ActionTarget::link('/wizard'));
+        $index = CrudBuilder::for('App\Entity\Invoice')->without('create', 'edit')->pageActions([$create])->rowActions(['edit'])->build('index');
+
+        self::assertSame([$create], $index->page->actions);
+        self::assertSame(['edit'], array_column($index->layout->regions['content'][0]->jsonSerialize()['data']['rowActions'], 'id'));
+    }
+
+    /** @return array<string, mixed> */
+    private static function deleteQuestion(CrudBuilder $crud, string $list = 'rowActions'): array
+    {
+        $data = $crud->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        return array_column($data[$list], null, 'id')['delete']['confirmation'];
     }
 }

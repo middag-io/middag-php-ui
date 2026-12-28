@@ -39,7 +39,7 @@ final class CardGridColumnDef
             'required' => ['key', 'label'],
             'properties' => [
                 'key' => ['type' => 'string'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'kind' => ['enum' => ['text', 'status', 'badge', 'boolean', 'timestamp', 'number']] + EnumPolicy::inline('CardGridColumnDef.kind'),
             ],
             'additionalProperties' => false,

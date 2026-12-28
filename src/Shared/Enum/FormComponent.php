@@ -102,9 +102,11 @@ enum FormComponent: string
 
     /**
      * An HTML fragment string, e.g. `<p>Hi <strong>there</strong></p>`; `''`
-     * when empty. The client emits only the markup its editor produces and
-     * never injects the received HTML; the host sanitizes it when it stores it
-     * and when it outputs it.
+     * when empty. The component is what says that the value carries formatted
+     * text. The client emits only the markup its editor produces and never
+     * injects the received HTML; a link inside it follows the rule of any other
+     * address of the page. The host sanitizes the value when it stores it and
+     * when it outputs it.
      */
     case Richtext = 'richtext';
 

@@ -39,7 +39,7 @@ final class DetailPanelFieldDef
             'required' => ['key', 'label', 'value'],
             'properties' => [
                 'key' => ['type' => 'string'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'value' => [
                     'type' => ['string', 'number', 'boolean', 'null'],
                 ],
@@ -48,7 +48,7 @@ final class DetailPanelFieldDef
                     ...EnumPolicy::inline('DetailPanelFieldDef.kind'),
                 ],
                 'copyable' => ['type' => 'boolean'],
-                'href' => ['type' => 'string'],
+                'href' => ['type' => 'string', 'description' => 'The address of the field. The value of a field of the kind `link` is its address only when this one is missing or empty.'],
                 'entity' => [
                     'type' => 'object',
                     'required' => ['type', 'id'],

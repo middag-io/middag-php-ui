@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Action;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -26,6 +27,8 @@ final readonly class Confirmation implements JsonSerializable
 {
     /**
      * @param null|ActionIntent $intent Emphasis of the confirm control. Omitted for a neutral dialog.
+     *
+     * @throws InvalidArgumentException when the title is empty
      */
     public function __construct(
         public string|Translatable $title,
@@ -33,7 +36,9 @@ final readonly class Confirmation implements JsonSerializable
         public string|Translatable|null $confirmLabel = null,
         public string|Translatable|null $cancelLabel = null,
         public ?ActionIntent $intent = null,
-    ) {}
+    ) {
+        Label::assertFilled($this->title, 'Confirmation title');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

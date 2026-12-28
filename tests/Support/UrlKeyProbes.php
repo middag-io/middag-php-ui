@@ -32,7 +32,8 @@ use Middag\Ui\Shared\ValueObject\SharedAuth;
 /**
  * For every URL key of the published schema, the way to put a URL into it
  * through the public surface. The architecture test sends an unsafe URL through
- * each probe and requires an `InvalidArgumentException`, and fails when the
+ * each probe and requires an `InvalidArgumentException`, or, for the keys of
+ * {@see self::FROM_A_RECORD}, that the address is not on the wire. It fails when the
  * schema has a URL key that has no probe here.
  *
  * Keys are `Def.path.to.property`, as {@see UrlKeyScan::keys()} reports them.
@@ -41,6 +42,18 @@ use Middag\Ui\Shared\ValueObject\SharedAuth;
  */
 final class UrlKeyProbes
 {
+    /**
+     * The keys that a record fills: an unsafe address there leaves the wire,
+     * and the block is built, because one record must not close the page.
+     */
+    public const array FROM_A_RECORD = [
+        'ActivityTimelineEntry.actorHref',
+        'ActivityTimelineEntry.markReadHref',
+        'DetailPanelFieldDef.href',
+        'LinkGroupItem.href',
+        'LinkStatusItem.href',
+    ];
+
     private function __construct() {}
 
     /**
@@ -48,7 +61,7 @@ final class UrlKeyProbes
      */
     public static function all(): array
     {
-        $entry = static fn (string $key): Closure => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [['label' => 'Today', 'entries' => [['id' => '1', $key => $url]]]]);
+        $entry = static fn (string $key): Closure => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [['label' => 'Today', 'entries' => [['id' => '1', 'actor' => 'Ada', 'action' => 'opened', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1, $key => $url]]]]);
 
         return [
             'ActionResult.redirect' => static fn (string $url): ActionResult => new ActionResult(redirect: $url),
@@ -67,7 +80,7 @@ final class UrlKeyProbes
             'CardGridBlockData.editHref' => static fn (string $url): BlockDescriptor => BlockBuilder::cardGrid('k', [], [], null, ['editHref' => $url]),
             'DenseTableBlockData.rowHref' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [], [], ['rowHref' => $url]),
             'DenseTableColumnDef.href' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [['key' => 'a', 'label' => 'A', 'href' => $url]]),
-            'DetailPanelFieldDef.href' => static fn (string $url): BlockDescriptor => BlockBuilder::detailPanel('k', [['title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]]),
+            'DetailPanelFieldDef.href' => static fn (string $url): BlockDescriptor => BlockBuilder::detailPanel('k', [['id' => 's', 'title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]]),
             'EditablePanelDescriptor.endpoint' => static fn (string $url): EditablePanelDescriptor => new EditablePanelDescriptor($url),
             'EditablePanelDescriptor.submitEndpoint' => static fn (string $url): EditablePanelDescriptor => new EditablePanelDescriptor('/e', $url),
             'EmptyStateBlockData.cta.href' => static fn (string $url): BlockDescriptor => BlockBuilder::emptyState('k', cta: 'Go', ctaHref: $url),
@@ -80,13 +93,14 @@ final class UrlKeyProbes
             'Identity.avatarUrl' => static fn (string $url): Identity => new Identity('1', 'Ana', null, $url),
             'InspectorDescriptor.endpoint' => static fn (string $url): InspectorDescriptor => new InspectorDescriptor($url),
             'LinkGroupItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [], [['links' => [['icon' => 'x', 'href' => $url, 'label' => 'L']]]]),
+            'LinkStatusItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [], [['products' => [['label' => 'L', 'href' => $url]]]]),
             'LinkListItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::linkList('k', [['label' => 'L', 'href' => $url]]),
             'MetricCardBlockData.href' => static fn (string $url): BlockDescriptor => BlockBuilder::metricCard('k', 1, 'M', href: $url),
             'NavigationNode.href' => static fn (string $url): NavigationNode => new NavigationNode('n', 'N', null, $url),
             'PollConfig.endpoint' => static fn (string $url): PollConfig => new PollConfig($url, 1000),
             'SharedAuth.avatarUrl' => static fn (string $url): SharedAuth => new SharedAuth(new Identity('1', 'Ana', null, $url)),
             'SharedAuth.logoutUrl' => static fn (string $url): SharedAuth => new SharedAuth(new Identity('1', 'Ana'), [], $url),
-            'StatusStripItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::statusStrip('k', [['key' => 'a', 'label' => 'A', 'href' => $url]]),
+            'StatusStripItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::statusStrip('k', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info', 'href' => $url]]),
         ];
     }
 }

@@ -58,6 +58,13 @@ final class TabTest extends TestCase
     }
 
     #[Test]
+    public function testCarriesDisabledOnlyWhenItIsSet(): void
+    {
+        self::assertTrue((new Tab('overview', 'Overview', disabled: true))->jsonSerialize()['disabled']);
+        self::assertArrayNotHasKey('disabled', (new Tab('overview', 'Overview'))->jsonSerialize());
+    }
+
+    #[Test]
     public function testSerializesNestedBlocks(): void
     {
         $block = $this->createMock(BlockDescriptorInterface::class);

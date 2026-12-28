@@ -36,10 +36,10 @@ final class StatusStripItem
             'required' => ['key', 'label', 'value', 'tone'],
             'properties' => [
                 'key' => ['type' => 'string'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'value' => ['type' => 'string'],
                 'tone' => ['$ref' => '#/$defs/Tone'],
-                'tooltip' => ['type' => 'string'],
+                'tooltip' => ['$ref' => '#/$defs/Label'],
                 'href' => ['type' => 'string'],
             ],
             'additionalProperties' => false,

@@ -36,7 +36,7 @@ final class RichStatusValue
             'type' => 'object',
             'required' => ['label', 'tone'],
             'properties' => [
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
                 'tone' => ['$ref' => '#/$defs/Tone'],
                 'icon' => ['type' => 'string'],
             ],

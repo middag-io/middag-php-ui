@@ -20,7 +20,9 @@ use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Table\CrudBuilder;
+use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PageBuilder::class)]
 final class PageBuilderTest extends TestCase
 {
+    use ValidatesAgainstSchema;
+
     #[Test]
     public function testPageFactory(): void
     {
@@ -294,5 +298,25 @@ final class PageBuilderTest extends TestCase
         $this->expectExceptionMessage('entities must be a map with string keys');
 
         PageBuilder::page('home')->entities($list);
+    }
+
+    #[Test]
+    public function testAllowedLinksTravelWithThePage(): void
+    {
+        $page = PageBuilder::page('people');
+
+        self::assertSame($page, $page->allowedLinks(new AllowedLinks(['mailto'], ['http://legacy.example.org'])));
+
+        $payload = json_decode((string) json_encode($page->build()), true);
+
+        self::assertSame(['schemes' => ['mailto'], 'origins' => ['http://legacy.example.org']], $payload['allowedLinks']);
+        self::assertValidAgainst('PageContract', $payload);
+    }
+
+    #[Test]
+    public function testAPageThatAllowsNothingElseHasNoAllowedLinks(): void
+    {
+        self::assertArrayNotHasKey('allowedLinks', PageBuilder::page('home')->build()->jsonSerialize());
+        self::assertArrayNotHasKey('allowedLinks', PageBuilder::page('home')->allowedLinks(new AllowedLinks())->build()->jsonSerialize());
     }
 }

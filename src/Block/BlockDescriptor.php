@@ -17,6 +17,7 @@ use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Schema\EnumPolicy;
+use Middag\Ui\Shared\RecordAddresses;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
@@ -92,6 +93,9 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         'action_grid' => 'ActionGridBlockData',
     ];
 
+    /** @var array<string, mixed> the payload, without the unsafe addresses that came from a record */
+    public array $data;
+
     /**
      * @param array<string, mixed>   $data
      * @param array<ActionInterface> $actions
@@ -100,7 +104,9 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
      * @throws InvalidArgumentException when a URL field of `$data` or `$meta` (a key
      *                                  `href`, `url`, `endpoint` or ending in `Href`,
      *                                  `Url`, `Endpoint`), at any depth, uses a
-     *                                  javascript:, data: or vbscript: scheme; when a
+     *                                  javascript:, data: or vbscript: scheme, unless it
+     *                                  comes from a record: then the text stays and the
+     *                                  address goes ({@see RecordAddresses}); when a
      *                                  server-mode `dense_table` has a key that is not
      *                                  a plain lowercase name or is a reserved host
      *                                  parameter, or a filter field that is not
@@ -109,7 +115,7 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
     public function __construct(
         public string $type,
         public string $key,
-        public array $data,
+        array $data,
         public ?string $variant = null,
         public string|Translatable|null $title = null,
         public string|Translatable|null $subtitle = null,
@@ -119,7 +125,9 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         public bool $deferred = false,
         public bool $remember = false,
     ) {
-        UrlSchemeGuard::assertTree($data, $type . ' block data');
+        /** @var array<string, mixed> $data the keys are the ones that came in */
+        $data = RecordAddresses::clean($type, $data);
+        UrlSchemeGuard::assertTree(RecordAddresses::authored($type, $data), $type . ' block data');
         UrlSchemeGuard::assertTree($meta, $type . ' block meta');
 
         // The form panel posts to `action`, a URL whose key the tree walk does not match.
@@ -131,6 +139,8 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
             $this->assertTableKey($key, $meta);
             $this->assertFilterFields($data);
         }
+
+        $this->data = $data;
     }
 
     /**

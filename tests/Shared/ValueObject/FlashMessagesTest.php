@@ -171,4 +171,12 @@ final class FlashMessagesTest extends TestCase
         $this->assertInvalidAgainst('FlashMessages', ['success' => 1]);
         $this->assertInvalidAgainst('FlashMessages', ['toast' => ['severity' => 'info']]);
     }
+
+    #[Test]
+    public function aDangerLevelIsReadAsError(): void
+    {
+        self::assertSame(['error' => ['first', 'second']], FlashMessages::fromArray(['danger' => ['second', ''], 'error' => ['first']])->jsonSerialize());
+        self::assertSame(['error' => ['only']], FlashMessages::fromArray(['danger' => ['only']])->jsonSerialize());
+        self::assertSame('{}', json_encode(FlashMessages::fromArray(['danger' => 'not a list'])));
+    }
 }

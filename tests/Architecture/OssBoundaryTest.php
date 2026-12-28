@@ -18,6 +18,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -95,7 +97,7 @@ final class OssBoundaryTest extends TestCase
     public static function violatingFixtures(): iterable
     {
         yield 'inline fully qualified names' => ['InlineFullyQualifiedNames.php', [
-            'inline-name: Psr\Log\NullLogger',
+            'inline-name: ' . NullLogger::class,
             'inline-name: Symfony\Component\HttpFoundation\Response',
             'inline-name: Vendor\Thing',
             'inline-name: core\output\renderer',
@@ -103,7 +105,7 @@ final class OssBoundaryTest extends TestCase
         ]];
 
         yield 'vendor imports' => ['ImportsVendorClass.php', [
-            'import: Psr\Log\LoggerInterface',
+            'import: ' . LoggerInterface::class,
             'import: Symfony\Component\HttpFoundation\{...}',
         ]];
 

@@ -40,12 +40,12 @@ final class EmptyStateBlockData
                 'variant' => ['$ref' => '#/$defs/EmptyStateVariant'],
                 'icon' => ['type' => 'string'],
                 'lottieUrl' => ['type' => 'string'],
-                'description' => ['type' => 'string'],
+                'description' => ['$ref' => '#/$defs/Label'],
                 'cta' => [
                     'type' => 'object',
                     'required' => ['label'],
                     'properties' => [
-                        'label' => ['type' => 'string'],
+                        'label' => ['$ref' => '#/$defs/Label'],
                         'href' => ['type' => 'string'],
                         'method' => [
                             'enum' => ['get', 'post'],
@@ -58,7 +58,7 @@ final class EmptyStateBlockData
                     'type' => 'object',
                     'required' => ['label', 'href'],
                     'properties' => [
-                        'label' => ['type' => 'string'],
+                        'label' => ['$ref' => '#/$defs/Label'],
                         'href' => ['type' => 'string'],
                     ],
                     'additionalProperties' => false,

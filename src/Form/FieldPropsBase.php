@@ -44,9 +44,9 @@ final class FieldPropsBase
             'required' => ['label'],
             'propertyNames' => ['pattern' => '^[a-z][A-Za-z0-9]*$', 'description' => 'Every field prop key is camelCase.'],
             'properties' => [
-                'label' => ['type' => 'string'],
-                'placeholder' => ['type' => 'string'],
-                'helpText' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
+                'placeholder' => ['$ref' => '#/$defs/Label'],
+                'helpText' => ['$ref' => '#/$defs/Label'],
                 'required' => ['type' => 'boolean'],
                 'disabled' => ['type' => 'boolean'],
                 'readOnly' => ['type' => 'boolean'],

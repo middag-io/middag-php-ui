@@ -15,6 +15,7 @@ namespace Middag\Ui\Page\Contract;
 use Closure;
 use InvalidArgumentException;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -47,6 +48,13 @@ interface PageBuilderInterface
      */
     public function entities(array $map): static;
 
+    /**
+     * Declare what a link of this page may open besides `https:` and the site
+     * itself: `mailto:`, `tel:`, or a site that has no `https:`. Replaces any
+     * list set before. Without it, nothing else opens.
+     */
+    public function allowedLinks(AllowedLinks $links): static;
+
     public function region(string $name, array|Closure $blocks): static;
 
     public function breadcrumbs(Closure $callback): static;
@@ -55,7 +63,7 @@ interface PageBuilderInterface
 
     public function overlay(): static;
 
-    public function help(string $title, string $body, ?string $learnMore = null): static;
+    public function help(string|Translatable $title, string|Translatable $body, ?string $learnMore = null): static;
 
     public function inspector(string $endpoint, int $width = 440): static;
 

@@ -48,10 +48,10 @@
                     ],
                     "properties": {
                         "title": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "body": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "learnMore": {
                             "type": "string"
@@ -61,6 +61,9 @@
                 },
                 "inspector": {
                     "$ref": "#/$defs/InspectorDescriptor"
+                },
+                "allowedLinks": {
+                    "$ref": "#/$defs/AllowedLinks"
                 }
             },
             "additionalProperties": false
@@ -116,10 +119,10 @@
                     ],
                     "properties": {
                         "title": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "body": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "learnMore": {
                             "type": [
@@ -1290,13 +1293,15 @@
                     "type": "string"
                 },
                 "intervalMs": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 0
                 },
                 "pauseWhenHidden": {
                     "type": "boolean"
                 },
                 "stopAfterMs": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 0
                 }
             },
             "additionalProperties": false
@@ -1312,7 +1317,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "color": {
                     "type": "string"
@@ -2465,7 +2470,7 @@
                             ],
                             "properties": {
                                 "label": {
-                                    "type": "string"
+                                    "$ref": "#/$defs/Label"
                                 }
                             },
                             "additionalProperties": false
@@ -2610,7 +2615,7 @@
                     "const": "header"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 }
             },
             "additionalProperties": false
@@ -2626,13 +2631,13 @@
             },
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "placeholder": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "helpText": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "required": {
                     "type": "boolean"
@@ -2681,7 +2686,11 @@
                                         "type": "string"
                                     },
                                     "label": {
-                                        "type": "string"
+                                        "$ref": "#/$defs/Label"
+                                    },
+                                    "allowed": {
+                                        "type": "boolean",
+                                        "description": "False for the option that the record holds and that may not be chosen any more. The client shows it, marked, while it is the value of the field, and does not offer it again. Without this key the option may be chosen."
                                     }
                                 },
                                 "additionalProperties": false
@@ -2750,7 +2759,7 @@
                     "description": "A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value."
                 },
                 "patternMessage": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 }
             },
             "additionalProperties": false
@@ -2901,10 +2910,10 @@
                     "type": "string"
                 },
                 "title": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "cta": {
                     "type": "object",
@@ -2914,7 +2923,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "href": {
                             "type": "string"
@@ -2989,7 +2998,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "kind": {
                     "enum": [
@@ -3032,7 +3041,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "sortable": {
                     "type": "boolean"
@@ -3170,7 +3179,7 @@
                     "pattern": "^[A-Za-z0-9_]+$"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "type": {
                     "enum": [
@@ -3194,7 +3203,7 @@
                                 "type": "string"
                             },
                             "label": {
-                                "type": "string"
+                                "$ref": "#/$defs/Label"
                             }
                         },
                         "additionalProperties": false
@@ -3302,7 +3311,7 @@
                     }
                 },
                 "searchPlaceholder": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "emptyState": {
                     "$ref": "#/$defs/EmptyStateDef"
@@ -3327,7 +3336,7 @@
             ],
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "tone": {
                     "$ref": "#/$defs/Tone"
@@ -3355,7 +3364,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "tone": {
                             "$ref": "#/$defs/Tone"
@@ -3385,7 +3394,7 @@
                     "type": "number"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "tone": {
                     "$ref": "#/$defs/Tone"
@@ -3411,10 +3420,56 @@
                     ]
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "external": {
                     "type": "boolean"
+                }
+            },
+            "additionalProperties": false
+        },
+        "LinkStatusItem": {
+            "type": "object",
+            "required": [
+                "label"
+            ],
+            "properties": {
+                "label": {
+                    "$ref": "#/$defs/Label"
+                },
+                "href": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/RichStatusValue"
+                }
+            },
+            "additionalProperties": false
+        },
+        "AllowedLinks": {
+            "type": "object",
+            "description": "What a link of the page may open besides https: and the site that serves the page. Without it, a client opens only those two. It holds for every address of the page: a link, an action, a cell, and a link or an image inside formatted text.",
+            "properties": {
+                "schemes": {
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "mailto",
+                            "tel"
+                        ],
+                        "x-enum-policy": "open"
+                    }
+                },
+                "origins": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^http:\\/\\/([a-z0-9]([a-z0-9.-]*[a-z0-9])?|\\[[0-9a-f:.]+\\])(:[1-9][0-9]{0,4})?$"
+                    },
+                    "description": "Other sites that have no https:, as http://host or http://host:port, in lowercase and without the default port. The scheme, the host and the port are compared whole."
                 }
             },
             "additionalProperties": false
@@ -3439,7 +3494,7 @@
                     "$ref": "#/$defs/DeltaDirection"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "icon": {
                     "type": "string"
@@ -3469,7 +3524,7 @@
                     "type": "string"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "cta": {
                     "type": "object",
@@ -3478,7 +3533,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "href": {
                             "type": "string"
@@ -3501,7 +3556,7 @@
                     ],
                     "properties": {
                         "label": {
-                            "type": "string"
+                            "$ref": "#/$defs/Label"
                         },
                         "href": {
                             "type": "string"
@@ -3525,7 +3580,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "value": {
                     "type": "string"
@@ -3534,7 +3589,7 @@
                     "$ref": "#/$defs/Tone"
                 },
                 "tooltip": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "href": {
                     "type": "string"
@@ -3575,7 +3630,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "value": {
                     "type": [
@@ -3601,7 +3656,8 @@
                     "type": "boolean"
                 },
                 "href": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The address of the field. The value of a field of the kind `link` is its address only when this one is missing or empty."
                 },
                 "entity": {
                     "type": "object",
@@ -3637,7 +3693,7 @@
                     "type": "string"
                 },
                 "title": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "fields": {
                     "type": "array",
@@ -3739,7 +3795,7 @@
                         ],
                         "properties": {
                             "label": {
-                                "type": "string"
+                                "$ref": "#/$defs/Label"
                             },
                             "entries": {
                                 "type": "array",
@@ -3770,7 +3826,8 @@
             ],
             "properties": {
                 "content": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Markdown. The client draws the formatting and leaves out raw HTML; a link or an image inside follows PageContract.allowedLinks."
                 },
                 "maxHeight": {
                     "type": "number"
@@ -3786,7 +3843,7 @@
             ],
             "properties": {
                 "label": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "href": {
                     "type": [
@@ -3798,7 +3855,7 @@
                     "type": "string"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "external": {
                     "type": "boolean"
@@ -3973,10 +4030,10 @@
                     "const": true
                 },
                 "title": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 },
                 "description": {
-                    "type": "string"
+                    "$ref": "#/$defs/Label"
                 }
             },
             "additionalProperties": false
@@ -4173,6 +4230,7 @@
                 "rich_status",
                 "html",
                 "link_group",
+                "link_status",
                 "annotated",
                 "progress"
             ],

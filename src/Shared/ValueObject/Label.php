@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Shared\ValueObject;
 
+use InvalidArgumentException;
+
 /**
  * Stateless helper to serialize a UI label that may be either an i18n intent
  * (Translatable) or a raw literal string.
@@ -37,6 +39,25 @@ final readonly class Label
     public static function serializeNullable(string|Translatable|null $label): array|string|null
     {
         return $label === null ? null : self::serialize($label);
+    }
+
+    /**
+     * Refuse a label with no text, in the objects whose label is written by
+     * the author of the page. A label that may come from a record or from what
+     * a customer configured (a breadcrumb, a menu entry, the field of a form)
+     * is not checked, here or in the schema: a client checks the whole page
+     * against the schema before it draws it, so one empty name in a record
+     * would take the page down.
+     *
+     * @internal
+     *
+     * @throws InvalidArgumentException when $label is an empty or a blank string
+     */
+    public static function assertFilled(string|Translatable $label, string $field): void
+    {
+        if (is_string($label) && trim($label) === '') {
+            throw new InvalidArgumentException(sprintf('%s is empty. A label has a text: leave out what has none.', $field));
+        }
     }
 
     /**

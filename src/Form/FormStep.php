@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Form;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
@@ -34,13 +35,17 @@ final readonly class FormStep implements JsonSerializable
 {
     /**
      * @param array<int, string> $fields Field names referencing schema entries
+     *
+     * @throws InvalidArgumentException when the label is empty
      */
     public function __construct(
         public string $id,
         public string|Translatable $label,
         public array $fields = [],
         public string|Translatable|null $help = null,
-    ) {}
+    ) {
+        Label::assertFilled($this->label, 'FormStep label');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

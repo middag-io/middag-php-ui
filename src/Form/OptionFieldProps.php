@@ -15,7 +15,8 @@ namespace Middag\Ui\Form;
 /**
  * Props for components that render a list of options (select, radio,
  * multiselect, native_select, entity_picker): {@see FieldPropsBase} plus an
- * optional `options` list.
+ * optional `options` list. An option with `allowed: false` is what the record
+ * holds and may not be chosen any more.
  *
  * A schema-only value shape (no instances) — composed via `allOf` so it stays
  * open for further intersection (see {@see FieldPropsBase} on the pitfall).
@@ -47,7 +48,8 @@ final class OptionFieldProps
                                 'required' => ['value', 'label'],
                                 'properties' => [
                                     'value' => ['type' => 'string'],
-                                    'label' => ['type' => 'string'],
+                                    'label' => ['$ref' => '#/$defs/Label'],
+                                    'allowed' => ['type' => 'boolean', 'description' => 'False for the option that the record holds and that may not be chosen any more. The client shows it, marked, while it is the value of the field, and does not offer it again. Without this key the option may be chosen.'],
                                 ],
                                 'additionalProperties' => false,
                             ],

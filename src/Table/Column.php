@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Table;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\ValueFormat;
@@ -36,6 +37,8 @@ final readonly class Column implements JsonSerializable
      * @param array<string, mixed> $formatOptions Format options (e.g. {currency:'BRL', decimals:2})
      * @param array<string, mixed> $options       Additional display options
      * @param null|ColumnVariant   $variant       Cell renderer; null leaves the client on its `text` default
+     *
+     * @throws InvalidArgumentException when the label is empty
      */
     public function __construct(
         public string $key,
@@ -46,7 +49,9 @@ final readonly class Column implements JsonSerializable
         public array $formatOptions = [],
         public array $options = [],
         public ?ColumnVariant $variant = null,
-    ) {}
+    ) {
+        Label::assertFilled($this->label, 'Column label');
+    }
 
     /**
      * Serialize the column definition for JSON consumers.

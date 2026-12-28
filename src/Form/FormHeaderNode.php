@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Middag\Ui\Form;
 
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
+use Middag\Ui\Shared\ValueObject\Label;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * A non-interactive section header separating fields in a form schema tree.
@@ -26,13 +28,13 @@ use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 final readonly class FormHeaderNode implements FormSchemaNodeInterface
 {
     public function __construct(
-        public string $label,
+        public string|Translatable $label,
     ) {}
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        return ['kind' => 'header', 'label' => $this->label];
+        return ['kind' => 'header', 'label' => Label::serialize($this->label)];
     }
 
     /**
@@ -47,7 +49,7 @@ final readonly class FormHeaderNode implements FormSchemaNodeInterface
             'required' => ['kind', 'label'],
             'properties' => [
                 'kind' => ['const' => 'header'],
-                'label' => ['type' => 'string'],
+                'label' => ['$ref' => '#/$defs/Label'],
             ],
             'additionalProperties' => false,
         ];

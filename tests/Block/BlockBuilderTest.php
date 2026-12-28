@@ -44,7 +44,7 @@ final class BlockBuilderTest extends TestCase
     #[Test]
     public function testDenseTable(): void
     {
-        $block = BlockBuilder::denseTable('t', [['key' => 'name']], [['name' => 'John']]);
+        $block = BlockBuilder::denseTable('t', [['key' => 'name', 'label' => 'Name']], [['name' => 'John']]);
 
         self::assertInstanceOf(BlockDescriptor::class, $block);
 
@@ -52,7 +52,7 @@ final class BlockBuilderTest extends TestCase
 
         self::assertSame('dense_table', $payload['type']);
         self::assertSame('t', $payload['key']);
-        self::assertSame([['key' => 'name']], $payload['data']['columns']);
+        self::assertSame([['key' => 'name', 'label' => 'Name']], $payload['data']['columns']);
         self::assertSame([['name' => 'John']], $payload['data']['rows']);
     }
 
@@ -214,7 +214,7 @@ final class BlockBuilderTest extends TestCase
     #[Test]
     public function testDetailPanel(): void
     {
-        $block = BlockBuilder::detailPanel('d', [['title' => 'Info']]);
+        $block = BlockBuilder::detailPanel('d', [['id' => 'info', 'title' => 'Info', 'fields' => []]]);
 
         self::assertInstanceOf(BlockDescriptor::class, $block);
 
@@ -222,7 +222,7 @@ final class BlockBuilderTest extends TestCase
 
         self::assertSame('detail_panel', $payload['type']);
         self::assertSame('d', $payload['key']);
-        self::assertSame([['title' => 'Info']], $payload['data']['sections']);
+        self::assertSame([['id' => 'info', 'title' => 'Info', 'fields' => []]], $payload['data']['sections']);
     }
 
     #[Test]
@@ -291,7 +291,7 @@ final class BlockBuilderTest extends TestCase
     #[Test]
     public function testStatusStrip(): void
     {
-        $block = BlockBuilder::statusStrip('s', [['label' => 'Active']]);
+        $block = BlockBuilder::statusStrip('s', [['key' => 'active', 'label' => 'Active', 'value' => '3', 'tone' => 'success']]);
 
         self::assertInstanceOf(BlockDescriptor::class, $block);
 
@@ -299,7 +299,7 @@ final class BlockBuilderTest extends TestCase
 
         self::assertSame('status_strip', $payload['type']);
         self::assertSame('s', $payload['key']);
-        self::assertSame([['label' => 'Active']], $payload['data']['items']);
+        self::assertSame([['key' => 'active', 'label' => 'Active', 'value' => '3', 'tone' => 'success']], $payload['data']['items']);
     }
 
     #[Test]

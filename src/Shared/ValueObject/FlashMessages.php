@@ -68,7 +68,9 @@ final readonly class FlashMessages implements JsonSerializable
 
     /**
      * Build from a raw flash map, for example the array a session flash bag
-     * returns for all levels (`array<string, list<string>>`). Keys outside
+     * returns for all levels (`array<string, list<string>>`). A `danger` level
+     * is read as `error`, after the messages of `error` itself: it is the word
+     * of a notification for the same thing. The other keys outside
      * {@see self::KEYS} are discarded, and so is a level that is not an array.
      * A level that is an array is reindexed in order (`array_values`), so its
      * keys are dropped, and only its non-blank string items are kept; none of
@@ -82,6 +84,10 @@ final readonly class FlashMessages implements JsonSerializable
         foreach (self::KEYS as $key) {
             $level = $raw[$key] ?? null;
             $values[$key] = is_array($level) ? $level : [];
+        }
+
+        if (is_array($raw['danger'] ?? null)) {
+            $values['error'] = [...array_values($values['error']), ...array_values($raw['danger'])];
         }
 
         return new self(

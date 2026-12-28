@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Table;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -26,6 +27,8 @@ final readonly class FilterDefinition implements JsonSerializable
 {
     /**
      * @param array<int, array{value: mixed, label: string|Translatable}> $options
+     *
+     * @throws InvalidArgumentException when the label is empty
      */
     public function __construct(
         public string $key,
@@ -34,7 +37,9 @@ final readonly class FilterDefinition implements JsonSerializable
         public array $options = [],
         public string|Translatable|null $placeholder = null,
         public mixed $default = null,
-    ) {}
+    ) {
+        Label::assertFilled($this->label, 'FilterDefinition label');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

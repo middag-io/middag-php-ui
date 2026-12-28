@@ -38,8 +38,8 @@ final class ActionGridItem
         $schema['required'] = [...$schema['required'], 'title', 'description'];
         $schema['properties'] = [
             ...$schema['properties'],
-            'title' => ['type' => 'string'],
-            'description' => ['type' => 'string'],
+            'title' => ['$ref' => '#/$defs/Label'],
+            'description' => ['$ref' => '#/$defs/Label'],
         ];
 
         return $schema;

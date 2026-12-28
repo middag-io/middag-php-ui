@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Middag\Ui\Block;
 
 use JsonSerializable;
+use Middag\Ui\Shared\ValueObject\Label;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * A single named data series within a chart block. `key` matches a field on each
@@ -25,14 +27,14 @@ final readonly class ChartSeries implements JsonSerializable
 {
     public function __construct(
         public string $key,
-        public string $label,
+        public string|Translatable $label,
         public ?string $color = null,
     ) {}
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        $out = ['key' => $this->key, 'label' => $this->label];
+        $out = ['key' => $this->key, 'label' => Label::serialize($this->label)];
         if ($this->color !== null) {
             $out['color'] = $this->color;
         }
@@ -48,7 +50,7 @@ final readonly class ChartSeries implements JsonSerializable
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['key', 'label'],
-            'properties' => ['key' => ['type' => 'string'], 'label' => ['type' => 'string'], 'color' => ['type' => 'string']],
+            'properties' => ['key' => ['type' => 'string'], 'label' => ['$ref' => '#/$defs/Label'], 'color' => ['type' => 'string']],
             'additionalProperties' => false];
     }
 }

@@ -57,11 +57,11 @@ interface CrudBuilderInterface
 
     /**
      * The index table's filters: `select` or `date_range` definitions with a
-     * string label, string option labels and scalar option values.
+     * label, option labels and scalar option values.
      *
      * @param list<FilterDefinition> $filters
      *
-     * @throws InvalidArgumentException when a filter's type, label or options are not ones a dense_table takes
+     * @throws InvalidArgumentException when a filter's type or the value of an option is not one a dense_table takes
      */
     public function filters(array $filters): static;
 
@@ -107,6 +107,8 @@ interface CrudBuilderInterface
      * configured filters with a string or a list of strings are kept.
      *
      * @param array<string, mixed> $data
+     *
+     * @throws InvalidArgumentException when the action is not a CRUD action, or was removed with {@see without()}
      */
     public function build(string $action = 'index', array $data = []): PageContractInterface;
 
@@ -116,6 +118,8 @@ interface CrudBuilderInterface
      * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException as {@see build()}
      */
     public function toProps(string $action = 'index', array $data = []): array;
 

@@ -113,7 +113,9 @@ The class basename is treated as a **singular** noun. The library never
 fabricates a plural: the slug defaults to the singular, and `for(class, slug:)`
 overrides it for a plural URL. Titles resolve via `->label()` (explicit) →
 `<key>_plural` i18n convention → singular fallback; create/edit verbs are
-emitted as `crud_create`/`crud_edit` intents in a shared UI domain.
+emitted as `crud_create`/`crud_edit` intents in a shared UI domain, and so is
+the question before a delete (`crud_delete`, `crud_delete_message`,
+`crud_delete_selected`).
 
 ### Shells
 
@@ -234,7 +236,7 @@ an identical descriptor whichever entry point you use:
 ```php
 ->region('content', function ($r) {
     $r->metricCard('revenue', 42000, 'Revenue', delta: '+8%')
-      ->denseTable('orders', ['id', 'total'], $rows)
+      ->denseTable('orders', [['key' => 'id', 'label' => 'Order'], ['key' => 'total', 'label' => 'Total']], $rows)
       ->emptyState('no_results', variant: 'no_results');
 })
 ```
@@ -384,7 +386,7 @@ $config = TableBuilder::make()
 
 ## Security and Symfony
 
-The library escapes nothing and validates nothing: `markdown_panel` content is trusted HTML, and escaping on screen belongs to the client and the host templates. Every URL field of the contract refuses `javascript:`, `data:` and `vbscript:`. What is and is not promised, with the test behind each guarantee, is in [`API-STABILITY.md`](API-STABILITY.md#security). The library uses no Symfony component; where a shape differs from what a Symfony reader expects, [`API-STABILITY.md`](API-STABILITY.md#relation-to-symfony) lists it.
+The library escapes nothing and validates nothing: a field that carries formatted text says so, and whoever draws it sanitizes it. Escaping on screen belongs to the client and the host templates. Every URL field of the contract refuses `javascript:`, `data:` and `vbscript:`; when such an address comes from a record, the text stays and the address leaves the wire. What is and is not promised, with the test behind each guarantee, is in [`API-STABILITY.md`](API-STABILITY.md#security). The library uses no Symfony component; where a shape differs from what a Symfony reader expects, [`API-STABILITY.md`](API-STABILITY.md#relation-to-symfony) lists it.
 
 ---
 

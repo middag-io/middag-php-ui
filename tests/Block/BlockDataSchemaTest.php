@@ -22,6 +22,7 @@ use Middag\Ui\Block\CardGridColumnDef;
 use Middag\Ui\Block\ChartSeries;
 use Middag\Ui\Block\EmptyStateDef;
 use Middag\Ui\Block\FormPanelBlockData;
+use Middag\Ui\Block\LinkStatusItem;
 use Middag\Ui\Form\FormErrors;
 use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Form\FormStep;
@@ -49,6 +50,7 @@ use ReflectionClassConstant;
 #[CoversClass(EmptyStateDef::class)]
 #[CoversClass(ConditionalAction::class)]
 #[CoversClass(FormPanelBlockData::class)]
+#[CoversClass(LinkStatusItem::class)]
 #[CoversClass(BlockDescriptor::class)]
 final class BlockDataSchemaTest extends TestCase
 {
@@ -283,6 +285,11 @@ final class BlockDataSchemaTest extends TestCase
         self::assertValidAgainst('ProgressValue', ['value' => 3, 'max' => 10, 'label' => '30%']);
         self::assertValidAgainst('ProgressValue', ['value' => 3, 'tone' => 'warning']);
         self::assertValidAgainst('LinkGroupItem', ['icon' => 'link', 'href' => null, 'label' => 'Site']);
+        self::assertValidAgainst('LinkStatusItem', ['label' => 'Course A', 'href' => '/offers/7', 'status' => ['label' => 'Configured', 'tone' => 'success']]);
+        self::assertValidAgainst('LinkStatusItem', ['label' => 'SKU-1', 'href' => null, 'status' => ['label' => 'Not synced', 'tone' => 'neutral']]);
+        self::assertValidAgainst('LinkStatusItem', ['label' => 'SKU-2']);
+        self::assertInvalidAgainst('LinkStatusItem', ['href' => '/offers/7']);
+        self::assertInvalidAgainst('LinkStatusItem', ['label' => 'Course A', 'status' => 'Configured']);
         self::assertValidAgainst('EntityRef', ['type' => 'user', 'id' => 'userId']);
         self::assertInvalidAgainst('RichStatusValue', ['label' => 'Up']);
         self::assertInvalidAgainst('AnnotatedValue', ['text' => 'Main', 'badge' => ['label' => 'M', 'color' => '#000']]);

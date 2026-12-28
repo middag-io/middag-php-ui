@@ -48,11 +48,13 @@ class RegionBuilder implements RegionBuilderInterface
     private array $blocks = [];
 
     /**
-     * Add a metric card block.
+     * Add a metric card block. An empty `$value` (`null` or `''`) is drawn as
+     * a dash.
      *
-     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme, or an argument
+     *                                  is not one the card can show (see {@see BlockBuilder::metricCard})
      */
-    public function metricCard(string $key, mixed $value, string $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): static
+    public function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): static
     {
         $this->blocks[] = BlockBuilder::metricCard($key, $value, $label, $delta, $icon, $href, $deltaDirection, $title);
 
@@ -118,11 +120,12 @@ class RegionBuilder implements RegionBuilderInterface
      * link, `['label' => .., 'href' => ..]`. `$title` is the block heading;
      * without it the client shows its default heading for the variant.
      *
-     * @param null|array{label: string, href: string} $ctaSecondary
+     * @param null|array{label: string|Translatable, href: string} $ctaSecondary
      *
-     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme
+     * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme,
+     *                                  or an argument is not one the block can show (see {@see BlockBuilder::emptyState})
      */
-    public function emptyState(string $key, string $variant = 'first_use', ?string $description = null, ?string $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): static
+    public function emptyState(string $key, string $variant = 'first_use', string|Translatable|null $description = null, string|Translatable|null $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): static
     {
         $this->blocks[] = BlockBuilder::emptyState($key, $variant, $description, $cta, $icon, $ctaHref, $ctaSecondary, $title);
 
@@ -186,7 +189,7 @@ class RegionBuilder implements RegionBuilderInterface
     /**
      * Add a link list block.
      *
-     * @param array<int, array{label: string, href: null|string, icon?: string, description?: string, external?: bool}> $items
+     * @param array<int, array{label: string|Translatable, href: null|string, icon?: string, description?: string|Translatable, external?: bool}> $items
      *
      * @throws InvalidArgumentException when the href of an item uses a javascript:, data: or vbscript: scheme
      */
