@@ -143,8 +143,16 @@ final class UrlSchemeGuardTest extends TestCase
 
             foreach (self::UNSAFE as $url) {
                 try {
-                    $probe($url);
+                    $built = $probe($url);
                 } catch (InvalidArgumentException) {
+                    if (in_array($key, UrlKeyProbes::FROM_A_RECORD, true)) {
+                        $unguarded[] = sprintf('%s closes the page for the record with "%s"', $key, $url);
+                    }
+
+                    continue;
+                }
+
+                if (in_array($key, UrlKeyProbes::FROM_A_RECORD, true) && !str_contains((string) json_encode($built, JSON_UNESCAPED_SLASHES), trim($url))) {
                     continue;
                 }
 

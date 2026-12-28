@@ -56,8 +56,11 @@ class BlockBuilder
      *                                   browser on the supplied rows),
      *                                   `partialReloadKey`, `rowKey`, `loading`.
      *
-     * @throws InvalidArgumentException when a URL field (the `href` of a column, `rowHref`, any key
-     *                                  ending in `Href`, `Url` or `Endpoint`) uses a javascript:, data: or vbscript: scheme
+     * An address in a row that uses a javascript:, data: or vbscript: scheme leaves the wire: the
+     * text of the row stays, and the other rows keep their links.
+     *
+     * @throws InvalidArgumentException when a URL field outside the rows (the `href` of a column, `rowHref`,
+     *                                  any key ending in `Href`, `Url` or `Endpoint`) uses one of these schemes
      */
     public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): BlockDescriptor
     {
@@ -123,9 +126,12 @@ class BlockBuilder
 
     /**
      * @param array<int, array<string, mixed>> $sections
-     * @param array<string, mixed>             $data     Extra data merged into the block payload
+     * @param array<string, mixed>             $data     extra data merged into the block payload
      *
-     * @throws InvalidArgumentException when the `href` of a field, or any other URL field, uses a javascript:, data: or vbscript: scheme
+     * A field whose address (its `href`, or the value of the kind `link`) uses a javascript:, data: or
+     * vbscript: scheme keeps its text and loses the address
+     *
+     * @throws InvalidArgumentException when any other URL field uses one of these schemes
      */
     public static function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
@@ -245,8 +251,10 @@ class BlockBuilder
      * enforce it, and the first-party client does not read it (it renders every
      * entry it receives). Cap the entries on the server.
      *
-     * @throws InvalidArgumentException when $loadMoreHref, or the `actorHref` or `markReadHref` of an entry,
-     *                                  uses a javascript:, data: or vbscript: scheme
+     * An entry whose `actorHref` or `markReadHref` uses a javascript:, data: or vbscript: scheme loses
+     * that address and stays.
+     *
+     * @throws InvalidArgumentException when $loadMoreHref uses one of these schemes
      */
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): BlockDescriptor
     {
@@ -283,9 +291,12 @@ class BlockBuilder
     /**
      * @param null|string          $variant A {@see CardGridVariant} value or any other
      *                                      string; a client renders an unknown variant as the default card
-     * @param array<string, mixed> $data    Extra data merged into the block payload
+     * @param array<string, mixed> $data    extra data merged into the block payload
      *
-     * @throws InvalidArgumentException when a URL field (such as `editHref`) uses a javascript:, data: or vbscript: scheme
+     * An address in a row that uses a javascript:, data: or vbscript: scheme leaves the wire: the
+     * card stays, and the other cards keep their links
+     *
+     * @throws InvalidArgumentException when a URL field outside the rows (such as `editHref`) uses one of these schemes
      */
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {

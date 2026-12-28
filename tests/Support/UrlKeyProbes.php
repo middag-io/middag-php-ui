@@ -32,7 +32,8 @@ use Middag\Ui\Shared\ValueObject\SharedAuth;
 /**
  * For every URL key of the published schema, the way to put a URL into it
  * through the public surface. The architecture test sends an unsafe URL through
- * each probe and requires an `InvalidArgumentException`, and fails when the
+ * each probe and requires an `InvalidArgumentException`, or, for the keys of
+ * {@see self::FROM_A_RECORD}, that the address is not on the wire. It fails when the
  * schema has a URL key that has no probe here.
  *
  * Keys are `Def.path.to.property`, as {@see UrlKeyScan::keys()} reports them.
@@ -41,6 +42,18 @@ use Middag\Ui\Shared\ValueObject\SharedAuth;
  */
 final class UrlKeyProbes
 {
+    /**
+     * The keys that a record fills: an unsafe address there leaves the wire,
+     * and the block is built, because one record must not close the page.
+     */
+    public const array FROM_A_RECORD = [
+        'ActivityTimelineEntry.actorHref',
+        'ActivityTimelineEntry.markReadHref',
+        'DetailPanelFieldDef.href',
+        'LinkGroupItem.href',
+        'LinkStatusItem.href',
+    ];
+
     private function __construct() {}
 
     /**
