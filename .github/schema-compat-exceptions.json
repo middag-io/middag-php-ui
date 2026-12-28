@@ -147,6 +147,14 @@
     {
       "break": "ref-changed #/$defs/ActionGridItem/properties/description",
       "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that was valid is still valid."
+    },
+    {
+      "break": "constraint-tightened #/$defs/Label/oneOf/0/minLength",
+      "reason": "An empty label is refused (middag-io/middag-php-ui#198): a label has a text, and an optional one with no text is left out."
+    },
+    {
+      "break": "ref-changed #/$defs/PageMeta/properties/title",
+      "reason": "The title of a page may still be empty, so it is written out in place of the Label, with the same two shapes. Every payload that was valid is still valid."
     }
   ]
 }

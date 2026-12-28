@@ -22,6 +22,7 @@ use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
+use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
@@ -141,6 +142,7 @@ class BlockBuilder
     public static function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($href, 'metricCard href');
+        Label::assertFilled($label, 'metricCard label');
 
         return new BlockDescriptor(
             type: 'metric_card',

@@ -12,19 +12,33 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Schema;
 
+use Closure;
+use InvalidArgumentException;
+use Middag\Ui\Action\Action;
+use Middag\Ui\Action\ActionTarget;
+use Middag\Ui\Action\Confirmation;
 use Middag\Ui\Block\BlockBuilder;
+use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Block\ChartSeries;
 use Middag\Ui\Block\EmptyStateBlockData;
 use Middag\Ui\Block\LinkGroupItem;
 use Middag\Ui\Block\LinkStatusItem;
 use Middag\Ui\Block\MetricCardBlockData;
 use Middag\Ui\Form\FormHeaderNode;
+use Middag\Ui\Form\FormStep;
+use Middag\Ui\Navigation\Breadcrumb;
+use Middag\Ui\Navigation\NavigationNode;
 use Middag\Ui\Page\PageBuilder;
+use Middag\Ui\Page\Tab;
 use Middag\Ui\Schema\SchemaRegistry;
 use Middag\Ui\Shared\Enum\ChartType;
+use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Table\Column;
+use Middag\Ui\Table\FilterDefinition;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @internal
  */
+#[CoversClass(Label::class)]
 #[CoversClass(ChartSeries::class)]
 #[CoversClass(EmptyStateBlockData::class)]
 #[CoversClass(FormHeaderNode::class)]
@@ -110,5 +125,64 @@ final class LabelTest extends TestCase
         self::assertSame($wire, $table['data']['columns'][0]['label']);
         self::assertSame($wire, $table['data']['rows'][0]['courses'][0]['status']['label']);
         self::assertSame($wire, (new FormHeaderNode($label))->jsonSerialize()['label']);
+    }
+
+    /** @param Closure(string): mixed $build */
+    #[Test]
+    #[DataProvider('whatTheAuthorOfAPageWrites')]
+    public function anEmptyLabelIsRefusedWhenItIsBuilt(Closure $build): void
+    {
+        $build('Orders');
+
+        foreach (['', "  \n"] as $empty) {
+            try {
+                $build($empty);
+                self::fail('An empty label was accepted.');
+            } catch (InvalidArgumentException $exception) {
+                self::assertMatchesRegularExpression('/ (label|title) is empty\./', $exception->getMessage());
+            }
+        }
+    }
+
+    /** @return iterable<string, array{Closure(string): mixed}> */
+    public static function whatTheAuthorOfAPageWrites(): iterable
+    {
+        $target = ActionTarget::link('/orders');
+
+        yield 'action' => [static fn (string $label): Action => new Action('open', $label, $target)];
+
+        yield 'confirmation' => [static fn (string $label): Confirmation => new Confirmation($label, 'Sure?')];
+
+        yield 'column' => [static fn (string $label): Column => new Column('name', $label)];
+
+        yield 'filter' => [static fn (string $label): FilterDefinition => new FilterDefinition('status', $label)];
+
+        yield 'tab' => [static fn (string $label): Tab => new Tab('overview', $label)];
+
+        yield 'form step' => [static fn (string $label): FormStep => new FormStep('one', $label)];
+
+        yield 'metric' => [static fn (string $label): BlockDescriptor => BlockBuilder::metricCard('m', 3, $label)];
+    }
+
+    #[Test]
+    public function aLabelThatMayComeFromARecordIsRefusedOnlyByTheSchema(): void
+    {
+        foreach ([
+            'Breadcrumb' => new Breadcrumb(''),
+            'NavigationNode' => new NavigationNode('orders', ''),
+            'ChartSeries' => new ChartSeries('n', ''),
+            'FormHeaderNode' => new FormHeaderNode(''),
+        ] as $def => $object) {
+            self::assertInvalidAgainst($def, $object->jsonSerialize());
+        }
+
+        self::assertInvalidAgainst('Label', '');
+        self::assertInvalidAgainst('LinkListItem', ['label' => '', 'href' => '/a']);
+    }
+
+    #[Test]
+    public function aPageWithNoTitleIsStillValid(): void
+    {
+        self::assertValidAgainst('PageContract', json_decode((string) json_encode(PageBuilder::page('home')->region('content', [])->build()), true));
     }
 }

@@ -80,7 +80,7 @@ readonly class PageMeta implements PageMetaInterface
     public static function jsonSchema(): array
     {
         return ['type' => 'object', 'required' => ['key', 'title'],
-            'properties' => ['key' => ['type' => 'string'], 'title' => ['$ref' => '#/$defs/Label'], 'subtitle' => ['$ref' => '#/$defs/Label'], 'breadcrumbs' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Breadcrumb']], 'actions' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Action']]],
+            'properties' => ['key' => ['type' => 'string'], 'title' => ['oneOf' => [['type' => 'string'], ['$ref' => '#/$defs/Translatable']], 'description' => 'The heading of the page. Unlike a label, it may be empty: a page with no title draws no heading.'], 'subtitle' => ['$ref' => '#/$defs/Label'], 'breadcrumbs' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Breadcrumb']], 'actions' => ['type' => 'array', 'items' => ['$ref' => '#/$defs/Action']]],
             // A subclass adds its own keys in the same envelope; the typed keys stay strict.
             'additionalProperties' => true];
     }

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Page;
 
+use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -29,13 +30,17 @@ final readonly class Tab implements JsonSerializable
 {
     /**
      * @param BlockDescriptorInterface[] $blocks
+     *
+     * @throws InvalidArgumentException when the label is empty
      */
     public function __construct(
         public string $id,
         public string|Translatable $label,
         public array $blocks = [],
         public ?bool $disabled = null,
-    ) {}
+    ) {
+        Label::assertFilled($this->label, 'Tab label');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

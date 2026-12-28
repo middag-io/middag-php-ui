@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Action;
 
+use InvalidArgumentException;
 use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -35,6 +36,8 @@ final readonly class Action implements ActionInterface
      *                            It is NOT a host API call — the framework treats
      *                            it as a transparent string and forwards it on the
      *                            wire; the adapter alone interprets/enforces it.
+     *
+     * @throws InvalidArgumentException when the label is empty
      */
     public function __construct(
         public string $id,
@@ -46,7 +49,9 @@ final readonly class Action implements ActionInterface
         public ?string $capability = null,
         public bool $disabled = false,
         public bool $loading = false,
-    ) {}
+    ) {
+        Label::assertFilled($this->label, 'Action label');
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

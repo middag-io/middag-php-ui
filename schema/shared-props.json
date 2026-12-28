@@ -145,7 +145,8 @@
         "Label": {
             "oneOf": [
                 {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                 },
                 {
                     "$ref": "#/$defs/Translatable"
@@ -184,7 +185,15 @@
                     "type": "string"
                 },
                 "title": {
-                    "$ref": "#/$defs/Label"
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$defs/Translatable"
+                        }
+                    ],
+                    "description": "The heading of the page. Unlike a label, it may be empty: a page with no title draws no heading."
                 },
                 "subtitle": {
                     "$ref": "#/$defs/Label"
