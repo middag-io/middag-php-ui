@@ -53,6 +53,11 @@ enum ColumnVariant: string
     /** Pill from a `{label, tone}` value — colour decoupled from the (translatable) text. */
     case RichStatus = 'rich_status';
 
+    /**
+     * Formatted text: the value is an HTML fragment. The library keeps it as it was
+     * given, and the client sanitizes it against a list of what is allowed before
+     * it draws it. Any other variant draws its text as text.
+     */
     case Html = 'html';
 
     /** Links drawn as icons, from a list of {@see LinkGroupItem}. */
