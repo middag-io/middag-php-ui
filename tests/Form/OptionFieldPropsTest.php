@@ -56,6 +56,22 @@ final class OptionFieldPropsTest extends TestCase
     }
 
     #[Test]
+    public function testAnOptionMaySayThatItCannotBeChosenAnyMore(): void
+    {
+        $props = static fn (mixed $allowed): array => ['label' => 'School', 'options' => [['value' => '7', 'label' => 'Closed school', 'allowed' => $allowed]]];
+
+        foreach ([true, false] as $allowed) {
+            $this->assertValidAgainst('OptionFieldProps', $props($allowed));
+
+            foreach (['select', 'native_select', 'multiselect', 'radio', 'entity_picker', 'autocomplete'] as $component) {
+                $this->assertValidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'school', 'component' => $component, 'props' => $props($allowed)]);
+            }
+        }
+
+        $this->assertInvalidAgainst('OptionFieldProps', $props('no'));
+    }
+
+    #[Test]
     public function testRejectsPropsMissingTheLabelInheritedFromTheBase(): void
     {
         // The allOf intersection inherits FieldPropsBase's required `label`.
