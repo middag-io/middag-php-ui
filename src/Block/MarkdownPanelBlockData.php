@@ -36,7 +36,7 @@ final class MarkdownPanelBlockData
             'type' => 'object',
             'required' => ['content'],
             'properties' => [
-                'content' => ['type' => 'string'],
+                'content' => ['type' => 'string', 'description' => 'Markdown. The client draws the formatting and leaves out raw HTML; a link or an image inside follows PageContract.allowedLinks.'],
                 'maxHeight' => ['type' => 'number'],
             ],
             'additionalProperties' => false,

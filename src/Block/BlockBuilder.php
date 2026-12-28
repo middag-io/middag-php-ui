@@ -21,6 +21,7 @@ use Middag\Ui\Shared\Enum\CardGridVariant;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
@@ -234,10 +235,12 @@ class BlockBuilder
     /**
      * Build a Markdown panel block.
      *
-     * SECURITY: `$content` is trusted HTML that the client renders as it is.
-     * Callers MUST NOT pass untrusted input: this builder is a
-     * transport-agnostic serializer, and neither it nor the contract escapes or
-     * sanitizes markup.
+     * `$content` is Markdown, and the block type is what says that it carries
+     * formatted text. The client draws the formatting, leaves out raw HTML, and
+     * follows the rule of any other address of the page for a link or an image
+     * ({@see AllowedLinks}). This builder is a transport-agnostic serializer: it
+     * keeps the text as given, and neither escapes nor sanitizes it. A client
+     * that turns the text into markup by itself has to sanitize the result.
      */
     public static function markdownPanel(string $key, string $content, ?int $maxHeight = null, string|Translatable|null $title = null): BlockDescriptor
     {
