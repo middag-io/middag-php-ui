@@ -33,6 +33,10 @@ use Middag\Ui\Shared\Enum\ConditionOperator;
  * keeps, before any conversion: a text as it was typed, with the spaces around
  * it; an empty text for a text that is empty; no entries for an empty list;
  * `false` for a box that is not marked; and nothing (`null`) for an empty number.
+ * A field that holds a list is one text for `equals`, `not_equals`, `in` and
+ * `not_in`: its entries joined by commas. With `a` and `b` marked it is `a,b`, so
+ * `in` with `["a"]` does not hold: these operators do not say whether one entry is
+ * marked. `empty` says whether none is.
  * What `value` means depends on the operator:
  *
  * - `equals`, `not_equals`: the string the field value is compared with, as text.
