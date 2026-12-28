@@ -107,6 +107,8 @@ interface CrudBuilderInterface
      * configured filters with a string or a list of strings are kept.
      *
      * @param array<string, mixed> $data
+     *
+     * @throws InvalidArgumentException when the action is not a CRUD action, or was removed with {@see without()}
      */
     public function build(string $action = 'index', array $data = []): PageContractInterface;
 
@@ -116,6 +118,8 @@ interface CrudBuilderInterface
      * @param array<string, mixed> $data
      *
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException as {@see build()}
      */
     public function toProps(string $action = 'index', array $data = []): array;
 

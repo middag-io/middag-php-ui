@@ -29,16 +29,16 @@ final class PollConfigTest extends TestCase
     use ValidatesAgainstSchema;
 
     #[Test]
-    public function testAnIntervalThatNeverPassesIsRefused(): void
+    public function testANegativeTimeIsRefused(): void
     {
-        self::assertSame(1, (new PollConfig('/poll', 1, stopAfterMs: 0))->intervalMs);
+        self::assertValidAgainst('PollConfig', new PollConfig('/poll', 0, stopAfterMs: 0));
 
-        foreach ([[0, null], [-1, null], [1000, -1]] as [$interval, $stopAfter]) {
+        foreach ([[-1, null], [1000, -1]] as [$interval, $stopAfter]) {
             self::assertInvalidAgainst('PollConfig', ['endpoint' => '/poll', 'intervalMs' => $interval, 'pauseWhenHidden' => true] + ($stopAfter === null ? [] : ['stopAfterMs' => $stopAfter]));
 
             try {
                 new PollConfig('/poll', $interval, stopAfterMs: $stopAfter);
-                self::fail('The interval was accepted.');
+                self::fail('A negative time was accepted.');
             } catch (InvalidArgumentException $exception) {
                 self::assertStringContainsString($stopAfter === null ? 'intervalMs' : 'stopAfterMs', $exception->getMessage());
             }

@@ -489,6 +489,16 @@ final class CrudBuilderTest extends TestCase
     }
 
     #[Test]
+    public function testTheDeleteQuestionNamesARowWhoseNameIsALink(): void
+    {
+        $crud = CrudBuilder::for('App\Entity\Invoice')->column('name', static function (array &$column): void {
+            $column['variant'] = ColumnVariant::Link;
+        });
+
+        self::assertSame('Delete "{name}"?', self::deleteQuestion($crud)['message']);
+    }
+
+    #[Test]
     public function testTheDeleteQuestionUsesTheIdWhenTheNameIsNotPlainText(): void
     {
         $crud = CrudBuilder::for('App\Entity\Invoice')->column('name', static function (array &$column): void {

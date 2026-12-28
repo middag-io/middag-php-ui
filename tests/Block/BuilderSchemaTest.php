@@ -104,6 +104,14 @@ final class BuilderSchemaTest extends TestCase
     }
 
     #[Test]
+    public function aSecondLinkKeepsOnlyItsTwoKeys(): void
+    {
+        $block = BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'Help', 'href' => '/help', 'icon' => 'x']);
+
+        self::assertSame(['label' => 'Help', 'href' => '/help'], $block->data['ctaSecondary']);
+    }
+
+    #[Test]
     public function anEmptyMetricIsADash(): void
     {
         self::assertSame('—', BlockBuilder::metricCard('m', null, 'Orders')->data['value']);
@@ -137,6 +145,14 @@ final class BuilderSchemaTest extends TestCase
         yield 'an unknown variant' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', 'warning'), '"warning" given'];
 
         yield 'a second link with no address' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'Help']), 'needs a label and an href'];
+
+        yield 'a second link with a null address' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'Help', 'href' => null]), 'needs a label and an href'];
+
+        yield 'a second link with an empty address' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => 'Help', 'href' => '']), 'needs a label and an href'];
+
+        yield 'a second link with a null label' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => null, 'href' => '/help']), 'needs a label and an href'];
+
+        yield 'a button with an empty label' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', cta: ''), 'cta is empty'];
 
         yield 'a second link with an empty label' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => '', 'href' => '/help']), 'label is empty'];
     }

@@ -45,7 +45,7 @@ final readonly class AllowedLinks implements JsonSerializable
     public const array SCHEMES = ['mailto', 'tel'];
 
     /** The shape of an entry of `origins`: `http://`, a host in lowercase and an optional port. */
-    private const string ORIGIN = '^http:\/\/([a-z0-9]([a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:.]+\])(:[0-9]{1,5})?$';
+    private const string ORIGIN = '^http:\/\/([a-z0-9]([a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:.]+\])(:[1-9][0-9]{0,4})?$';
 
     /** @var list<string> */
     public array $schemes;
@@ -116,7 +116,7 @@ final readonly class AllowedLinks implements JsonSerializable
     {
         $origin = strtolower($origin);
 
-        if (preg_match('/' . self::ORIGIN . '/D', $origin) !== 1) {
+        if (preg_match('/' . self::ORIGIN . '/D', $origin, $match) !== 1 || (int) substr($match[3] ?? '', 1) > 65535) {
             throw new InvalidArgumentException(sprintf('AllowedLinks takes an origin as http://host or http://host:port, "%s" given.', $origin));
         }
 

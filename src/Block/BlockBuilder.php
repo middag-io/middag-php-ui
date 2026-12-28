@@ -189,7 +189,7 @@ class BlockBuilder
      * @param null|array{label: string|Translatable, href: string} $ctaSecondary
      *
      * @throws InvalidArgumentException when $ctaHref or the href of $ctaSecondary uses a javascript:, data: or vbscript: scheme,
-     *                                  $variant is not an EmptyStateVariant, or $ctaSecondary has no label or no href
+     *                                  $variant is not an EmptyStateVariant, $cta is empty, or $ctaSecondary has no label or no href
      */
     public static function emptyState(string $key, string $variant = 'first_use', string|Translatable|null $description = null, string|Translatable|null $cta = null, ?string $icon = null, ?string $ctaHref = null, ?array $ctaSecondary = null, string|Translatable|null $title = null): BlockDescriptor
     {
@@ -197,12 +197,12 @@ class BlockBuilder
         UrlSchemeGuard::assertSafe($ctaSecondary['href'] ?? null, 'emptyState ctaSecondary href');
         self::assertCase(EmptyStateVariant::class, $variant, 'emptyState variant');
 
-        if ($ctaSecondary !== null) {
-            if (array_diff(['label', 'href'], array_keys($ctaSecondary)) !== []) {
-                throw new InvalidArgumentException('emptyState ctaSecondary needs a label and an href.');
-            }
+        if ($cta !== null) {
+            Label::assertFilled($cta, 'emptyState cta');
+        }
 
-            Label::assertFilled($ctaSecondary['label'], 'emptyState ctaSecondary label');
+        if ($ctaSecondary !== null) {
+            $ctaSecondary = self::secondLink($ctaSecondary);
         }
 
         $button = $cta === null ? null : array_filter(['label' => $cta, 'href' => $ctaHref], static fn (string|Translatable|null $v): bool => $v !== null);
@@ -402,5 +402,24 @@ class BlockBuilder
         if ($value !== null && !$enum::tryFrom($value) instanceof $enum) {
             throw new InvalidArgumentException(sprintf('%s is one of %s, "%s" given.', $field, implode(', ', array_column($enum::cases(), 'value')), $value));
         }
+    }
+
+    /**
+     * @param array<array-key, mixed> $link
+     *
+     * @return array{label: string|Translatable, href: string}
+     */
+    private static function secondLink(array $link): array
+    {
+        $label = $link['label'] ?? null;
+        $href = $link['href'] ?? null;
+
+        if ((!is_string($label) && !$label instanceof Translatable) || !is_string($href) || $href === '') {
+            throw new InvalidArgumentException('emptyState ctaSecondary needs a label and an href.');
+        }
+
+        Label::assertFilled($label, 'emptyState ctaSecondary label');
+
+        return ['label' => $label, 'href' => $href];
     }
 }

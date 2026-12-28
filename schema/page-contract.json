@@ -1294,7 +1294,7 @@
                 },
                 "intervalMs": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 0
                 },
                 "pauseWhenHidden": {
                     "type": "boolean"
@@ -3463,7 +3463,7 @@
                     "type": "array",
                     "items": {
                         "type": "string",
-                        "pattern": "^http:\\/\\/([a-z0-9]([a-z0-9.-]*[a-z0-9])?|\\[[0-9a-f:.]+\\])(:[0-9]{1,5})?$"
+                        "pattern": "^http:\\/\\/([a-z0-9]([a-z0-9.-]*[a-z0-9])?|\\[[0-9a-f:.]+\\])(:[1-9][0-9]{0,4})?$"
                     },
                     "description": "Other sites that have no https:, as http://host or http://host:port, in lowercase and without the default port. The scheme, the host and the port are compared whole."
                 }

@@ -88,7 +88,19 @@ final class AllowedLinksTest extends TestCase
 
         yield 'another scheme' => ['ftp://legacy.example.org'];
 
+        yield 'a port that starts with zero' => ['http://legacy.example.org:080'];
+
         yield 'empty' => [''];
+    }
+
+    #[Test]
+    public function aPortThatDoesNotExistIsRefused(): void
+    {
+        self::assertSame(['http://legacy.example.org:65535'], (new AllowedLinks(origins: ['http://legacy.example.org:65535']))->origins);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        new AllowedLinks(origins: ['http://legacy.example.org:65536']);
     }
 
     #[Test]

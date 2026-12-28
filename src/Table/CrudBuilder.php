@@ -69,7 +69,7 @@ class CrudBuilder implements CrudBuilderInterface
     /** @var list<string> The row actions of an index that sets none, less what {@see without()} removed */
     private array $defaultRowActions = ['edit', 'delete'];
 
-    /** @var null|array<ActionInterface|string> Row actions (null = {@see}) */
+    /** @var null|array<ActionInterface|string> Row actions (null = the default ones, {@see self::$defaultRowActions}) */
     private ?array $rowActionsList = null;
 
     /** @var null|string[] Bulk actions */

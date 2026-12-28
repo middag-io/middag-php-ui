@@ -150,11 +150,11 @@
     },
     {
       "break": "constraint-tightened #/$defs/PollConfig/properties/intervalMs/minimum",
-      "reason": "An interval that never passes is refused: the client would ask without a pause."
+      "reason": "PollConfig refuses a negative time when it is built. No time below zero has a meaning, and 0 still turns the polling, or its limit, off."
     },
     {
       "break": "constraint-tightened #/$defs/PollConfig/properties/stopAfterMs/minimum",
-      "reason": "An interval that never passes is refused: the client would ask without a pause."
+      "reason": "PollConfig refuses a negative time when it is built. No time below zero has a meaning, and 0 still turns the polling, or its limit, off."
     }
   ]
 }
