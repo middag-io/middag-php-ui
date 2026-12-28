@@ -148,7 +148,7 @@ final class BlockTitleParameterTest extends TestCase
     public static function blockMethods(): array
     {
         return [
-            'denseTable' => ['denseTable', ['t', [['key' => 'name']], [['name' => 'a']]], 'dense_table'],
+            'denseTable' => ['denseTable', ['t', [['key' => 'name', 'label' => 'Name']], [['name' => 'a']]], 'dense_table'],
             'formPanel' => ['formPanel', ['f', '/save'], 'form_panel'],
             'detailPanel' => ['detailPanel', ['d', []], 'detail_panel'],
             'metricCard' => ['metricCard', ['m', 5, 'Users'], 'metric_card'],

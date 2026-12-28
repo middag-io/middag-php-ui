@@ -23,6 +23,8 @@ use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\DeltaDirection;
 use Middag\Ui\Shared\Enum\EmptyStateVariant;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\RecordAddresses;
+use Middag\Ui\Shared\RequiredMembers;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -38,6 +40,11 @@ use Middag\Ui\Shared\ValueObject\Translatable;
  * parameter (`string|Translatable|null`); the same name and position in
  * BlockBuilder, RegionBuilder and RegionBuilderInterface. Without it the
  * block has no `title` key.
+ *
+ * An entry of a list (a column, a section, a field, an item, a group) that
+ * misses a member the schema requires, or has another kind of value in it, is
+ * refused with an `InvalidArgumentException` that says its place. A text may be
+ * empty.
  *
  * Call surface: see API-STABILITY.md, Builders are a call surface.
  *
@@ -64,10 +71,13 @@ class BlockBuilder
      */
     public static function denseTable(string $key, array $columns, array $rows = [], array $data = [], array $meta = [], string|Translatable|null $title = null): BlockDescriptor
     {
+        $data = array_merge(['columns' => $columns, 'rows' => $rows], $data);
+        RequiredMembers::assert($data['columns'], ['key' => 'text', 'label' => 'label'], 'denseTable columns');
+
         return new BlockDescriptor(
             type: 'dense_table',
             key: $key,
-            data: array_merge(['columns' => $columns, 'rows' => $rows], $data),
+            data: $data,
             title: $title,
             meta: $meta,
         );
@@ -135,10 +145,17 @@ class BlockBuilder
      */
     public static function detailPanel(string $key, array $sections, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
+        $data = array_merge(['sections' => $sections], $data);
+        RequiredMembers::assert($data['sections'], ['id' => 'text', 'title' => 'label', 'fields' => 'list'], 'detailPanel sections');
+
+        foreach (RecordAddresses::members($data['sections']) ?? [] as $index => $section) {
+            RequiredMembers::assert((RecordAddresses::members($section) ?? [])['fields'] ?? [], ['key' => 'text', 'label' => 'label', 'value' => 'value'], sprintf('detailPanel sections[%s].fields', $index));
+        }
+
         return new BlockDescriptor(
             type: 'detail_panel',
             key: $key,
-            data: array_merge(['sections' => $sections], $data),
+            data: $data,
             title: $title,
         );
     }
@@ -225,6 +242,8 @@ class BlockBuilder
      */
     public static function statusStrip(string $key, array $items, ?Tone $tone = null, float|int|null $score = null, string|Translatable|null $title = null): BlockDescriptor
     {
+        RequiredMembers::assert($items, ['key' => 'text', 'label' => 'label', 'value' => 'text', 'tone' => 'tone'], 'statusStrip items');
+
         return new BlockDescriptor(
             type: 'status_strip',
             key: $key,
@@ -258,6 +277,11 @@ class BlockBuilder
     public static function activityTimeline(string $key, array $groups, bool $hasMore = false, ?string $loadMoreHref = null, ?int $limit = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($loadMoreHref, 'activityTimeline loadMoreHref');
+        RequiredMembers::assert($groups, ['label' => 'label', 'entries' => 'list'], 'activityTimeline groups');
+
+        foreach ($groups as $index => $group) {
+            RequiredMembers::assert((RecordAddresses::members($group) ?? [])['entries'] ?? [], ['id' => 'text', 'actor' => 'text', 'action' => 'text', 'icon' => 'text', 'tone' => 'tone', 'timestamp' => 'number'], sprintf('activityTimeline groups[%s].entries', $index));
+        }
 
         return new BlockDescriptor(
             type: 'activity_timeline',
@@ -299,14 +323,13 @@ class BlockBuilder
      */
     public static function cardGrid(string $key, array $columns, array $rows = [], ?string $variant = null, array $data = [], string|Translatable|null $title = null): BlockDescriptor
     {
+        $data = array_merge(['columns' => $columns, 'rows' => $rows], $variant !== null ? ['variant' => $variant] : [], $data);
+        RequiredMembers::assert($data['columns'], ['key' => 'text', 'label' => 'label'], 'cardGrid columns');
+
         return new BlockDescriptor(
             type: 'card_grid',
             key: $key,
-            data: array_merge(
-                ['columns' => $columns, 'rows' => $rows],
-                $variant !== null ? ['variant' => $variant] : [],
-                $data,
-            ),
+            data: $data,
             title: $title,
         );
     }
@@ -321,6 +344,8 @@ class BlockBuilder
      */
     public static function actionGrid(string $key, array $items, ?array $flash = null, string|Translatable|null $title = null): BlockDescriptor
     {
+        RequiredMembers::assert($items, ['id' => 'text', 'label' => 'label', 'target' => 'map', 'intent' => 'text', 'title' => 'label', 'description' => 'label'], 'actionGrid items');
+
         return new BlockDescriptor(
             type: 'action_grid',
             key: $key,
@@ -336,6 +361,8 @@ class BlockBuilder
      */
     public static function linkList(string $key, array $items, string|Translatable|null $title = null): BlockDescriptor
     {
+        RequiredMembers::assert($items, ['label' => 'label', 'href' => 'address'], 'linkList items');
+
         foreach ($items as $item) {
             UrlSchemeGuard::assertSafe($item['href'] ?? null, 'linkList item href');
         }

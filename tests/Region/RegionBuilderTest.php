@@ -143,7 +143,7 @@ final class RegionBuilderTest extends TestCase
     public function testDenseTable(): void
     {
         $builder = new RegionBuilder();
-        $builder->denseTable('t', ['name'], [['name' => 'Ada']]);
+        $builder->denseTable('t', [['key' => 'name', 'label' => 'Name']], [['name' => 'Ada']]);
 
         $blocks = $builder->all();
 
@@ -151,7 +151,7 @@ final class RegionBuilderTest extends TestCase
 
         $payload = $blocks[0]->jsonSerialize();
         self::assertSame('dense_table', $payload['type']);
-        self::assertSame(['name'], $payload['data']['columns']);
+        self::assertSame([['key' => 'name', 'label' => 'Name']], $payload['data']['columns']);
         self::assertSame([['name' => 'Ada']], $payload['data']['rows']);
     }
 
@@ -288,7 +288,7 @@ final class RegionBuilderTest extends TestCase
     public function testCardGrid(): void
     {
         $builder = new RegionBuilder();
-        $builder->cardGrid('cg', ['name'], [['name' => 'Ada']], 'compact');
+        $builder->cardGrid('cg', [['key' => 'name', 'label' => 'Name']], [['name' => 'Ada']], 'compact');
 
         self::assertSame('card_grid', $builder->all()[0]->jsonSerialize()['type']);
     }

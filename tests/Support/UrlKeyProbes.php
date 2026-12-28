@@ -61,7 +61,7 @@ final class UrlKeyProbes
      */
     public static function all(): array
     {
-        $entry = static fn (string $key): Closure => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [['label' => 'Today', 'entries' => [['id' => '1', $key => $url]]]]);
+        $entry = static fn (string $key): Closure => static fn (string $url): BlockDescriptor => BlockBuilder::activityTimeline('k', [['label' => 'Today', 'entries' => [['id' => '1', 'actor' => 'Ada', 'action' => 'opened', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1, $key => $url]]]]);
 
         return [
             'ActionResult.redirect' => static fn (string $url): ActionResult => new ActionResult(redirect: $url),
@@ -80,7 +80,7 @@ final class UrlKeyProbes
             'CardGridBlockData.editHref' => static fn (string $url): BlockDescriptor => BlockBuilder::cardGrid('k', [], [], null, ['editHref' => $url]),
             'DenseTableBlockData.rowHref' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [], [], ['rowHref' => $url]),
             'DenseTableColumnDef.href' => static fn (string $url): BlockDescriptor => BlockBuilder::denseTable('k', [['key' => 'a', 'label' => 'A', 'href' => $url]]),
-            'DetailPanelFieldDef.href' => static fn (string $url): BlockDescriptor => BlockBuilder::detailPanel('k', [['title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]]),
+            'DetailPanelFieldDef.href' => static fn (string $url): BlockDescriptor => BlockBuilder::detailPanel('k', [['id' => 's', 'title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]]),
             'EditablePanelDescriptor.endpoint' => static fn (string $url): EditablePanelDescriptor => new EditablePanelDescriptor($url),
             'EditablePanelDescriptor.submitEndpoint' => static fn (string $url): EditablePanelDescriptor => new EditablePanelDescriptor('/e', $url),
             'EmptyStateBlockData.cta.href' => static fn (string $url): BlockDescriptor => BlockBuilder::emptyState('k', cta: 'Go', ctaHref: $url),
@@ -100,7 +100,7 @@ final class UrlKeyProbes
             'PollConfig.endpoint' => static fn (string $url): PollConfig => new PollConfig($url, 1000),
             'SharedAuth.avatarUrl' => static fn (string $url): SharedAuth => new SharedAuth(new Identity('1', 'Ana', null, $url)),
             'SharedAuth.logoutUrl' => static fn (string $url): SharedAuth => new SharedAuth(new Identity('1', 'Ana'), [], $url),
-            'StatusStripItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::statusStrip('k', [['key' => 'a', 'label' => 'A', 'href' => $url]]),
+            'StatusStripItem.href' => static fn (string $url): BlockDescriptor => BlockBuilder::statusStrip('k', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info', 'href' => $url]]),
         ];
     }
 }

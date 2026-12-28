@@ -24,6 +24,7 @@ use Middag\Ui\Page\Tab;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\Tone;
+use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
 use Middag\Ui\Table\TableBuilder;
 use Middag\Ui\Table\TableDisplayOptions;
@@ -155,6 +156,77 @@ final class BuilderSchemaTest extends TestCase
         yield 'a button with an empty label' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', cta: ''), 'cta is empty'];
 
         yield 'a second link with an empty label' => [static fn (): BlockDescriptor => BlockBuilder::emptyState('e', ctaSecondary: ['label' => '', 'href' => '/help']), 'label is empty'];
+
+        $field = ['key' => 'a', 'label' => 'A', 'value' => 1];
+        $entry = ['id' => '1', 'actor' => 'Ada', 'action' => 'opened', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1];
+        $item = ['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info'];
+        $card = ['id' => 'a', 'label' => 'A', 'target' => ['kind' => 'link', 'href' => '/a'], 'intent' => 'primary', 'title' => 'A', 'description' => 'B'];
+        $without = static fn (array $entry, string $name): array => array_diff_key($entry, [$name => true]);
+
+        foreach (['key', 'label'] as $name) {
+            yield 'a table column with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::denseTable('t', [$without(['key' => 'a', 'label' => 'A'], $name)]), 'denseTable columns[0] needs "' . $name . '"'];
+
+            yield 'a card column with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::cardGrid('t', [$without(['key' => 'a', 'label' => 'A'], $name)]), 'cardGrid columns[0] needs "' . $name . '"'];
+        }
+
+        yield 'columns in the extra data of a table' => [static fn (): BlockDescriptor => BlockBuilder::denseTable('t', [], [], ['columns' => ['name']]), 'denseTable columns[0] needs "key"'];
+
+        foreach (['id', 'title', 'fields'] as $name) {
+            yield 'a section with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [$without(['id' => 'a', 'title' => 'A', 'fields' => []], $name)]), 'detailPanel sections[0] needs "' . $name . '"'];
+        }
+
+        foreach (array_keys($field) as $name) {
+            yield 'a field with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [$without($field, $name)]]]), 'detailPanel sections[0].fields[0] needs "' . $name . '"'];
+        }
+
+        yield 'a field with a null label' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [['label' => null] + $field]]]), 'needs "label", a text or a Translatable: null given'];
+
+        yield 'a field with a list as value' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [['value' => [1]] + $field]]]), 'needs "value", a text, a number, a boolean or null: array given'];
+
+        foreach (array_keys($item) as $name) {
+            yield 'a strip item with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [$without($item, $name)]), 'statusStrip items[0] needs "' . $name . '"'];
+        }
+
+        yield 'a strip item with an unknown tone' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [$item, ['tone' => 'purple'] + $item]), 'statusStrip items[1] needs "tone", one of'];
+
+        yield 'a strip item with a number' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [['value' => 1] + $item]), 'needs "value", a text: int given'];
+
+        yield 'a strip item with a null value' => [static fn (): BlockDescriptor => BlockBuilder::statusStrip('s', [['value' => null] + $item]), 'needs "value", a text: null given'];
+
+        foreach (['label', 'entries'] as $name) {
+            yield 'a group with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::activityTimeline('a', [$without(['label' => 'Today', 'entries' => []], $name)]), 'activityTimeline groups[0] needs "' . $name . '"'];
+        }
+
+        foreach (array_keys($entry) as $name) {
+            yield 'an entry with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::activityTimeline('a', [['label' => 'Today', 'entries' => [$without($entry, $name)]]]), 'activityTimeline groups[0].entries[0] needs "' . $name . '"'];
+        }
+
+        foreach (['label', 'href'] as $name) {
+            yield 'a link with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::linkList('l', [$without(['label' => 'A', 'href' => null], $name)]), 'linkList items[0] needs "' . $name . '"'];
+        }
+
+        foreach (array_keys($card) as $name) {
+            yield 'an action card with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::actionGrid('g', [$without($card, $name)]), 'actionGrid items[0] needs "' . $name . '"'];
+        }
+    }
+
+    #[Test]
+    public function anEmptyTextOfARecordIsAcceptedAndPassesTheSchema(): void
+    {
+        $label = Translatable::of('title', 'plugin');
+        $blocks = [
+            BlockBuilder::denseTable('t', [['key' => 'a', 'label' => '']]),
+            BlockBuilder::cardGrid('c', [(object) ['key' => 'a', 'label' => $label]]),
+            BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => $label, 'fields' => [['key' => 'a', 'label' => '', 'value' => ''], ['key' => 'b', 'label' => $label, 'value' => null]]]]),
+            BlockBuilder::statusStrip('s', [['key' => 'a', 'label' => '', 'value' => '', 'tone' => Tone::Info]]),
+            BlockBuilder::activityTimeline('a', [['label' => '', 'entries' => [['id' => '1', 'actor' => '', 'action' => '', 'icon' => '', 'tone' => 'info', 'timestamp' => 1.5]]]]),
+            BlockBuilder::linkList('l', [['label' => '', 'href' => null], ['label' => $label, 'href' => '']]),
+            BlockBuilder::actionGrid('g', [[...(new Action('a', 'A', ActionTarget::link('/a')))->jsonSerialize(), 'title' => '', 'description' => $label]]),
+        ];
+
+        foreach ($blocks as $block) {
+            self::assertValidAgainst('BlockDescriptor', $block);
+        }
     }
 
     #[Test]
