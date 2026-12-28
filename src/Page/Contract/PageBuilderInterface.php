@@ -15,6 +15,7 @@ namespace Middag\Ui\Page\Contract;
 use Closure;
 use InvalidArgumentException;
 use Middag\Ui\Shared\Enum\HttpMethod;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
 
@@ -46,6 +47,13 @@ interface PageBuilderInterface
      * @throws InvalidArgumentException when a pattern uses a javascript:, data: or vbscript: scheme
      */
     public function entities(array $map): static;
+
+    /**
+     * Declare what a link of this page may open besides `https:` and the site
+     * itself: `mailto:`, `tel:`, or a site that has no `https:`. Replaces any
+     * list set before. Without it, nothing else opens.
+     */
+    public function allowedLinks(AllowedLinks $links): static;
 
     public function region(string $name, array|Closure $blocks): static;
 

@@ -31,6 +31,7 @@ use Middag\Ui\Shared\Enum\ActionIntent;
 use Middag\Ui\Shared\Enum\HttpMethod;
 use Middag\Ui\Shared\Enum\NotificationLevel;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
@@ -83,6 +84,8 @@ class PageBuilder implements PageBuilderInterface
 
     /** @var array<string, string> */
     private array $entityMap = [];
+
+    private ?AllowedLinks $allowedLinks = null;
 
     /** @var null|array{title: string, body: string, learnMore?: null|string} Contextual help, as {@see PageContract} takes it */
     private ?array $helpData = null;
@@ -199,6 +202,18 @@ class PageBuilder implements PageBuilderInterface
         }
 
         $this->entityMap = $map;
+
+        return $this;
+    }
+
+    /**
+     * Declare what a link of this page may open besides `https:` and the site
+     * itself: `mailto:`, `tel:`, or a site that has no `https:`. Replaces any
+     * list set before. Without it, nothing else opens.
+     */
+    public function allowedLinks(AllowedLinks $links): static
+    {
+        $this->allowedLinks = $links;
 
         return $this;
     }
@@ -417,6 +432,7 @@ class PageBuilder implements PageBuilderInterface
             entities: $this->entityMap,
             help: $this->helpData,
             inspector: $this->inspector,
+            allowedLinks: $this->allowedLinks,
         );
     }
 

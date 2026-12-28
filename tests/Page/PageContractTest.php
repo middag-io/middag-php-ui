@@ -19,6 +19,7 @@ use Middag\Ui\Envelope\Contract\ContractEnvelopeInterface;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Page\PageMeta;
 use Middag\Ui\Shared\Enum\NotificationLevel;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Tests\Support\ProvidesUrlSchemeCases;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
@@ -96,7 +97,19 @@ final class PageContractTest extends TestCase
 
         $names = array_map(static fn (ReflectionParameter $p): string => $p->getName(), $ctor->getParameters());
 
-        self::assertSame(['shell', 'page', 'layout', 'notifications', 'entities', 'help', 'inspector'], $names);
+        self::assertSame(['shell', 'page', 'layout', 'notifications', 'entities', 'help', 'inspector', 'allowedLinks'], $names);
+    }
+
+    #[Test]
+    public function testCarriesTheAllowedLinksOnlyWhenThereAreAny(): void
+    {
+        $page = new PageMeta(key: 'home', title: 'Home');
+        $layout = new LayoutDescriptor(template: 'stack', regions: []);
+
+        $payload = (new PageContract('product', $page, $layout, allowedLinks: new AllowedLinks(['tel'])))->jsonSerialize();
+
+        self::assertSame(['schemes' => ['tel']], $payload['allowedLinks']);
+        self::assertArrayNotHasKey('allowedLinks', (new PageContract('product', $page, $layout, allowedLinks: new AllowedLinks()))->jsonSerialize());
     }
 
     #[Test]

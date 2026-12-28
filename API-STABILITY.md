@@ -181,6 +181,7 @@ This section covers the enums that appear on the wire: the ones a `$def` of the 
 | `DateRangeValue.period` | `day`, `month`, `quarter`, `half-year`, `year` | (b) |
 | `DateRangeValue.operator` | `is`, `before`, `after`, `between` | (b) |
 | `ActionTarget.panel.submitMethod` | `post`, `put`, `patch` | (b) |
+| `AllowedLinks.schemes` | `mailto`, `tel`; a client that does not know a value does not open it | (a) |
 
 `FormCondition.operator` takes every value of the server-side `ConditionOperator` catalogue, so a condition built on the server keeps its operator on the client. The set grows only with `ConditionOperator`, in a MAJOR. `FormCondition.value` is a string or a list of strings, so a server value of another type is sent as a string. Its meaning depends on the operator: `equals` and `not_equals` take the string to compare with; `in` and `not_in` take a list of strings; `gt`, `gte`, `lt` and `lte` take a numeric string, and the client compares both sides as numbers; `truthy`, `falsy`, `exists` and `empty` take no operand, so the client ignores `value` and the server sends `""`; `matches` takes an ECMAScript-compatible regular expression pattern, without delimiters or flags. As on the PHP server, a field value is falsy when PHP casts it to `false` (`null`, `false`, `0`, `0.0`, `'0'`, `''` or `[]`) and truthy otherwise, and it is empty when it is `null`, `''` or `[]`.
 
@@ -329,6 +330,12 @@ A server-mode `dense_table` (one whose `meta.clientSide` is not `true`) keeps it
 ### Page help and inspector
 
 `PageContract` has two optional slots: `help` (`{title, body, learnMore?}`) and `inspector` (an `InspectorDescriptor`). `PageBuilder::build()` fills them from `help()` and `inspector()`, so a page built with `build()` alone keeps them. `PageBuilder::toProps()` still returns them as sibling props next to `contract`, unchanged.
+
+### What a link may open
+
+`PageContract` has an optional slot, `allowedLinks` (`Shared\ValueObject\AllowedLinks`), set with `PageBuilder::allowedLinks()`. A client opens an address that is `https:`, a path or a relative address, or an address of the site that serves the page, also with `http:`. The slot adds what the application declares: the schemes `mailto` and `tel`, and other sites that have no `https:`, each as `http://host` or `http://host:port`. Without the slot, nothing else opens.
+
+The rule holds for every address of the page: a link, an action, a cell, and a link or an image inside formatted text. The client applies it when it opens or sanitizes, because only there an address made from a pattern and a row is complete. A block that arrives later (a fragment, a panel, an inspector) follows the list of the page it is drawn in. `ui` publishes the list and does not apply it. A client from before this slot ignores it, and opens what it opened before (`tests/Shared/ValueObject/AllowedLinksTest.php`, `tests/Page/PageBuilderTest.php`).
 
 ### Page builder factories
 

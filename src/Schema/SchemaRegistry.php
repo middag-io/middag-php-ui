@@ -104,6 +104,7 @@ use Middag\Ui\Shared\Enum\ThemeMode;
 use Middag\Ui\Shared\Enum\TimestampFormat;
 use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\Enum\ValueFormat;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\FlashMessages;
 use Middag\Ui\Shared\ValueObject\Identity;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -228,6 +229,7 @@ final class SchemaRegistry
         'ProgressValue' => ProgressValue::class,
         'LinkGroupItem' => LinkGroupItem::class,
         'LinkStatusItem' => LinkStatusItem::class,
+        'AllowedLinks' => AllowedLinks::class,
         'MetricCardBlockData' => MetricCardBlockData::class,
         'EmptyStateBlockData' => EmptyStateBlockData::class,
         'StatusStripItem' => StatusStripItem::class,

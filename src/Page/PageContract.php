@@ -17,14 +17,16 @@ use Middag\Ui\Block\LayoutDescriptor;
 use Middag\Ui\Inspector\Contract\InspectorDescriptorInterface;
 use Middag\Ui\Page\Contract\PageContractInterface;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 
 /**
  * Top-level page contract envelope.
  *
  * Describes a complete server-driven page: shell, page identity, layout with
- * regions and blocks, notifications, the entity route map, and the optional
- * contextual `help` and `inspector` side panel. Serialized to JSON and
+ * regions and blocks, notifications, the entity route map, the optional
+ * contextual `help` and `inspector` side panel, and what its links may open
+ * besides `https:` and the site itself. Serialized to JSON and
  * consumed by the client renderer.
  *
  * @api
@@ -35,6 +37,7 @@ final readonly class PageContract implements PageContractInterface
      * @param Notification[]                                                   $notifications
      * @param array<string, string>                                            $entities      entity type → route pattern map; `{id}` in a pattern is the placeholder for the entity id, and blocks resolve entity refs against it (e.g. `['user' => '/users/{id}']`)
      * @param null|array{title: string, body: string, learnMore?: null|string} $help          contextual help (title, body, optional learn-more link)
+     * @param null|AllowedLinks                                                $allowedLinks  what a link may open besides `https:` and the site itself; null or empty = nothing else, and the key is omitted
      *
      * @throws InvalidArgumentException when a key of $entities is not a string, a value of $entities, or the `learnMore` link of $help, uses a javascript:, data: or vbscript: scheme
      */
@@ -46,6 +49,7 @@ final readonly class PageContract implements PageContractInterface
         public array $entities = [],
         public ?array $help = null,
         public ?InspectorDescriptorInterface $inspector = null,
+        public ?AllowedLinks $allowedLinks = null,
     ) {
         UrlSchemeGuard::assertStringKeys($entities, 'PageContract entities');
 
@@ -88,6 +92,10 @@ final readonly class PageContract implements PageContractInterface
             $data['inspector'] = $this->inspector->jsonSerialize();
         }
 
+        if ($this->allowedLinks instanceof AllowedLinks && !$this->allowedLinks->isEmpty()) {
+            $data['allowedLinks'] = $this->allowedLinks->jsonSerialize();
+        }
+
         return $data;
     }
 
@@ -107,7 +115,8 @@ final readonly class PageContract implements PageContractInterface
                 'help' => ['type' => 'object', 'required' => ['title', 'body'],
                     'properties' => ['title' => ['type' => 'string'], 'body' => ['type' => 'string'], 'learnMore' => ['type' => 'string']],
                     'additionalProperties' => false],
-                'inspector' => ['$ref' => '#/$defs/InspectorDescriptor']],
+                'inspector' => ['$ref' => '#/$defs/InspectorDescriptor'],
+                'allowedLinks' => ['$ref' => '#/$defs/AllowedLinks']],
             'additionalProperties' => false];
     }
 }

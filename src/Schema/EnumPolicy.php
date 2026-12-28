@@ -92,6 +92,7 @@ final class EnumPolicy
         'DateRangeValue.period' => self::CONTROL,
         'DateRangeValue.operator' => self::CONTROL,
         'ActionTarget.panel.submitMethod' => self::CONTROL,
+        'AllowedLinks.schemes' => self::OPEN,
     ];
 
     private function __construct() {}
