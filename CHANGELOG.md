@@ -1,5 +1,42 @@
 # Changelog
 
+## [2.0.0-rc.15](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.14...v2.0.0-rc.15) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **table:** CrudBuilder::build() refuses an action removed with without(), PollConfig refuses a negative intervalMs or stopAfterMs, and
+* **block:** BlockBuilder and RegionBuilder throw InvalidArgumentException for those values in metricCard() and emptyState().
+* **schema:** Action, Confirmation, Column, FilterDefinition, Tab and FormStep throw InvalidArgumentException when the label is empty.
+* **schema:** PageBuilderInterface::help() and RegionBuilderInterface metricCard() and emptyState() take a wider type, so an implementation widens its parameters. ChartSeries::$label and FormHeaderNode::$label may be a Translatable.
+* **page:** PageBuilderInterface has one more method, allowedLinks(). A class that implements the interface without extending PageBuilder adds it.
+
+### Features
+
+* **block:** add the link_status cell, a list of links with a state ([7b7d56a](https://github.com/middag-io/middag-php-ui/commit/7b7d56a456ac62bc57db2cb87172938890d5c168))
+* **form:** let an option say that it may not be chosen any more ([bbb845f](https://github.com/middag-io/middag-php-ui/commit/bbb845f2a53bd19cdf116cf7d2aafb8eeb32676c))
+* **page:** let a page say what its links may open besides https and the site itself ([536fcc3](https://github.com/middag-io/middag-php-ui/commit/536fcc3491fda574ea5fd0be4e5cddf653668beb))
+* **schema:** let every label carry a translation ([1e56d4e](https://github.com/middag-io/middag-php-ui/commit/1e56d4e4f4c49e192a9889cbe0012f86ed20af5b))
+* **schema:** refuse an empty label in what the author writes ([a96e123](https://github.com/middag-io/middag-php-ui/commit/a96e123586604cbcda23a988e37e728480d3ea90))
+* **table:** say what a CRUD page deletes ([a723c42](https://github.com/middag-io/middag-php-ui/commit/a723c4273574c69370d8e0ab5949d0c482a44240))
+
+
+### Bug Fixes
+
+* **block:** read what a database gives instead of refusing it ([47a8c7f](https://github.com/middag-io/middag-php-ui/commit/47a8c7f31cc470fdc8d70933c6f948134e38c78b))
+* **block:** refuse a block that cannot be drawn, and draw an empty metric as a dash ([39d0332](https://github.com/middag-io/middag-php-ui/commit/39d03326fe939635e617fbc46083c347dc9db661))
+* **block:** refuse an entry that the schema does not accept ([3ab91e9](https://github.com/middag-io/middag-php-ui/commit/3ab91e92a0b85147e1e9052d366e7955720ac2eb))
+* **block:** refuse the second link and the ports that lead nowhere ([8199b1d](https://github.com/middag-io/middag-php-ui/commit/8199b1dacab878ebf85c2131de16f3c0b3eb7c2e))
+* **schema:** keep an empty label from a record valid on the wire ([301f4fd](https://github.com/middag-io/middag-php-ui/commit/301f4fd8a5b06e05fc0277827587c7a63d6fc308))
+* **shared:** read the value of a link field whose address is empty ([661dda8](https://github.com/middag-io/middag-php-ui/commit/661dda86cd2a07d4fc363cbd869390695547b8c2))
+* **shared:** take a bad address out of a record, not the page ([a6e9ae3](https://github.com/middag-io/middag-php-ui/commit/a6e9ae3f5028b539904481b211447e77a869d9db))
+* **table:** remove the buttons of a removed CRUD action, and refuse what cannot work ([43076c5](https://github.com/middag-io/middag-php-ui/commit/43076c5b10aa814eb55cf974f844a936352ba918))
+
+
+### Documentation
+
+* **block:** say which fields carry formatted text, and who sanitizes it ([d1cc1a7](https://github.com/middag-io/middag-php-ui/commit/d1cc1a71bddce09a516b126f115be00bf8de875d))
+
 ## [2.0.0-rc.14](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.13...v2.0.0-rc.14) (2026-12-23)
 
 
