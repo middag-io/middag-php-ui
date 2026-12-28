@@ -127,7 +127,7 @@ final class BlockDataUrlGuardTest extends TestCase
 
         yield 'link_group href in a table row' => [static fn (string $url): mixed => BlockBuilder::denseTable('d', [], [['links' => [['icon' => 'x', 'href' => $url, 'label' => 'L']]]])];
 
-        $groups = static fn (string $key, string $url): array => [['label' => 'Today', 'entries' => [['id' => '1', $key => $url]]]];
+        $groups = static fn (string $key, string $url): array => [['label' => 'Today', 'entries' => [['id' => '1', 'actor' => 'Ada', 'action' => 'opened', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1, $key => $url]]]];
 
         foreach (['BlockBuilder', 'RegionBuilder'] as $via) {
             $region = static fn (): RegionBuilder => new RegionBuilder();
@@ -141,8 +141,8 @@ final class BlockDataUrlGuardTest extends TestCase
                 : $region()->activityTimeline('t', $groups('markReadHref', $url))];
 
             yield $via . ' detailPanel field href' => [static fn (string $url): mixed => $via === 'BlockBuilder'
-                ? BlockBuilder::detailPanel('p', [['title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]])
-                : $region()->detailPanel('p', [['title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]])];
+                ? BlockBuilder::detailPanel('p', [['id' => 's', 'title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]])
+                : $region()->detailPanel('p', [['id' => 's', 'title' => 'S', 'fields' => [['key' => 'a', 'label' => 'A', 'value' => 'v', 'href' => $url]]]])];
         }
     }
 
@@ -154,22 +154,22 @@ final class BlockDataUrlGuardTest extends TestCase
      */
     public static function blockPaths(): iterable
     {
-        $groups = static fn (string $key, string $url): array => [['label' => 'Today', 'entries' => [['id' => '1', $key => $url]]]];
+        $groups = static fn (string $key, string $url): array => [['label' => 'Today', 'entries' => [['id' => '1', 'actor' => 'Ada', 'action' => 'opened', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1, $key => $url]]]];
 
         foreach (['BlockBuilder', 'RegionBuilder'] as $via) {
             $region = static fn (): RegionBuilder => new RegionBuilder();
 
             yield $via . ' statusStrip item href' => [static fn (string $url): mixed => $via === 'BlockBuilder'
-                ? BlockBuilder::statusStrip('s', [['key' => 'a', 'label' => 'A', 'href' => $url]])
-                : $region()->statusStrip('s', [['key' => 'a', 'label' => 'A', 'href' => $url]])];
+                ? BlockBuilder::statusStrip('s', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info', 'href' => $url]])
+                : $region()->statusStrip('s', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info', 'href' => $url]])];
 
             yield $via . ' cardGrid editHref' => [static fn (string $url): mixed => $via === 'BlockBuilder'
                 ? BlockBuilder::cardGrid('c', [], [], null, ['editHref' => $url])
                 : $region()->cardGrid('c', [], [], null, ['editHref' => $url])];
 
             yield $via . ' denseTable column href' => [static fn (string $url): mixed => $via === 'BlockBuilder'
-                ? BlockBuilder::denseTable('d', [['key' => 'a', 'label' => 'A', 'href' => $url]])
-                : $region()->denseTable('d', [['key' => 'a', 'label' => 'A', 'href' => $url]])];
+                ? BlockBuilder::denseTable('d', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info', 'href' => $url]])
+                : $region()->denseTable('d', [['key' => 'a', 'label' => 'A', 'value' => '1', 'tone' => 'info', 'href' => $url]])];
 
             yield $via . ' denseTable rowHref' => [static fn (string $url): mixed => $via === 'BlockBuilder'
                 ? BlockBuilder::denseTable('d', [], [], ['rowHref' => $url])
@@ -294,6 +294,15 @@ final class BlockDataUrlGuardTest extends TestCase
         self::assertSame(['key' => 'site', 'label' => 'Site', 'kind' => 'text', 'value' => 'javascript:x'], $field(['kind' => 'link', 'value' => 'javascript:x']));
         self::assertSame(['key' => 'site', 'label' => 'Site', 'kind' => 'text', 'value' => 'Site'], $field(['kind' => 'link', 'value' => 'Site', 'href' => 'data:text/html,x']));
         self::assertSame(['key' => 'site', 'label' => 'Site', 'kind' => 'link', 'value' => 'https://a.example'], $field(['kind' => 'link', 'value' => 'https://a.example']));
+
+        // With no address of its own, a client may open the value.
+        foreach (['', ' ', null] as $none) {
+            self::assertSame(['key' => 'site', 'label' => 'Site', 'kind' => 'text', 'value' => 'javascript:x'], $field(['kind' => 'link', 'value' => 'javascript:x', 'href' => $none]));
+        }
+
+        // With one, the value is only the text, and "Data: " begins many texts in Portuguese.
+        $event = ['kind' => 'link', 'value' => 'Data: 3 de maio', 'href' => '/events/1'];
+        self::assertSame(['key' => 'site', 'label' => 'Site', ...$event], $field($event));
     }
 
     #[Test]
@@ -445,11 +454,12 @@ final class BlockDataUrlGuardTest extends TestCase
         self::assertSame(['https://a.example', '', 'https://c.example', 'https://e.example', ''], array_column($table->data['rows'], 'rowAddress1'));
         self::assertNull($table->data['rows'][4]['links'][0]['href']);
 
-        $panel = BlockBuilder::detailPanel('d', [(object) ['title' => 'S', 'fields' => [(object) ['key' => 'a', 'label' => 'A', 'kind' => 'link', 'value' => $text]]]]);
+        $panel = BlockBuilder::detailPanel('d', [(object) ['id' => 's', 'title' => 'S', 'fields' => [(object) ['key' => 'a', 'label' => 'A', 'kind' => 'link', 'value' => $text]]]]);
         self::assertSame('text', $panel->data['sections'][0]['fields'][0]['kind']);
 
-        $timeline = BlockBuilder::activityTimeline('a', [(object) ['label' => 'Today', 'entries' => [(object) ['id' => '1', 'actorHref' => 'javascript:x']]]]);
-        self::assertSame(['id' => '1'], $timeline->data['groups'][0]['entries'][0]);
+        $entry = ['id' => '1', 'actor' => 'Ada', 'action' => 'opened', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1];
+        $timeline = BlockBuilder::activityTimeline('a', [(object) ['label' => 'Today', 'entries' => [(object) [...$entry, 'actorHref' => 'javascript:x']]]]);
+        self::assertSame($entry, $timeline->data['groups'][0]['entries'][0]);
     }
 
     #[Test]
@@ -474,7 +484,7 @@ final class BlockDataUrlGuardTest extends TestCase
     {
         $rows = $node['rows'] ?? $rows;
         $shown = array_column($node['columns'] ?? [], 'key');
-        $found = ($node['kind'] ?? null) === 'link' && !isset($node['href']) && is_string($node['value'] ?? null) ? [$node['value']] : [];
+        $found = ($node['kind'] ?? null) === 'link' && trim($node['href'] ?? '') === '' && is_string($node['value'] ?? null) ? [$node['value']] : [];
 
         foreach ($node as $key => $value) {
             if ($key === 'rows') {

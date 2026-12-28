@@ -32,7 +32,8 @@ use UnitEnum;
  *   a value under a key named like an address is empty, unless a column shows
  *   it, and then it stays as the text it is;
  * - in the `fields` of a `detail_panel`: the field loses its `href`, and a
- *   field of the kind `link` becomes text;
+ *   field of the kind `link` becomes text. The value of a link is its address
+ *   when the `href` is missing or empty, and only its text otherwise;
  * - in the `entries` of an `activity_timeline`: the entry loses the address.
  *
  * Any other block, and data with no such address, is returned as it came.
@@ -78,6 +79,40 @@ final class RecordAddresses
         }
 
         return $data;
+    }
+
+    /**
+     * The members of a map or of a list, whether it is an array or an object
+     * that `json_encode()` writes as one; null for anything else.
+     *
+     * @return null|array<array-key, mixed>
+     */
+    public static function members(mixed $value): ?array
+    {
+        $value = self::onTheWire($value);
+
+        return match (true) {
+            is_array($value) => $value,
+            $value instanceof ArrayObject, $value instanceof ArrayIterator => $value->getArrayCopy(),
+            is_object($value) && !$value instanceof UnitEnum => get_object_vars($value),
+            default => null,
+        };
+    }
+
+    /** What an object puts on the wire in its place. */
+    public static function onTheWire(mixed $value): mixed
+    {
+        while ($value instanceof JsonSerializable) {
+            $next = $value->jsonSerialize();
+
+            if ($next === $value) {
+                break;
+            }
+
+            $value = $next;
+        }
+
+        return $value instanceof BackedEnum ? $value->value : $value;
     }
 
     /**
@@ -252,7 +287,10 @@ final class RecordAddresses
     {
         $field = self::members($value) ?? [];
         $isLink = self::onTheWire($field['kind'] ?? null) === 'link';
-        $address = self::onTheWire($field['href'] ?? ($isLink ? ($field['value'] ?? null) : null));
+        $href = self::onTheWire($field['href'] ?? null);
+        $hasHref = is_string($href) && trim($href) !== '';
+        // The value of a link is its address too, unless an `href` says another one.
+        $address = $hasHref || !$isLink ? $href : self::onTheWire($field['value'] ?? null);
 
         if (!is_string($address) || !UrlSchemeGuard::isUnsafe($address)) {
             return $value;
@@ -277,39 +315,5 @@ final class RecordAddresses
         }, ARRAY_FILTER_USE_BOTH);
 
         return $clean === $entry ? $value : $clean;
-    }
-
-    /**
-     * The members of a map or of a list, whether it is an array or an object
-     * that `json_encode()` writes as one; null for anything else.
-     *
-     * @return null|array<array-key, mixed>
-     */
-    private static function members(mixed $value): ?array
-    {
-        $value = self::onTheWire($value);
-
-        return match (true) {
-            is_array($value) => $value,
-            $value instanceof ArrayObject, $value instanceof ArrayIterator => $value->getArrayCopy(),
-            is_object($value) && !$value instanceof UnitEnum => get_object_vars($value),
-            default => null,
-        };
-    }
-
-    /** What an object puts on the wire in its place. */
-    private static function onTheWire(mixed $value): mixed
-    {
-        while ($value instanceof JsonSerializable) {
-            $next = $value->jsonSerialize();
-
-            if ($next === $value) {
-                break;
-            }
-
-            $value = $next;
-        }
-
-        return $value instanceof BackedEnum ? $value->value : $value;
     }
 }
