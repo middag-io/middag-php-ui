@@ -14,6 +14,7 @@ namespace Middag\Ui\Tests\Table;
 
 use InvalidArgumentException;
 use Middag\Ui\Page\PageContract;
+use Middag\Ui\Shared\Enum\ColumnVariant;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Table\CrudBuilder;
@@ -476,6 +477,40 @@ final class CrudBuilderTest extends TestCase
     }
 
     #[Test]
+    public function testTheDeleteQuestionNamesTheRow(): void
+    {
+        $crud = static fn (): CrudBuilder => CrudBuilder::for('App\Entity\Invoice');
+
+        self::assertSame(['title' => 'Delete', 'message' => 'Delete "{name}"?', 'intent' => 'danger', 'confirmLabel' => 'Delete'], self::deleteQuestion($crud()));
+        self::assertSame('Delete Invoice {id}?', self::deleteQuestion($crud()->columns(['number', 'total']))['message']);
+        self::assertSame('Delete the selected items?', self::deleteQuestion($crud()->bulkActions(['delete']), 'bulkActions')['message']);
+    }
+
+    #[Test]
+    public function testTheDeleteQuestionUsesTheIdWhenTheNameIsNotPlainText(): void
+    {
+        $crud = CrudBuilder::for('App\Entity\Invoice')->column('name', static function (array &$column): void {
+            $column['variant'] = ColumnVariant::Annotated;
+        });
+
+        self::assertSame('Delete Invoice {id}?', self::deleteQuestion($crud)['message']);
+    }
+
+    #[Test]
+    public function testTheDeleteQuestionIsAnIntentWithI18n(): void
+    {
+        $crud = static fn (): CrudBuilder => CrudBuilder::for('App\Entity\Invoice')->i18n('billing', 'verbs');
+        $delete = ['key' => 'crud_delete', 'domain' => 'verbs'];
+
+        self::assertSame(
+            ['title' => $delete, 'message' => ['key' => 'crud_delete_message', 'domain' => 'verbs', 'params' => ['name' => '{name}']], 'intent' => 'danger', 'confirmLabel' => $delete],
+            json_decode((string) json_encode(self::deleteQuestion($crud())), true),
+        );
+        self::assertSame(['name' => '{id}'], json_decode((string) json_encode(self::deleteQuestion($crud()->columns(['number']))['message']['params']), true));
+        self::assertSame('crud_delete_selected', self::deleteQuestion($crud()->bulkActions(['delete']), 'bulkActions')['message']['key']);
+    }
+
+    #[Test]
     public function testAFilterAndItsOptionsTakeTranslatableLabels(): void
     {
         $data = CrudBuilder::for('App\Entity\Invoice')->filters([
@@ -638,5 +673,13 @@ final class CrudBuilderTest extends TestCase
         $this->expectExceptionMessage('entities must be a map with string keys');
 
         CrudBuilder::for('App\Entity\Invoice')->entities($list);
+    }
+
+    /** @return array<string, mixed> */
+    private static function deleteQuestion(CrudBuilder $crud, string $list = 'rowActions'): array
+    {
+        $data = $crud->build('index')->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        return array_column($data[$list], null, 'id')['delete']['confirmation'];
     }
 }

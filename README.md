@@ -113,7 +113,9 @@ The class basename is treated as a **singular** noun. The library never
 fabricates a plural: the slug defaults to the singular, and `for(class, slug:)`
 overrides it for a plural URL. Titles resolve via `->label()` (explicit) →
 `<key>_plural` i18n convention → singular fallback; create/edit verbs are
-emitted as `crud_create`/`crud_edit` intents in a shared UI domain.
+emitted as `crud_create`/`crud_edit` intents in a shared UI domain, and so is
+the question before a delete (`crud_delete`, `crud_delete_message`,
+`crud_delete_selected`).
 
 ### Shells
 

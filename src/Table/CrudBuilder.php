@@ -609,6 +609,54 @@ class CrudBuilder implements CrudBuilderInterface
     }
 
     /**
+     * The question before a delete: it says what goes away. `$name` is the
+     * placeholder of the row's name, which the client fills; without it the
+     * question is about the selected items.
+     *
+     * With an i18n singular, the texts are intents in the verb domain:
+     * `crud_delete`, and `crud_delete_message` (with a `name` placeholder) or
+     * `crud_delete_selected`.
+     */
+    private function deleteConfirmation(?string $name = null): Confirmation
+    {
+        $singular = $this->singularLabel();
+
+        if ($singular instanceof Translatable) {
+            $delete = Translatable::of('crud_delete', $this->verbDomain);
+            $message = $name === null
+                ? Translatable::of('crud_delete_selected', $this->verbDomain)
+                : Translatable::of('crud_delete_message', $this->verbDomain, ['name' => $name]);
+
+            return new Confirmation(title: $delete, message: $message, confirmLabel: $delete, intent: ActionIntent::Danger);
+        }
+
+        $message = match ($name) {
+            null => 'Delete the selected items?',
+            '{id}' => sprintf('Delete %s {id}?', $singular),
+            default => sprintf('Delete "%s"?', $name),
+        };
+
+        return new Confirmation(title: 'Delete', message: $message, confirmLabel: 'Delete', intent: ActionIntent::Danger);
+    }
+
+    /**
+     * What names a row of the index: its `name` column when the table has one
+     * that holds plain text, otherwise its `id`.
+     *
+     * @param Column[] $columns
+     */
+    private static function rowName(array $columns): string
+    {
+        foreach ($columns as $column) {
+            if ($column->key === 'name' && in_array($column->variant, [null, ColumnVariant::Text, ColumnVariant::Link], true)) {
+                return '{name}';
+            }
+        }
+
+        return '{id}';
+    }
+
+    /**
      * Fill a PageBuilder by convention for the action, then hand it to the
      * page configurator, if any.
      *
@@ -653,6 +701,7 @@ class CrudBuilder implements CrudBuilderInterface
         $pagination = $data['pagination'] ?? Pagination::of(1, $this->perPage, 0);
 
         $builtColumns = $this->buildColumns($columns);
+        $rowName = self::rowName($builtColumns);
 
         // A search box appears when forced on, or when any column opted into search.
         $searchable = $this->searchable;
@@ -669,7 +718,7 @@ class CrudBuilder implements CrudBuilderInterface
             columns: $builtColumns,
             filters: $this->filtersList,
             rowActions: array_map(
-                fn (ActionInterface|string $a): ActionInterface => is_string($a) ? $this->buildRowAction($a) : $a,
+                fn (ActionInterface|string $a): ActionInterface => is_string($a) ? $this->buildRowAction($a, $rowName) : $a,
                 $rowActions,
             ),
             bulkActions: $this->bulkActionsList !== null
@@ -872,10 +921,10 @@ class CrudBuilder implements CrudBuilderInterface
     /**
      * Derive a typed row Action from a convention name.
      *
-     * Conventions: `delete` → DELETE request (+ confirmation); `show` → link to
+     * Conventions: `delete` → DELETE request (+ a confirmation that names the row); `show` → link to
      * the entity; anything else → link to `/{slug}/{id}/{action}`.
      */
-    private function buildRowAction(string $action): Action
+    private function buildRowAction(string $action, string $rowName): Action
     {
         $label = ucfirst($action);
 
@@ -885,7 +934,7 @@ class CrudBuilder implements CrudBuilderInterface
                 label: $label,
                 target: ActionTarget::request(sprintf('/%s/{id}', $this->slug), HttpMethod::Delete),
                 intent: ActionIntent::Danger,
-                confirmation: new Confirmation(title: 'Delete', message: 'Are you sure?', intent: ActionIntent::Danger),
+                confirmation: $this->deleteConfirmation($rowName),
                 capability: $this->capability,
             ),
             'show' => new Action(
@@ -916,7 +965,7 @@ class CrudBuilder implements CrudBuilderInterface
             target: ActionTarget::request(sprintf('/%s/bulk/%s', $this->slug, $action)),
             intent: $action === 'delete' ? ActionIntent::Danger : ActionIntent::Secondary,
             confirmation: $action === 'delete'
-                ? new Confirmation(title: 'Delete', message: 'Are you sure?', intent: ActionIntent::Danger)
+                ? $this->deleteConfirmation()
                 : null,
             capability: $this->capability,
         );

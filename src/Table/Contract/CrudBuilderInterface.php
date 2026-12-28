@@ -57,11 +57,11 @@ interface CrudBuilderInterface
 
     /**
      * The index table's filters: `select` or `date_range` definitions with a
-     * string label, string option labels and scalar option values.
+     * label, option labels and scalar option values.
      *
      * @param list<FilterDefinition> $filters
      *
-     * @throws InvalidArgumentException when a filter's type, label or options are not ones a dense_table takes
+     * @throws InvalidArgumentException when a filter's type or the value of an option is not one a dense_table takes
      */
     public function filters(array $filters): static;
 
