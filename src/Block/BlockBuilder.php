@@ -152,13 +152,12 @@ class BlockBuilder
      * `$value` is a number or a string. An empty one (`null` or `''`) is drawn
      * as a dash, {@see self::NO_VALUE}: the metric has no number yet.
      *
-     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme, $label is empty,
+     * @throws InvalidArgumentException when $href uses a javascript:, data: or vbscript: scheme,
      *                                  $value is not a finite number, a string or null, or $deltaDirection is not a DeltaDirection
      */
     public static function metricCard(string $key, mixed $value, string|Translatable $label, ?string $delta = null, ?string $icon = null, ?string $href = null, ?string $deltaDirection = null, string|Translatable|null $title = null): BlockDescriptor
     {
         UrlSchemeGuard::assertSafe($href, 'metricCard href');
-        Label::assertFilled($label, 'metricCard label');
 
         if ($value !== null && !is_string($value) && !is_int($value) && (!is_float($value) || !is_finite($value))) {
             throw new InvalidArgumentException(sprintf('The value of the metric card "%s" is a finite number, a string or null, %s given.', $key, is_float($value) ? 'a number that is not finite' : get_debug_type($value)));

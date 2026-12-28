@@ -45,7 +45,9 @@ final readonly class Label
      * Refuse a label with no text, in the objects whose label is written by
      * the author of the page. A label that may come from a record or from what
      * a customer configured (a breadcrumb, a menu entry, the field of a form)
-     * is not checked here: only the schema says that it is wrong.
+     * is not checked, here or in the schema: a client checks the whole page
+     * against the schema before it draws it, so one empty name in a record
+     * would take the page down.
      *
      * @internal
      *
@@ -63,8 +65,7 @@ final readonly class Label
      *
      * Mirrors {@see self::serialize()} exactly: a string passes through, a
      * Translatable becomes its `{key, domain, params?}` object. Authored as a
-     * shared `$def` referenced by every VO that carries a label. An empty string
-     * is not a label: an optional one is left out.
+     * shared `$def` referenced by every VO that carries a label.
      *
      * @return array<string, mixed>
      *
@@ -74,7 +75,7 @@ final readonly class Label
     {
         return [
             'oneOf' => [
-                ['type' => 'string', 'minLength' => 1],
+                ['type' => 'string'],
                 ['$ref' => '#/$defs/Translatable'],
             ],
         ];

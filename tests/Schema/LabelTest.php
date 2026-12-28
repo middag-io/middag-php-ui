@@ -18,7 +18,6 @@ use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Action\Confirmation;
 use Middag\Ui\Block\BlockBuilder;
-use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Block\ChartSeries;
 use Middag\Ui\Block\EmptyStateBlockData;
 use Middag\Ui\Block\LinkGroupItem;
@@ -26,7 +25,7 @@ use Middag\Ui\Block\LinkStatusItem;
 use Middag\Ui\Block\MetricCardBlockData;
 use Middag\Ui\Form\FormHeaderNode;
 use Middag\Ui\Form\FormStep;
-use Middag\Ui\Navigation\Breadcrumb;
+use Middag\Ui\Navigation\BreadcrumbListBuilder;
 use Middag\Ui\Navigation\NavigationNode;
 use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Page\Tab;
@@ -160,29 +159,35 @@ final class LabelTest extends TestCase
         yield 'tab' => [static fn (string $label): Tab => new Tab('overview', $label)];
 
         yield 'form step' => [static fn (string $label): FormStep => new FormStep('one', $label)];
-
-        yield 'metric' => [static fn (string $label): BlockDescriptor => BlockBuilder::metricCard('m', 3, $label)];
     }
 
+    /**
+     * The client checks the whole page against the schema and draws none of it
+     * when something is refused, so a name a customer left empty has to pass.
+     */
     #[Test]
-    public function aLabelThatMayComeFromARecordIsRefusedOnlyByTheSchema(): void
+    public function anEmptyLabelThatMayComeFromARecordDoesNotTakeThePageDown(): void
     {
-        foreach ([
-            'Breadcrumb' => new Breadcrumb(''),
-            'NavigationNode' => new NavigationNode('orders', ''),
-            'ChartSeries' => new ChartSeries('n', ''),
-            'FormHeaderNode' => new FormHeaderNode(''),
-        ] as $def => $object) {
-            self::assertInvalidAgainst($def, $object->jsonSerialize());
+        $page = PageBuilder::page('home')
+            ->subtitle('')
+            ->breadcrumbs(static fn (BreadcrumbListBuilder $list): mixed => $list->item('', '/courses/1'))
+            ->region('content', [
+                BlockBuilder::metricCard('m', 3, ''),
+                BlockBuilder::linkList('l', [['label' => '', 'href' => '/a']]),
+                BlockBuilder::chart('c', ChartType::Bar, [new ChartSeries('n', '')], 'month', [['month' => 'Jan', 'n' => 1]]),
+                BlockBuilder::detailPanel('d', [['id' => 's', 'title' => '', 'fields' => [['key' => 'a', 'label' => '', 'value' => null]]]]),
+            ])
+            ->build();
+        $payload = json_decode((string) json_encode($page), true);
+
+        self::assertValidAgainst('PageContract', $payload);
+
+        foreach (['MetricCardBlockData', 'LinkListBlockData', 'ChartBlockData', 'DetailPanelBlockData'] as $index => $def) {
+            self::assertValidAgainst($def, $payload['layout']['regions']['content'][$index]['data']);
         }
 
-        self::assertInvalidAgainst('Label', '');
-        self::assertInvalidAgainst('LinkListItem', ['label' => '', 'href' => '/a']);
-    }
-
-    #[Test]
-    public function aPageWithNoTitleIsStillValid(): void
-    {
-        self::assertValidAgainst('PageContract', json_decode((string) json_encode(PageBuilder::page('home')->region('content', [])->build()), true));
+        self::assertValidAgainst('NavigationNode', new NavigationNode('orders', ''));
+        self::assertValidAgainst('FormHeaderNode', new FormHeaderNode(''));
+        self::assertValidAgainst('FieldPropsBase', ['label' => '', 'placeholder' => '']);
     }
 }

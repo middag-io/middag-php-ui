@@ -1,13 +1,7 @@
 {
     "def": "LinkListBlockData",
     "source": "host plugin, admin area, block quick_links.link_list (reconstructed from the producer code; sample values)",
-    "expect": "divergent",
-    "divergence": [
-        "/items/0/label [minLength] Minimum string length is 1, found 0",
-        "/items/0/label [type] The data (string) must match the type: object",
-        "/items/1/label [minLength] Minimum string length is 1, found 0",
-        "/items/1/label [type] The data (string) must match the type: object"
-    ],
+    "expect": "valid",
     "data": {
         "items": [
             {
