@@ -457,15 +457,14 @@ class BlockBuilder
     /**
      * A list whose entries hold a list of their own, both read.
      *
-     * @param array<array-key, mixed> $entries
-     * @param array<string, string>   $members
-     * @param array<string, string>   $innerMembers
+     * @param array<string, string> $members
+     * @param array<string, string> $innerMembers
      *
-     * @return array<array-key, mixed>
+     * @return list<mixed>
      *
      * @throws InvalidArgumentException
      */
-    private static function readNested(array $entries, array $members, string $inner, array $innerMembers, string $field): array
+    private static function readNested(mixed $entries, array $members, string $inner, array $innerMembers, string $field): array
     {
         $entries = RequiredMembers::read($entries, $members, $field);
 
@@ -473,7 +472,7 @@ class BlockBuilder
             $entry = RecordAddresses::members($given) ?? [];
             $read = RequiredMembers::read($entry[$inner], $innerMembers, sprintf('%s[%s].%s', $field, $index, $inner));
 
-            if ($read !== RecordAddresses::members($entry[$inner])) {
+            if ($read !== $entry[$inner]) {
                 $entries[$index] = array_replace($entry, [$inner => $read]);
             }
         }

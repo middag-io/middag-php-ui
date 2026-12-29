@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use JsonSerializable;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A single step in a multi-step (wizard) form.
@@ -53,7 +54,7 @@ final readonly class FormStep implements JsonSerializable
         $payload = [
             'id' => $this->id,
             'label' => Label::serialize($this->label),
-            'fields' => $this->fields,
+            'fields' => WireLists::entries($this->fields, 'Form step fields'),
         ];
 
         if ($this->help !== null) {

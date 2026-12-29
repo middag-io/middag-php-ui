@@ -17,6 +17,7 @@ use JsonSerializable;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A single tab within a tabs container block.
@@ -50,7 +51,7 @@ final readonly class Tab implements JsonSerializable
             'label' => Label::serialize($this->label),
             'blocks' => array_map(
                 static fn (BlockDescriptorInterface $block): array => $block->jsonSerialize(),
-                $this->blocks,
+                WireLists::entries($this->blocks, 'Tab blocks'),
             ),
         ];
         if ($this->disabled !== null) {

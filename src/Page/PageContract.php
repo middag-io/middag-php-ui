@@ -20,6 +20,7 @@ use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Notification;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Top-level page contract envelope.
@@ -74,7 +75,7 @@ final readonly class PageContract implements PageContractInterface
         if ($this->notifications !== []) {
             $data['notifications'] = array_map(
                 static fn (Notification $notification): array => $notification->jsonSerialize(),
-                $this->notifications,
+                WireLists::entries($this->notifications, 'Page notifications'),
             );
         }
 

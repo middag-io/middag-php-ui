@@ -21,6 +21,7 @@ use Middag\Ui\Shared\RecordAddresses;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A typed UI block: a `type` discriminator plus its `data` payload and
@@ -106,7 +107,9 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
      *                                  `Url`, `Endpoint`), at any depth, uses a
      *                                  javascript:, data: or vbscript: scheme, unless it
      *                                  comes from a record: then the text stays and the
-     *                                  address goes ({@see RecordAddresses}); when a
+     *                                  address goes ({@see RecordAddresses}); when there
+     *                                  is something else in the place of a list of the
+     *                                  data ({@see WireLists}); when a
      *                                  server-mode `dense_table` has a key that is not
      *                                  a plain lowercase name or is a reserved host
      *                                  parameter, or a filter field that is not
@@ -126,7 +129,7 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         public bool $remember = false,
     ) {
         /** @var array<string, mixed> $data the keys are the ones that came in */
-        $data = RecordAddresses::clean($type, $data);
+        $data = RecordAddresses::clean($type, WireLists::read($type, $data, $type));
         UrlSchemeGuard::assertTree(RecordAddresses::authored($type, $data), $type . ' block data');
         UrlSchemeGuard::assertTree($meta, $type . ' block meta');
 
@@ -178,7 +181,7 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         if ($this->actions !== []) {
             $payload['actions'] = array_map(
                 static fn (ActionInterface $action): array => $action->jsonSerialize(),
-                $this->actions,
+                WireLists::entries($this->actions, 'Block actions'),
             );
         }
 

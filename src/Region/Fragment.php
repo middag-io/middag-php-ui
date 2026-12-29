@@ -17,6 +17,7 @@ use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Envelope\Contract\ContractEnvelopeInterface;
 use Middag\Ui\Shared\Enum\FragmentKind;
 use Middag\Ui\Shared\ValueObject\Notification;
+use Middag\Ui\Shared\WireLists;
 use Middag\Ui\Table\TableConfig;
 
 /**
@@ -111,7 +112,7 @@ final readonly class Fragment implements ContractEnvelopeInterface
         if ($this->notifications !== []) {
             $payload['notifications'] = array_map(
                 static fn (Notification $notification): array => $notification->jsonSerialize(),
-                $this->notifications,
+                WireLists::entries($this->notifications, 'Fragment notifications'),
             );
         }
 

@@ -17,6 +17,7 @@ use JsonSerializable;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Typed definition of a single table filter control.
@@ -56,7 +57,7 @@ final readonly class FilterDefinition implements JsonSerializable
                     'value' => $option['value'],
                     'label' => Label::serialize($option['label']),
                 ],
-                $this->options,
+                WireLists::entries($this->options, sprintf('Filter "%s" options', $this->key), named: false),
             );
         }
 

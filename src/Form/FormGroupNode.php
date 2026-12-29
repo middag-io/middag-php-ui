@@ -15,6 +15,7 @@ namespace Middag\Ui\Form;
 use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Schema\EnumPolicy;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A horizontal group laying its child nodes out in 1 or 2 columns.
@@ -56,7 +57,7 @@ final readonly class FormGroupNode implements FormSchemaNodeInterface
 
         $payload['children'] = array_map(
             static fn (FormSchemaNodeInterface $child): array => $child->jsonSerialize(),
-            $this->children,
+            WireLists::entries($this->children, 'Form group children'),
         );
 
         return $payload;

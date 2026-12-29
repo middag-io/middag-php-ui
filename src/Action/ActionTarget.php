@@ -22,6 +22,7 @@ use Middag\Ui\Shared\Enum\Size;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Where an {@see Action} goes when activated, discriminated by `kind`.
@@ -212,7 +213,7 @@ final readonly class ActionTarget implements JsonSerializable
                 $this->submitMethod instanceof HttpMethod ? ['submitMethod' => $this->submitMethod->value] : [],
             ),
             ActionTargetKind::Modal => array_merge(
-                ['kind' => 'modal', 'blocks' => $this->blocks],
+                ['kind' => 'modal', 'blocks' => WireLists::entries($this->blocks, 'Modal blocks')],
                 $this->title !== null ? ['title' => Label::serializeNullable($this->title)] : [],
                 $this->size instanceof Size ? ['size' => $this->size->value] : [],
             ),

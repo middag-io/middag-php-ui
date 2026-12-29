@@ -17,6 +17,7 @@ use Middag\Ui\Navigation\Contract\BreadcrumbInterface;
 use Middag\Ui\Page\Contract\PageMetaInterface;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Page identity: key, title, subtitle, breadcrumbs, and page-level actions.
@@ -58,14 +59,14 @@ readonly class PageMeta implements PageMetaInterface
         if ($this->breadcrumbs !== []) {
             $payload['breadcrumbs'] = array_map(
                 static fn (BreadcrumbInterface $breadcrumb): array => $breadcrumb->jsonSerialize(),
-                $this->breadcrumbs,
+                WireLists::entries($this->breadcrumbs, 'Page breadcrumbs'),
             );
         }
 
         if ($this->actions !== []) {
             $payload['actions'] = array_map(
                 static fn (ActionInterface $action): array => $action->jsonSerialize(),
-                $this->actions,
+                WireLists::entries($this->actions, 'Page actions'),
             );
         }
 

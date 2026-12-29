@@ -188,6 +188,39 @@ final class CrudBuilderTest extends TestCase
         self::assertSame(['column' => 'created_at', 'direction' => 'desc'], $data['sort']);
     }
 
+    /** @param array{column: mixed, direction: string} $asked */
+    #[Test]
+    #[DataProvider('askedSorts')]
+    public function theActiveSortIsOneThatTheTableDeclares(array $asked, string $column, string $direction): void
+    {
+        $data = CrudBuilder::for('App\Entity\Invoice')
+            ->columns(['name', 'amount', 'total', 'notes'])
+            ->column('amount', static function (array &$column): void { $column['sortable'] = true; })
+            ->sort('due_date', 'asc')
+            ->build('index', ['sort' => $asked])
+            ->layout->regions['content'][0]->jsonSerialize()['data'];
+
+        self::assertSame(['column' => $column, 'direction' => $direction], $data['sort']);
+    }
+
+    /** @return iterable<string, array{array{column: mixed, direction: string}, string, string}> */
+    public static function askedSorts(): iterable
+    {
+        yield 'a column that sorts by convention' => [['column' => 'name', 'direction' => 'desc'], 'name', 'desc'];
+
+        yield 'a column declared as sortable' => [['column' => 'amount', 'direction' => 'desc'], 'amount', 'desc'];
+
+        yield 'the default, which is not a column, the other way' => [['column' => 'due_date', 'direction' => 'desc'], 'due_date', 'desc'];
+
+        yield 'a column that does not sort' => [['column' => 'notes', 'direction' => 'desc'], 'due_date', 'asc'];
+
+        yield 'a column that is not of the table' => [['column' => 'password_hash', 'direction' => 'desc'], 'due_date', 'asc'];
+
+        yield 'a name that sorts by convention and is not of the table' => [['column' => 'status', 'direction' => 'desc'], 'due_date', 'asc'];
+
+        yield 'not a text' => [['column' => ['name'], 'direction' => 'desc'], 'due_date', 'asc'];
+    }
+
     #[Test]
     public function testBuildCreate(): void
     {

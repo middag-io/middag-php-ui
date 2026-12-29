@@ -27,13 +27,25 @@ use Middag\Ui\Shared\Enum\ConditionOperator;
  * inline: `ConditionOperator` has no `$def` in the published schema.
  *
  * `value` is always a string or a list of strings on the wire, so a server
- * value of another type is sent as a string. Its meaning depends on the
- * operator:
+ * value of another type is sent as a string: a number as it is written, `true` as
+ * `"true"`, `false` as `"false"` and `null` as `""`. The server and the client read
+ * a condition by the same rules. The value of the field is the one the screen
+ * keeps, before any conversion: a text as it was typed, with the spaces around
+ * it; an empty text for a text that is empty; no entries for an empty list;
+ * `false` for a box that is not marked; and nothing (`null`) for an empty number.
+ * A field that holds a list is one text for `equals`, `not_equals`, `in` and
+ * `not_in`: its entries joined by commas. With `a` and `b` marked it is `a,b`, so
+ * `in` with `["a"]` does not hold: these operators do not say whether one entry is
+ * marked. `empty` says whether none is.
+ * What `value` means depends on the operator:
  *
- * - `equals`, `not_equals`: the string the field value is compared with.
- * - `in`, `not_in`: the list of strings the field value is looked up in.
- * - `gt`, `gte`, `lt`, `lte`: a numeric string (`"5"`, `"2.5"`); the client
- *   compares both sides as numbers.
+ * - `equals`, `not_equals`: the string the field value is compared with, as text.
+ *   A box is `"true"` or `"false"`, never `"1"`. `""` is the same as an empty
+ *   text, and not as an empty number, which is what `empty` is for.
+ * - `in`, `not_in`: the list of strings the field value is looked up in, as text.
+ * - `gt`, `gte`, `lt`, `lte`: a numeric string (`"5"`, `"2.5"`); both sides are
+ *   compared as numbers. When one of them is not a number, such as a date or an
+ *   empty field, the condition does not hold.
  * - `truthy`, `falsy`, `exists`, `empty`: no operand; the client ignores
  *   `value`, and the server sends `""` because the key is required. As on
  *   the PHP server, a field value is falsy when PHP casts it to `false`

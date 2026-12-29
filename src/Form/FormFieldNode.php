@@ -16,7 +16,10 @@ use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\FormComponent;
+use Middag\Ui\Shared\RecordAddresses;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\Label;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A single field node in a form schema tree, discriminated by `component`.
@@ -35,21 +38,30 @@ use Middag\Ui\Shared\UrlSchemeGuard;
  */
 final readonly class FormFieldNode implements FormSchemaNodeInterface
 {
+    /** @var array<string, mixed> */
+    public array $props;
+
     /**
      * @param array<string, mixed> $props
      *
      * @throws InvalidArgumentException when a URL field of `$props` (such as `autocompleteHref`)
      *                                  uses a javascript:, data: or vbscript: scheme, or when
      *                                  the `min`, `max` or `step` hint of a `date` or `datetime`
-     *                                  field is not in the format of the component (see {@see DateHintGuard})
+     *                                  field is not in the format of the component (see {@see DateHintGuard}),
+     *                                  or when there is something else in the place of a list (such as
+     *                                  `options`), or the label is not a text or a translation, or is missing or
+     *                                  empty. `hidden` and `static` may go without one, and send an empty text
      */
     public function __construct(
         public string $key,
         public FormComponent $component,
-        public array $props = [],
+        array $props = [],
     ) {
+        /** @var array<string, mixed> $props the keys are the ones that came in */
+        $props = WireLists::read('@field', $props, sprintf('Form field "%s"', $key));
         UrlSchemeGuard::assertTree($props, 'FormFieldNode props');
         DateHintGuard::assert($component, $props, $key);
+        $this->props = self::withLabel($component, $props, $key);
     }
 
     /** @return array<string, mixed> */
@@ -59,8 +71,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
             'kind' => 'field',
             'key' => $this->key,
             'component' => $this->component->value,
-            // Cast so an empty props bag serializes to a JSON object `{}`, never
-            // an array `[]` — the renderer always reads props as an object.
+            // The renderer always reads props as an object.
             'props' => (object) $this->props,
         ];
     }
@@ -200,6 +211,44 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 ),
             ],
         ];
+    }
+
+    /**
+     * The props with the label that the schema asks of every field.
+     *
+     * A field that a person fills in has a name on the screen, and a program that
+     * reads the screen aloud says it. `hidden` is not drawn, and `static` is a
+     * text: with no label, they send an empty one.
+     *
+     * @param array<string, mixed> $props
+     *
+     * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function withLabel(FormComponent $component, array $props, string $key): array
+    {
+        $given = $props['label'] ?? '';
+        $label = RecordAddresses::onTheWire($given);
+
+        // A Translatable is already the object it is on the wire.
+        if (!is_string($label) && !is_array($label)) {
+            throw new InvalidArgumentException(sprintf('Form field "%s" label is a text or a Translatable, %s given.', $key, get_debug_type($given)));
+        }
+
+        if (is_array($label) && (!is_string($label['key'] ?? null) || trim($label['key']) === '' || !is_string($label['domain'] ?? null) || array_diff_key($label, ['key' => 1, 'domain' => 1, 'params' => 1]) !== [])) {
+            throw new InvalidArgumentException(sprintf('Form field "%s" label is a translation with a "key" that is not empty, a "domain" and, when it needs them, "params", and nothing else.', $key));
+        }
+
+        if ($component === FormComponent::Hidden || $component === FormComponent::Static) {
+            return array_replace($props, ['label' => $given]);
+        }
+
+        if (is_string($label)) {
+            Label::assertFilled($label, sprintf('Form field "%s" label', $key));
+        }
+
+        return $props;
     }
 
     /**

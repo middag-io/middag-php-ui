@@ -188,8 +188,8 @@ final class BlockDataUrlGuardTest extends TestCase
                 : $region()->formPanel('f', '/save', 'POST', [], [], null, ['meta' => ['cancelHref' => $url]])];
 
             yield $via . ' formPanel field autocompleteHref' => [static fn (string $url): mixed => $via === 'BlockBuilder'
-                ? BlockBuilder::formPanel('f', '/save', 'POST', [new FormFieldNode('o', FormComponent::EntityPicker, ['autocompleteHref' => $url])])
-                : $region()->formPanel('f', '/save', 'POST', [new FormFieldNode('o', FormComponent::EntityPicker, ['autocompleteHref' => $url])])];
+                ? BlockBuilder::formPanel('f', '/save', 'POST', [new FormFieldNode('o', FormComponent::EntityPicker, ['label' => 'Owner', 'autocompleteHref' => $url])])
+                : $region()->formPanel('f', '/save', 'POST', [new FormFieldNode('o', FormComponent::EntityPicker, ['label' => 'Owner', 'autocompleteHref' => $url])])];
         }
 
         yield 'RegionBuilder block lottieUrl' => [static fn (string $url): mixed => (new RegionBuilder())->block('empty_state', 'e', ['lottieUrl' => $url])];
@@ -214,7 +214,7 @@ final class BlockDataUrlGuardTest extends TestCase
 
         yield 'EditablePanelDescriptor submitEndpoint' => [static fn (string $url): mixed => new EditablePanelDescriptor('/e', $url)];
 
-        yield 'FormFieldNode autocompleteHref' => [static fn (string $url): mixed => new FormFieldNode('o', FormComponent::EntityPicker, ['autocompleteHref' => $url])];
+        yield 'FormFieldNode autocompleteHref' => [static fn (string $url): mixed => new FormFieldNode('o', FormComponent::EntityPicker, ['label' => 'Owner', 'autocompleteHref' => $url])];
 
         yield 'PageBuilder inspector endpoint' => [static fn (string $url): mixed => PageBuilder::page('p')->inspector($url)];
 
@@ -428,7 +428,7 @@ final class BlockDataUrlGuardTest extends TestCase
 
         yield 'rows in the meta' => [static fn (): mixed => new BlockDescriptor('custom', 'x', [], meta: ['rows' => $bad])];
 
-        yield 'rows in the props of a field' => [static fn (): mixed => new FormFieldNode('a', FormComponent::Text, ['rows' => $bad])];
+        yield 'rows in the props of a field' => [static fn (): mixed => new FormFieldNode('a', FormComponent::Text, ['label' => 'A', 'rows' => $bad])];
 
         yield 'rows of a custom block' => [static fn (): mixed => new BlockDescriptor('custom', 'x', ['t' => (object) ['rows' => $bad]])];
 

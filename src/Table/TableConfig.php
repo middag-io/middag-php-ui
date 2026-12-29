@@ -14,6 +14,7 @@ namespace Middag\Ui\Table;
 
 use JsonSerializable;
 use Middag\Ui\Action\Contract\ActionInterface;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Table configuration DTO.
@@ -49,28 +50,28 @@ final readonly class TableConfig implements JsonSerializable
         $payload = [
             'columns' => array_map(
                 static fn (Column $column): array => $column->jsonSerialize(),
-                $this->columns,
+                WireLists::entries($this->columns, 'Table columns'),
             ),
         ];
 
         if ($this->filters !== []) {
             $payload['filters'] = array_map(
                 static fn (FilterDefinition $filter): array => $filter->jsonSerialize(),
-                $this->filters,
+                WireLists::entries($this->filters, 'Table filters'),
             );
         }
 
         if ($this->rowActions !== []) {
             $payload['rowActions'] = array_map(
                 static fn (ActionInterface $action): array => $action->jsonSerialize(),
-                $this->rowActions,
+                WireLists::entries($this->rowActions, 'Table row actions'),
             );
         }
 
         if ($this->bulkActions !== []) {
             $payload['bulkActions'] = array_map(
                 static fn (ActionInterface $action): array => $action->jsonSerialize(),
-                $this->bulkActions,
+                WireLists::entries($this->bulkActions, 'Table bulk actions'),
             );
         }
 

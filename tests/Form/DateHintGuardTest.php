@@ -157,9 +157,9 @@ final class DateHintGuardTest extends TestCase
     public function testOtherComponentsAreUntouched(): void
     {
         // The guard only reads date|datetime: a text field may carry any min/max/step it likes.
-        $text = new FormFieldNode('code', FormComponent::Text, ['min' => 'anything', 'step' => 0]);
-        $time = new FormFieldNode('at', FormComponent::Time, ['min' => '25:99']);
-        $int = new FormFieldNode('age', FormComponent::Int, ['min' => 18, 'max' => 3, 'step' => 0]);
+        $text = new FormFieldNode('code', FormComponent::Text, ['label' => 'Code', 'min' => 'anything', 'step' => 0]);
+        $time = new FormFieldNode('at', FormComponent::Time, ['label' => 'At', 'min' => '25:99']);
+        $int = new FormFieldNode('age', FormComponent::Int, ['label' => 'Age', 'min' => 18, 'max' => 3, 'step' => 0]);
 
         self::assertSame('anything', $text->props['min']);
         self::assertSame('25:99', $time->props['min']);

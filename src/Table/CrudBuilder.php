@@ -427,7 +427,8 @@ class CrudBuilder implements CrudBuilderInterface
      * Build PageContract for the given CRUD action.
      *
      * The accepted `$data` keys depend on `$action` (extra keys are ignored):
-     *   - index:        `rows` (list<array>), `pagination` (Pagination|array), `sort`, and
+     *   - index:        `rows` (list<array>), `pagination` (Pagination|array), `sort`: the order in use,
+     *                   which has to be a sortable column or the default of {@see sort()}, or the default goes; and
      *                   `filters`: the applied filter values the caller read from the table's block key
      *   - create:       `schema`, `values`, `errors` (all array)
      *   - edit:         `id` (int|string), `schema`, `values`, `errors` (array)
@@ -750,7 +751,7 @@ class CrudBuilder implements CrudBuilderInterface
             [
                 'rows' => $data['rows'] ?? [],
                 'pagination' => $pagination instanceof Pagination ? $pagination->jsonSerialize() : $pagination,
-                'sort' => $this->currentSort($data['sort'] ?? null),
+                'sort' => $this->currentSort($data['sort'] ?? null, $builtColumns),
             ],
             $this->rowHref !== null ? ['rowHref' => $this->rowHref] : [],
         );
@@ -778,18 +779,29 @@ class CrudBuilder implements CrudBuilderInterface
     }
 
     /**
-     * The sort the table renders as active: the request's sort when it names a
-     * column and a valid direction, otherwise the default set by sort().
+     * The sort the table renders as active: the request's sort when it names an
+     * order of the table and a valid direction, otherwise the default set by
+     * sort(). The orders of the table are its sortable columns and the default.
+     *
+     * @param Column[] $columns
      *
      * @return array{column: string, direction: string}
      */
-    private function currentSort(mixed $sort): array
+    private function currentSort(mixed $sort, array $columns): array
     {
         if (is_array($sort)) {
             $column = $sort['column'] ?? null;
             $direction = $sort['direction'] ?? null;
 
-            if (is_string($column) && $column !== '' && in_array($direction, ['asc', 'desc'], true)) {
+            $orders = [$this->sortColumn];
+
+            foreach ($columns as $declared) {
+                if ($declared->sortable) {
+                    $orders[] = $declared->key;
+                }
+            }
+
+            if (is_string($column) && in_array($column, $orders, true) && in_array($direction, ['asc', 'desc'], true)) {
                 return ['column' => $column, 'direction' => $direction];
             }
         }
