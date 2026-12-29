@@ -17,6 +17,8 @@ use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Schema\EnumPolicy;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\UrlSchemeGuard;
+use Middag\Ui\Shared\ValueObject\Label;
+use Middag\Ui\Shared\ValueObject\Translatable;
 
 /**
  * A single field node in a form schema tree, discriminated by `component`.
@@ -41,7 +43,9 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
      * @throws InvalidArgumentException when a URL field of `$props` (such as `autocompleteHref`)
      *                                  uses a javascript:, data: or vbscript: scheme, or when
      *                                  the `min`, `max` or `step` hint of a `date` or `datetime`
-     *                                  field is not in the format of the component (see {@see DateHintGuard})
+     *                                  field is not in the format of the component (see {@see DateHintGuard}),
+     *                                  or when a field that a person reads or fills in has no label, or an
+     *                                  empty one; `hidden` and `static` take an empty one
      */
     public function __construct(
         public string $key,
@@ -50,6 +54,7 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
     ) {
         UrlSchemeGuard::assertTree($props, 'FormFieldNode props');
         DateHintGuard::assert($component, $props, $key);
+        self::assertLabel($component, $props, $key);
     }
 
     /** @return array<string, mixed> */
@@ -200,6 +205,27 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 ),
             ],
         ];
+    }
+
+    /**
+     * A field that a person fills in has a name on the screen, and a program that
+     * reads the screen aloud says it. `hidden` is not drawn, and `static` is a text.
+     *
+     * @param array<string, mixed> $props
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function assertLabel(FormComponent $component, array $props, string $key): void
+    {
+        if ($component === FormComponent::Hidden || $component === FormComponent::Static) {
+            return;
+        }
+
+        $label = $props['label'] ?? '';
+
+        if (is_string($label) || $label instanceof Translatable) {
+            Label::assertFilled($label, sprintf('Form field "%s" label', $key));
+        }
     }
 
     /**

@@ -88,7 +88,7 @@ final class UrlKeyProbes
             'EmptyStateBlockData.lottieUrl' => static fn (string $url): BlockDescriptor => new BlockDescriptor('empty_state', 'k', ['lottieUrl' => $url]),
             'EmptyStateDef.cta.href' => static fn (string $url): BlockDescriptor => BlockBuilder::cardGrid('k', [], [], null, ['emptyState' => ['cta' => ['label' => 'Go', 'href' => $url]]]),
             'FileValue.url' => static fn (string $url): FileValue => new FileValue($url),
-            'FormFieldNode.props.autocompleteHref' => static fn (string $url): FormFieldNode => new FormFieldNode('owner', FormComponent::EntityPicker, ['autocompleteHref' => $url]),
+            'FormFieldNode.props.autocompleteHref' => static fn (string $url): FormFieldNode => new FormFieldNode('owner', FormComponent::EntityPicker, ['label' => 'Owner', 'autocompleteHref' => $url]),
             'FormPanelBlockData.meta.cancelHref' => static fn (string $url): BlockDescriptor => BlockBuilder::formPanel('k', '/save', 'POST', [], [], null, ['meta' => ['validation' => 'both', 'cancelHref' => $url]]),
             'Identity.avatarUrl' => static fn (string $url): Identity => new Identity('1', 'Ana', null, $url),
             'InspectorDescriptor.endpoint' => static fn (string $url): InspectorDescriptor => new InspectorDescriptor($url),

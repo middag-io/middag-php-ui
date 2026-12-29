@@ -12,11 +12,14 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Form;
 
+use InvalidArgumentException;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Shared\Enum\FormComponent;
+use Middag\Ui\Shared\ValueObject\Translatable;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -123,11 +126,52 @@ final class FormFieldNodeTest extends TestCase
     #[Test]
     public function testEmptyPropsSerializeToJsonObject(): void
     {
-        $payload = (new FormFieldNode('x', FormComponent::Text))->jsonSerialize();
+        $payload = (new FormFieldNode('x', FormComponent::Hidden))->jsonSerialize();
 
         // An empty props bag must encode as `{}`, never `[]` — the renderer
         // always reads props as an object.
         self::assertSame('{}', json_encode($payload['props']));
+    }
+
+    /** @param array<string, mixed> $props */
+    #[Test]
+    #[DataProvider('propsWithNoLabel')]
+    public function aFieldWithNoLabelIsRefusedByItsKey(array $props): void
+    {
+        foreach (FormComponent::cases() as $component) {
+            if ($component === FormComponent::Hidden || $component === FormComponent::Static) {
+                self::assertSame($props, (new FormFieldNode('tax_id', $component, $props))->props);
+
+                continue;
+            }
+
+            try {
+                new FormFieldNode('tax_id', $component, $props);
+                self::fail(sprintf('A field "%s" with no label was accepted.', $component->value));
+            } catch (InvalidArgumentException $exception) {
+                self::assertStringStartsWith('Form field "tax_id" label is empty.', $exception->getMessage());
+            }
+        }
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function propsWithNoLabel(): iterable
+    {
+        yield 'no label' => [[]];
+
+        yield 'null' => [['label' => null]];
+
+        yield 'empty' => [['label' => '']];
+
+        yield 'blank' => [['label' => " \n"]];
+    }
+
+    #[Test]
+    public function aFieldTakesATranslationAsItsLabel(): void
+    {
+        $label = new Translatable('tax_id', 'orders');
+
+        self::assertSame($label, (new FormFieldNode('tax_id', FormComponent::Text, ['label' => $label]))->props['label']);
     }
 
     #[Test]

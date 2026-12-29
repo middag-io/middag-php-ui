@@ -44,7 +44,7 @@ final readonly class Label
     /**
      * Refuse a label with no text, in the objects whose label is written by
      * the author of the page. A label that may come from a record or from what
-     * a customer configured (a breadcrumb, a menu entry, the field of a form)
+     * a customer configured (a breadcrumb, a menu entry, a section of a form)
      * is not checked, here or in the schema: a client checks the whole page
      * against the schema before it draws it, so one empty name in a record
      * would take the page down.
