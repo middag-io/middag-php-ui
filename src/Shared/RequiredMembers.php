@@ -14,6 +14,7 @@ namespace Middag\Ui\Shared;
 
 use InvalidArgumentException;
 use Middag\Ui\Shared\Enum\Tone;
+use Traversable;
 
 /**
  * Reads the entries of a list when the block is built, and refuses the one that
@@ -121,6 +122,7 @@ final class RequiredMembers
             'number' => is_int($value) || is_float($value),
             'value' => $value === null || is_scalar($value),
             'address' => $value === null || is_string($value),
+            'list' => is_array($value) || $value instanceof Traversable,
             default => RecordAddresses::members($value) !== null,
         };
     }

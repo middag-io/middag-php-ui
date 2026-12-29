@@ -12,9 +12,14 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Block;
 
+use ArrayIterator;
 use ArrayObject;
 use Closure;
+use Countable;
+use Generator;
 use InvalidArgumentException;
+use IteratorAggregate;
+use JsonSerializable;
 use Middag\Ui\Action\Action;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockBuilder;
@@ -37,6 +42,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use Traversable;
 
 /**
  * What a builder writes passes the schema: a value that cannot be drawn is
@@ -182,8 +188,6 @@ final class BuilderSchemaTest extends TestCase
             yield 'a field with no ' . $name => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [$without($field, $name)]]]), 'detailPanel sections[0].fields[0] needs "' . $name . '"'];
         }
 
-        yield 'sections that are not a list' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [], ['sections' => 'all']), 'detailPanel sections: a list is needed, string given'];
-
         yield 'a field with a list as value' => [static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => [['value' => [1]] + $field]]]), 'needs "value", a text, a number, a boolean or null: array given'];
 
         foreach (array_keys($item) as $name) {
@@ -261,19 +265,104 @@ final class BuilderSchemaTest extends TestCase
     }
 
     /**
-     * As a collection gives them, with the keys of a filter in the middle.
+     * The lists of a panel and of a timeline, the outer and the inner one, as a
+     * collection gives them: with the keys of a filter in the middle.
+     *
+     * @param Closure(array<array-key, mixed>): iterable<mixed> $as
      */
     #[Test]
-    public function sectionsMayComeAsAnObjectAndLeaveAsAList(): void
+    #[DataProvider('waysToGiveAList')]
+    public function aListLeavesAsAListHoweverItComes(Closure $as): void
     {
-        $section = ['id' => 'a', 'title' => 'A', 'fields' => new ArrayObject([['key' => 'k', 'label' => 'K', 'value' => 1]])];
+        $field = ['key' => 'k', 'label' => 'K', 'value' => 1];
+        $entry = ['id' => '1', 'actor' => 'Ada', 'action' => 'left', 'icon' => 'x', 'tone' => 'info', 'timestamp' => 1];
 
-        foreach ([new ArrayObject([3 => $section]), (object) ['first' => $section], [3 => $section]] as $sections) {
-            $data = json_decode((string) json_encode(BlockBuilder::detailPanel('d', [], ['sections' => $sections])->data), true);
+        $panel = BlockBuilder::detailPanel('d', [], ['sections' => $as([3 => ['id' => 'a', 'title' => 'A', 'fields' => $as([5 => $field])]])]);
+        $timeline = BlockBuilder::activityTimeline('a', [3 => ['label' => 'Today', 'entries' => $as([5 => $entry])]]);
 
-            self::assertValidAgainst('DetailPanelBlockData', $data);
-            self::assertSame(1, $data['sections'][0]['fields'][0]['value']);
+        // The helper reads the JSON as the client does: an object stays an object.
+        self::assertValidAgainst('BlockDescriptor', $panel);
+        self::assertValidAgainst('DetailPanelBlockData', $panel->data);
+        self::assertValidAgainst('ActivityTimelineBlockData', $timeline->data);
+        self::assertSame([['id' => 'a', 'title' => 'A', 'fields' => [$field]]], $panel->data['sections']);
+        self::assertSame([['label' => 'Today', 'entries' => [$entry]]], $timeline->data['groups']);
+    }
+
+    /** @return iterable<string, array{Closure(array<array-key, mixed>): iterable<mixed>}> */
+    public static function waysToGiveAList(): iterable
+    {
+        yield 'an array with loose keys' => [static fn (array $list): array => $list];
+
+        yield 'an ArrayObject' => [static fn (array $list): ArrayObject => new ArrayObject($list)];
+
+        yield 'a collection that keeps its items to itself' => [static fn (array $list): IteratorAggregate => new class($list) implements IteratorAggregate {
+            /** @param array<array-key, mixed> $items */
+            public function __construct(private readonly array $items) {}
+
+            public function getIterator(): Traversable
+            {
+                return new ArrayIterator($this->items);
+            }
+        }];
+
+        yield 'a generator' => [static fn (array $list): Generator => (static fn (): Generator => yield from $list)()];
+    }
+
+    #[Test]
+    public function aListMayComeAsWhatItIsOnTheWire(): void
+    {
+        $sections = new class implements JsonSerializable {
+            /** @return array<int, array<string, mixed>> */
+            public function jsonSerialize(): array
+            {
+                return [3 => ['id' => 'a', 'title' => 'A', 'fields' => []]];
+            }
+        };
+
+        self::assertSame([['id' => 'a', 'title' => 'A', 'fields' => []]], BlockBuilder::detailPanel('d', [], ['sections' => $sections])->data['sections']);
+    }
+
+    /** What does not give its entries lost them, and the page said nothing. */
+    #[Test]
+    #[DataProvider('whatIsNotAList')]
+    public function whatDoesNotGiveItsEntriesIsRefusedByItsPlace(mixed $value, string $given): void
+    {
+        $places = [
+            'detailPanel sections: a list is needed, ' => static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [], ['sections' => $value]),
+            'detailPanel sections[0] needs "fields", a list: ' => static fn (): BlockDescriptor => BlockBuilder::detailPanel('d', [['id' => 'a', 'title' => 'A', 'fields' => $value]]),
+            'activityTimeline groups[0] needs "entries", a list: ' => static fn (): BlockDescriptor => BlockBuilder::activityTimeline('a', [['label' => 'Today', 'entries' => $value]]),
+        ];
+
+        foreach ($places as $place => $build) {
+            try {
+                $build();
+                self::fail($place . $given . ' was accepted.');
+            } catch (InvalidArgumentException $exception) {
+                self::assertSame($place . $given . ' given.', $exception->getMessage());
+            }
         }
+    }
+
+    /** @return iterable<string, array{mixed, string}> */
+    public static function whatIsNotAList(): iterable
+    {
+        yield 'a text' => ['all', 'string'];
+
+        yield 'null' => [null, 'null'];
+
+        yield 'a closure' => [static fn (): array => [], 'Closure'];
+
+        yield 'an object with members' => [(object) ['first' => 1], 'stdClass'];
+
+        yield 'an object that keeps its items to itself' => [new class([1]) implements Countable {
+            /** @param list<int> $items */
+            public function __construct(private readonly array $items) {}
+
+            public function count(): int
+            {
+                return count($this->items);
+            }
+        }, 'Countable@anonymous'];
     }
 
     /**
