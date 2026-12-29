@@ -60,7 +60,13 @@ final readonly class FormErrors implements JsonSerializable
      */
     public function jsonSerialize(): stdClass
     {
-        return (object) array_map($this->normalize(...), $this->errors);
+        $errors = [];
+
+        foreach ($this->errors as $name => $value) {
+            $errors[$name] = $this->normalize($value, sprintf('Form errors "%s"', $name));
+        }
+
+        return (object) $errors;
     }
 
     /**
@@ -77,32 +83,32 @@ final readonly class FormErrors implements JsonSerializable
         ];
     }
 
-    private function normalize(mixed $value): mixed
+    private function normalize(mixed $value, string $field): mixed
     {
         // A structured message has names; a list has numbers, in order or not.
         if (is_array($value) && array_filter(array_keys($value), is_string(...)) === []) {
-            return array_map($this->normalizeMessage(...), WireLists::entries($value, 'Form errors'));
+            return array_map(fn (mixed $message): mixed => $this->normalizeMessage($message, $field), WireLists::entries($value, $field));
         }
 
-        return $this->normalizeMessage($value);
+        return $this->normalizeMessage($value, $field);
     }
 
     /** One message: a string passes through; a structured message is rebuilt as a FieldMessage. */
-    private function normalizeMessage(mixed $value): mixed
+    private function normalizeMessage(mixed $value, string $field): mixed
     {
         if ($value instanceof FieldMessage) {
             return $value->jsonSerialize();
         }
 
         if (is_array($value)) {
-            return $this->fieldMessageFromArray($value)->jsonSerialize();
+            return $this->fieldMessageFromArray($value, $field)->jsonSerialize();
         }
 
         return $value;
     }
 
     /** @param array<array-key, mixed> $value */
-    private function fieldMessageFromArray(array $value): FieldMessage
+    private function fieldMessageFromArray(array $value, string $field): FieldMessage
     {
         $message = $value['message'] ?? null;
         $key = $value['key'] ?? null;
@@ -110,7 +116,7 @@ final readonly class FormErrors implements JsonSerializable
         $params = $value['params'] ?? [];
 
         if (!is_string($message) || !is_string($key) || !is_string($domain) || !is_array($params)) {
-            throw new InvalidArgumentException('A structured field message needs string message, key and domain, and array params.');
+            throw new InvalidArgumentException($field . ': a structured field message needs string message, key and domain, and array params.');
         }
 
         return new FieldMessage($message, $key, $domain, $params);

@@ -57,7 +57,7 @@ final readonly class FilterDefinition implements JsonSerializable
                     'value' => $option['value'],
                     'label' => Label::serialize($option['label']),
                 ],
-                WireLists::entries($this->options, 'Filter options'),
+                WireLists::entries($this->options, sprintf('Filter "%s" options', $this->key), named: false),
             );
         }
 

@@ -38,15 +38,17 @@ final class WireLists
      * - `a.b` is the member `b` of `a`, and `a.*` is each member of `a`.
      * - `a[]` is a list whose entries are read too: `a[].b` is the `b` of each one,
      *   and `a[]@action` reads each one as an action.
-     * - `a?` may be one entry alone, with no list: a text, or a message of a form.
+     * - `a!` is a list that takes no text as a key: there, a text says something that
+     *   the list would lose, such as the value of an option. `a?` is the same, or one
+     *   text alone, and `a^` is the same, or one text or message of a form alone.
      *
      * `tests/Shared/WireListsTest.php` takes the lists from the schema, and fails
      * when one is not here.
      */
     private const array LISTS = [
         // The data of a block, by its type.
-        'dense_table' => ['columns', 'rows', 'rowActions[]@action', 'bulkActions[]@action', 'saveViewAction@action', 'filters.available[].options', 'filters.applied.*?'],
-        'form_panel' => ['schema[]@node', 'errors.*?', 'steps[].fields'],
+        'dense_table' => ['columns', 'rows', 'rowActions[]@action', 'bulkActions[]@action', 'saveViewAction@action', 'filters.available[].options!', 'filters.applied.*?'],
+        'form_panel' => ['schema[]@node', 'errors.*^', 'steps[].fields'],
         'status_strip' => ['items'],
         'detail_panel' => ['sections[].fields', 'sections[].actions[]@action'],
         'activity_timeline' => ['groups[].entries'],
@@ -57,9 +59,10 @@ final class WireLists
         'action_grid' => ['items[]@action'],
         // What the data may carry. No type of block starts with an `@`.
         '@block' => ['actions[]@action'],
-        '@action' => ['target.blocks[]@block', 'visibleWhen.value?', 'disabledWhen.value?', 'loadingWhen.value?'],
+        '@action' => ['target.blocks[]@block', 'visibleWhen@condition', 'disabledWhen@condition', 'loadingWhen@condition'],
         '@node' => ['children[]@node', 'props@field'],
-        '@field' => ['options', 'units', 'visibleWhen.value?', 'hiddenWhen.value?', 'disabledWhen.value?', 'requiredWhen.value?'],
+        '@field' => ['options!', 'units', 'visibleWhen@condition', 'hiddenWhen@condition', 'disabledWhen@condition', 'requiredWhen@condition'],
+        '@condition' => ['value?'],
     ];
 
     private function __construct() {}
@@ -86,13 +89,16 @@ final class WireLists
      * @template TEntry
      *
      * @param iterable<TEntry>|mixed $value
+     * @param bool                   $named  whether a text may be a key, as in a collection by id; it leaves with the key
+     * @param string                 $needed what the message says that goes there
      *
      * @return ($value is iterable<TEntry> ? list<TEntry> : list<mixed>)
      *
      * @throws InvalidArgumentException when the value does not give its entries, which the page would lose with no notice,
-     *                                  or when one is an unsafe address under a key named like one
+     *                                  when a text is a key and may not be, or when an entry is an unsafe address
+     *                                  under a key named like one
      */
-    public static function entries(mixed $value, string $field, string $needed = 'a list'): array
+    public static function entries(mixed $value, string $field, bool $named = true, string $needed = 'a list'): array
     {
         $entries = RecordAddresses::onTheWire($value);
 
@@ -103,6 +109,10 @@ final class WireLists
         $list = [];
 
         foreach ($entries as $key => $entry) {
+            if (!$named && is_string($key)) {
+                throw new InvalidArgumentException(sprintf('%s: %s is needed, not a map with the key "%s".', $field, $needed, $key));
+            }
+
             // The key leaves here, and it is what says that a text is an address.
             if (is_string($key) && is_string($entry) && UrlSchemeGuard::isUrlKey($key)) {
                 UrlSchemeGuard::assertSafe($entry, $field . '.' . $key);
@@ -119,6 +129,10 @@ final class WireLists
     {
         foreach (self::LISTS[$kind] ?? [] as $path) {
             $holder = self::readAt($holder, explode('.', $path), $field);
+        }
+
+        if ($kind === '@condition') {
+            self::assertTexts($holder, $field);
         }
 
         if ($kind !== '@block') {
@@ -139,7 +153,8 @@ final class WireLists
         $step = array_shift($path) ?? '';
         $kind = strstr($step, '@');
         $step = $kind === false ? $step : substr($step, 0, -strlen($kind));
-        $name = rtrim($step, '[]?');
+        $name = rtrim($step, '[]!?^');
+        $mark = substr($step, -1);
         $read = $members;
 
         foreach ($name === '*' ? array_keys($members ?? []) : [$name] as $key) {
@@ -154,7 +169,7 @@ final class WireLists
                 default => $entry,
             };
 
-            if (str_ends_with($step, '?') && self::isOneEntry($value)) {
+            if (self::isOneEntry($value, $mark)) {
                 continue;
             }
 
@@ -164,7 +179,11 @@ final class WireLists
                 continue;
             }
 
-            $read[$key] = self::entries($value, $field . $key, str_ends_with($step, '?') ? 'a text or a list' : 'a list');
+            $read[$key] = self::entries($value, $field . $key, !in_array($mark, ['!', '?', '^'], true), match ($mark) {
+                '?' => 'a text or a list',
+                '^' => 'a text, a message or a list',
+                default => 'a list',
+            });
 
             foreach ($read[$key] as $index => $entry) {
                 $read[$key][$index] = $inside($entry, sprintf('%s%s[%d]', $field, $key, $index));
@@ -179,8 +198,30 @@ final class WireLists
         return RecordAddresses::onTheWire($holder) instanceof stdClass ? (object) $read : $read;
     }
 
-    private static function isOneEntry(mixed $value): bool
+    private static function isOneEntry(mixed $value, string $mark): bool
     {
-        return is_string(RecordAddresses::onTheWire($value)) || isset(RecordAddresses::members($value)['message']);
+        if (!in_array($mark, ['?', '^'], true)) {
+            return false;
+        }
+
+        if (is_string(RecordAddresses::onTheWire($value))) {
+            return true;
+        }
+
+        $message = $mark === '^' ? RecordAddresses::members($value) : null;
+
+        return is_string($message['message'] ?? null) && is_string($message['key'] ?? null) && is_string($message['domain'] ?? null);
+    }
+
+    /** The value of a condition is compared as text, so a number in its list is refused as a number alone is. */
+    private static function assertTexts(mixed $condition, string $field): void
+    {
+        $value = RecordAddresses::members($condition)['value'] ?? null;
+
+        foreach (is_array($value) ? $value : [] as $index => $entry) {
+            if (!is_string(RecordAddresses::onTheWire($entry))) {
+                throw new InvalidArgumentException(sprintf('%svalue[%s]: a text is needed, %s given.', $field, $index, get_debug_type($entry)));
+            }
+        }
     }
 }

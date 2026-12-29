@@ -97,6 +97,9 @@ final class WireListsTest extends TestCase
 {
     use ValidatesAgainstSchema;
 
+    /** The lists that take no name as a key, since the list would lose what the name says. */
+    private const array NO_NAMES = ['DenseTableBlockData.filters.applied.*', 'DenseTableFilterDef.options', 'FieldError', 'FormCondition.value', 'OptionFieldProps.options'];
+
     #[Test]
     public function theSamplesOfTheSchemaPassItAndHaveEveryListOfABlock(): void
     {
@@ -245,7 +248,7 @@ final class WireListsTest extends TestCase
     {
         $options = [['value' => 'a', 'label' => 'A'], ['value' => 'b', 'label' => 'B']];
         $condition = ['field' => 'kind', 'operator' => 'in'];
-        $select = new FormFieldNode('s', FormComponent::Select, ['label' => 'S', 'options' => $as($options), 'visibleWhen' => $condition + ['value' => $as(['x', 'y'])]]);
+        $select = new FormFieldNode('s', FormComponent::Select, ['label' => 'S', 'options' => $as($options, 'OptionFieldProps.options'), 'visibleWhen' => $condition + ['value' => $as(['x', 'y'], 'FormCondition.value')]]);
         $duration = new FormFieldNode('d', FormComponent::Duration, ['label' => 'D', 'units' => $as([60, 3600]), 'requiredWhen' => $condition + ['value' => 'x']]);
 
         self::assertValidAgainst('FormFieldNode', $select);
@@ -299,6 +302,79 @@ final class WireListsTest extends TestCase
         }
     }
 
+    /** In every place of the schema where the list is, with the other lists as they should be. */
+    #[Test]
+    public function aNameAsAKeyIsRefusedWhereItSaysSomething(): void
+    {
+        $refused = [];
+
+        foreach (SchemaLists::payloads() as $type => $def) {
+            foreach (SchemaLists::samplesOf($def) as $data) {
+                foreach (array_intersect(self::NO_NAMES, SchemaLists::filledIn($def, $data)) as $list) {
+                    $given = SchemaLists::give($def, $data, static fn (array $entries, string $place): array => $place === $list ? self::named($entries) : $entries);
+
+                    try {
+                        new BlockDescriptor($type, 'k', $given);
+                        self::fail(sprintf('A name was accepted as a key in "%s".', $list));
+                    } catch (InvalidArgumentException $exception) {
+                        self::assertStringEndsWith('is needed, not a map with the key "k0".', $exception->getMessage());
+                        $refused[] = $list;
+                    }
+                }
+            }
+        }
+
+        self::assertSame([], array_values(array_diff(self::NO_NAMES, $refused)));
+    }
+
+    /** @param Closure(): mixed $build */
+    #[Test]
+    #[DataProvider('mapsInThePlaceOfAList')]
+    public function aMapInThePlaceOfAListIsRefusedByItsName(Closure $build, string $message): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+
+        json_encode($build());
+    }
+
+    /** @return iterable<string, array{Closure(): mixed, string}> */
+    public static function mapsInThePlaceOfAList(): iterable
+    {
+        $form = static fn (array $errors): Closure => static fn (): BlockDescriptor => BlockBuilder::formPanel('f', '/a', data: ['errors' => $errors]);
+        $field = static fn (array $props): Closure => static fn (): FormFieldNode => new FormFieldNode('c', FormComponent::Select, ['label' => 'C'] + $props);
+        $when = static fn (mixed $value): array => ['field' => 'a', 'operator' => 'in', 'value' => $value];
+        $row = static fn (string $name, mixed $value): Closure => static fn (): BlockDescriptor => BlockBuilder::denseTable('t', [], data: ['rowActions' => [[$name => $when($value)]]]);
+
+        yield 'errors of a nested field' => [$form(['address' => ['zip' => ['Too short']]]), 'form_panel errors.address: a text, a message or a list is needed, not a map with the key "zip".'];
+
+        yield 'an error with no message' => [$form(['zip' => ['key' => 'short', 'domain' => 'forms']]), 'form_panel errors.zip: a text, a message or a list is needed, not a map with the key "key".'];
+
+        yield 'a nested field named message' => [$form(['note' => ['message' => ['Too short']]]), 'form_panel errors.note: a text, a message or a list is needed, not a map with the key "message".'];
+
+        yield 'errors of a nested field, in FormErrors' => [static fn (): FormErrors => new FormErrors(['address' => ['zip' => ['Too short']]]), 'Form errors "address": a structured field message needs'];
+
+        yield 'the ends of a period by name' => [static fn (): BlockDescriptor => BlockBuilder::denseTable('t', [], data: ['filters' => ['applied' => ['due' => ['to' => '2026-02-01', 'from' => '2026-01-01']]]]), 'dense_table filters.applied.due: a text or a list is needed, not a map with the key "to".'];
+
+        yield 'options by value' => [$field(['options' => ['br' => 'Brazil']]), 'Form field "c" options: a list is needed, not a map with the key "br".'];
+
+        yield 'options by value, in a collection' => [$field(['options' => new ArrayObject(['br' => 'Brazil'])]), 'Form field "c" options: a list is needed, not a map with the key "br".'];
+
+        yield 'options of a filter by value' => [static fn (): FilterDefinition => new FilterDefinition('country', 'Country', FilterType::Select, ['br' => ['value' => 'br', 'label' => 'Brazil']]), 'Filter "country" options: a list is needed, not a map with the key "br".'];
+
+        foreach (['visibleWhen', 'hiddenWhen', 'disabledWhen', 'requiredWhen'] as $name) {
+            yield 'a map in ' . $name . ' of a field' => [$field([$name => $when(['a' => 'x'])]), 'Form field "c" ' . $name . '.value: a text or a list is needed, not a map with the key "a".'];
+
+            yield 'numbers in ' . $name . ' of a field' => [$field([$name => $when(['x', 2])]), 'Form field "c" ' . $name . '.value[1]: a text is needed, int given.'];
+        }
+
+        foreach (['visibleWhen', 'disabledWhen', 'loadingWhen'] as $name) {
+            yield 'numbers in ' . $name . ' of a row action' => [$row($name, [1, 2]), 'dense_table rowActions[0].' . $name . '.value[0]: a text is needed, int given.'];
+
+            yield 'null in ' . $name . ' of a row action' => [$row($name, null), 'dense_table rowActions[0].' . $name . '.value: a text or a list is needed, null given.'];
+        }
+    }
+
     #[Test]
     public function anUnsafeAddressInACollectionIsStillFound(): void
     {
@@ -334,7 +410,7 @@ final class WireListsTest extends TestCase
 
         yield 'an array with loose keys' => [$loose];
 
-        yield 'an array with names as keys' => [static fn (array $list): array => array_combine(array_map(static fn (int $index): string => 'k' . $index, array_keys($list)), $list)];
+        yield 'an array with names as keys, where a name may be one' => [static fn (array $list, string $place = ''): array => in_array($place, self::NO_NAMES, true) ? $loose($list) : self::named($list)];
 
         yield 'an ArrayObject' => [static fn (array $list): ArrayObject => new ArrayObject($loose($list))];
 
@@ -367,6 +443,16 @@ final class WireListsTest extends TestCase
     public function aBlockOfAnotherTypeIsNotRead(): void
     {
         self::assertSame(['rows' => [3 => 'a']], (new BlockDescriptor('custom', 'x', ['rows' => [3 => 'a']]))->data);
+    }
+
+    /**
+     * @param list<mixed> $list
+     *
+     * @return array<string, mixed>
+     */
+    private static function named(array $list): array
+    {
+        return array_combine(array_map(static fn (int $index): string => 'k' . $index, array_keys($list)), $list);
     }
 
     private static function page(): PageContract

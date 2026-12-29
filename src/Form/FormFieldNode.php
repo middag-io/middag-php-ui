@@ -232,8 +232,12 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
         $label = RecordAddresses::onTheWire($given);
 
         // A Translatable is already the object it is on the wire.
-        if (!is_string($label) && (!is_array($label) || !is_string($label['key'] ?? null) || !is_string($label['domain'] ?? null))) {
+        if (!is_string($label) && !is_array($label)) {
             throw new InvalidArgumentException(sprintf('Form field "%s" label is a text or a Translatable, %s given.', $key, get_debug_type($given)));
+        }
+
+        if (is_array($label) && (!is_string($label['key'] ?? null) || trim($label['key']) === '' || !is_string($label['domain'] ?? null) || array_diff_key($label, ['key' => 1, 'domain' => 1, 'params' => 1]) !== [])) {
+            throw new InvalidArgumentException(sprintf('Form field "%s" label is a translation with a "key" that is not empty, a "domain" and, when it needs them, "params", and nothing else.', $key));
         }
 
         if ($component === FormComponent::Hidden || $component === FormComponent::Static) {

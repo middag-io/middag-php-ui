@@ -105,7 +105,7 @@ final class SchemaLists
     /**
      * The value with each list given by `$as`, the inner ones first.
      *
-     * @param Closure(list<mixed>): iterable<mixed> $as
+     * @param Closure(list<mixed>, string): iterable<mixed> $as takes the entries and the name of the list
      */
     public static function give(string $def, mixed $value, Closure $as): mixed
     {
@@ -285,9 +285,9 @@ final class SchemaLists
     }
 
     /**
-     * @param array<string, mixed>                  $schema
-     * @param Closure(list<mixed>): iterable<mixed> $as
-     * @param list<string>                          $filled takes the lists that have an entry
+     * @param array<string, mixed>                          $schema
+     * @param Closure(list<mixed>, string): iterable<mixed> $as     takes the entries and the name of the list
+     * @param list<string>                                  $filled takes the lists that have an entry
      */
     private static function walk(array $schema, mixed $value, Closure $as, string $place, array &$filled): mixed
     {
@@ -304,7 +304,7 @@ final class SchemaLists
                     $read[] = self::walk($shape['items'], $entry, $as, $here . '[]', $filled);
                 }
 
-                return $as($read);
+                return $as($read, $here);
             }
 
             foreach ($value as $name => $member) {

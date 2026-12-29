@@ -170,14 +170,14 @@ final class FormFieldNodeTest extends TestCase
 
     #[Test]
     #[DataProvider('labelsOfAnotherKind')]
-    public function aLabelThatIsNotATextIsRefused(mixed $label, string $given): void
+    public function aLabelThatIsNotATextOrATranslationIsRefused(mixed $label, string $message): void
     {
         foreach (FormComponent::cases() as $component) {
             try {
                 new FormFieldNode('tax_id', $component, ['label' => $label]);
-                self::fail(sprintf('A label of the type %s was accepted in "%s".', $given, $component->value));
+                self::fail(sprintf('The label was accepted in "%s".', $component->value));
             } catch (InvalidArgumentException $exception) {
-                self::assertSame(sprintf('Form field "tax_id" label is a text or a Translatable, %s given.', $given), $exception->getMessage());
+                self::assertStringStartsWith('Form field "tax_id" label is ' . $message, $exception->getMessage());
             }
         }
     }
@@ -185,15 +185,21 @@ final class FormFieldNodeTest extends TestCase
     /** @return iterable<string, array{mixed, string}> */
     public static function labelsOfAnotherKind(): iterable
     {
-        yield 'false' => [false, 'bool'];
+        yield 'false' => [false, 'a text or a Translatable, bool given.'];
 
-        yield 'zero' => [0, 'int'];
+        yield 'zero' => [0, 'a text or a Translatable, int given.'];
 
-        yield 'an empty list' => [[], 'array'];
+        yield 'an object' => [new stdClass(), 'a text or a Translatable, stdClass given.'];
 
-        yield 'a translation with no domain' => [['key' => 'tax_id'], 'array'];
+        $translation = 'a translation with a "key" that is not empty';
 
-        yield 'an object' => [new stdClass(), 'stdClass'];
+        yield 'an empty list' => [[], $translation];
+
+        yield 'a translation with no domain' => [['key' => 'tax_id'], $translation];
+
+        yield 'a translation with an empty key' => [['key' => ' ', 'domain' => 'orders'], $translation];
+
+        yield 'a translation with one member more' => [['key' => 'tax_id', 'domain' => 'orders', 'component' => 'orders'], $translation];
     }
 
     #[Test]
@@ -201,7 +207,7 @@ final class FormFieldNodeTest extends TestCase
     {
         $label = new Translatable('tax_id', 'orders');
 
-        foreach ([$label, $label->jsonSerialize()] as $given) {
+        foreach ([$label, $label->jsonSerialize(), ['key' => 'tax_id', 'domain' => '', 'params' => ['name' => 'Ada']]] as $given) {
             $node = new FormFieldNode('tax_id', FormComponent::Text, ['label' => $given]);
 
             self::assertValidAgainst('FormFieldNode', $node);
