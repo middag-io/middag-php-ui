@@ -215,7 +215,8 @@ final class WireListsTest extends TestCase
     {
         $wrong = [
             'dense_table rows: a list is needed, string given.' => ['dense_table', ['rows' => 'all']],
-            'dense_table filters.applied.status: a list is needed, int given.' => ['dense_table', ['filters' => ['applied' => ['status' => 1]]]],
+            'dense_table filters.applied.status: a text or a list is needed, int given.' => ['dense_table', ['filters' => ['applied' => ['status' => 1]]]],
+            'form_panel schema[0].props.visibleWhen.value: a text or a list is needed, bool given.' => ['form_panel', ['schema' => [['kind' => 'field', 'props' => ['visibleWhen' => ['value' => true]]]]]],
             'card_grid rowActions: a list is needed, stdClass given.' => ['card_grid', ['rowActions' => (object) ['a' => 1]]],
             'chart data: a list is needed, null given.' => ['chart', ['data' => null]],
             'tabs tabs[1].blocks: a list is needed, Closure given.' => ['tabs', ['tabs' => [['blocks' => []], ['blocks' => static fn (): array => []]]]],

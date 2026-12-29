@@ -92,12 +92,12 @@ final class WireLists
      * @throws InvalidArgumentException when the value does not give its entries, which the page would lose with no notice,
      *                                  or when one is an unsafe address under a key named like one
      */
-    public static function entries(mixed $value, string $field): array
+    public static function entries(mixed $value, string $field, string $needed = 'a list'): array
     {
         $entries = RecordAddresses::onTheWire($value);
 
         if (!is_iterable($entries)) {
-            throw new InvalidArgumentException(sprintf('%s: a list is needed, %s given.', $field, get_debug_type($value)));
+            throw new InvalidArgumentException(sprintf('%s: %s is needed, %s given.', $field, $needed, get_debug_type($value)));
         }
 
         $list = [];
@@ -164,7 +164,7 @@ final class WireLists
                 continue;
             }
 
-            $read[$key] = self::entries($value, $field . $key);
+            $read[$key] = self::entries($value, $field . $key, str_ends_with($step, '?') ? 'a text or a list' : 'a list');
 
             foreach ($read[$key] as $index => $entry) {
                 $read[$key][$index] = $inside($entry, sprintf('%s%s[%d]', $field, $key, $index));
