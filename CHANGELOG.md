@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.0.0-rc.16](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.15...v2.0.0-rc.16) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **table:** CrudBuilder ignores a sort that is neither a sortable column of the table nor the default of sort().
+* **form:** FormFieldNode throws InvalidArgumentException when the label is missing, empty or blank, except in the components hidden and static.
+
+### Bug Fixes
+
+* **block:** read every list of every block in one place ([3f0b70d](https://github.com/middag-io/middag-php-ui/commit/3f0b70d7cba1716bce4610d5a769fca03a35f1b9))
+* **block:** read the lists of a panel and of a timeline however they come ([3946374](https://github.com/middag-io/middag-php-ui/commit/3946374e744dcc9a6ba22d939be2080791571cf5))
+* **block:** take the sections of a panel as an object too, and refuse what is not a list ([9714b9e](https://github.com/middag-io/middag-php-ui/commit/9714b9e4dd69e2540c4c877edbd89ba14a907975))
+* **form:** refuse a form field with no label ([9805ccc](https://github.com/middag-io/middag-php-ui/commit/9805ccc6c0c3e01268a11ed4a92ac677f03a7433))
+* **form:** send the label that the schema asks for, and refuse one of another kind ([6a5b17e](https://github.com/middag-io/middag-php-ui/commit/6a5b17e0d6523278db36295f7250b6a6236b28de))
+* **page:** read every list of the page in the same place ([4068b75](https://github.com/middag-io/middag-php-ui/commit/4068b75e8a9ca1473b52e242d38054b945939382))
+* **page:** say that a text is also accepted where one entry may stand alone ([c93364d](https://github.com/middag-io/middag-php-ui/commit/c93364d6ef9bc529fe3f67424860ea945c246dbb))
+* refuse a field with no label, and an order that the table does not declare ([11d5d50](https://github.com/middag-io/middag-php-ui/commit/11d5d504c6c25e8876c0e6583cc3762cb4f60075))
+* **schema:** read the lists of what travels outside a page too ([0a97a7e](https://github.com/middag-io/middag-php-ui/commit/0a97a7e12248031a2835ecec5bcc521391893dc0))
+* **schema:** refuse a map where the list would lose what its keys say ([4326ec3](https://github.com/middag-io/middag-php-ui/commit/4326ec354c93cafe0ec1809b9627f201123e30b2))
+* **table:** show as active only an order that the table declares ([24f160c](https://github.com/middag-io/middag-php-ui/commit/24f160cc6dc038420dd8e243172f9db535a2ea50))
+
+
+### Documentation
+
+* **form:** say how a condition compares a field that holds a list ([b025ff6](https://github.com/middag-io/middag-php-ui/commit/b025ff62a16d8494c131c9a12f91c703301a4483))
+* **form:** say how a condition compares, and that the html column carries formatted text ([743a82d](https://github.com/middag-io/middag-php-ui/commit/743a82daf1f66f68383b0c573a22056694e4bb41))
+
 ## [2.0.0-rc.15](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.14...v2.0.0-rc.15) (2026-12-28)
 
 
