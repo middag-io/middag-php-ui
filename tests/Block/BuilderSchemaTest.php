@@ -261,10 +261,6 @@ final class BuilderSchemaTest extends TestCase
     }
 
     /**
-     * `Tone` is an open list: the client draws a tone that it does not know, and
-     * an empty one, as neutral.
-     */
-    /**
      * As a collection gives them, with the keys of a filter in the middle.
      */
     #[Test]
@@ -280,6 +276,10 @@ final class BuilderSchemaTest extends TestCase
         }
     }
 
+    /**
+     * `Tone` is an open list: the client draws a tone that it does not know, and
+     * an empty one, as neutral.
+     */
     #[Test]
     public function aToneThatNobodyKnowsGoesAsItIs(): void
     {
