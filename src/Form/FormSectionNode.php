@@ -15,6 +15,7 @@ namespace Middag\Ui\Form;
 use Middag\Ui\Form\Contract\FormSchemaNodeInterface;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A collapsible section grouping nodes under a label.
@@ -47,7 +48,7 @@ final readonly class FormSectionNode implements FormSchemaNodeInterface
             'label' => Label::serializeNullable($this->label),
             'children' => array_map(
                 static fn (FormSchemaNodeInterface $child): array => $child->jsonSerialize(),
-                $this->children,
+                WireLists::entries($this->children, 'Form section children'),
             ),
         ];
 

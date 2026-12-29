@@ -14,6 +14,7 @@ namespace Middag\Ui\Block;
 
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Block\Contract\LayoutDescriptorInterface;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Page layout: a template plus named regions, each holding ordered blocks.
@@ -38,7 +39,7 @@ final readonly class LayoutDescriptor implements LayoutDescriptorInterface
         $serializedRegions = array_filter(array_map(
             static fn (array $blocks): array => array_map(
                 static fn (BlockDescriptorInterface $block): array => $block->jsonSerialize(),
-                $blocks,
+                WireLists::entries($blocks, 'Region blocks'),
             ),
             $this->regions,
         ));

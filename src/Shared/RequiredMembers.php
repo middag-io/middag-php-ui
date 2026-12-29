@@ -46,7 +46,7 @@ final class RequiredMembers
     private function __construct() {}
 
     /**
-     * The entries of the list ({@see BlockLists::entries()}), with what came from
+     * The entries of the list ({@see WireLists::entries()}), with what came from
      * a database as the schema wants it. An entry that needs no change is returned
      * as it was given.
      *
@@ -60,7 +60,7 @@ final class RequiredMembers
      */
     public static function read(mixed $entries, array $members, string $field): array
     {
-        $list = BlockLists::entries($entries, $field);
+        $list = WireLists::entries($entries, $field);
 
         foreach ($list as $index => $given) {
             $entry = RecordAddresses::members($given) ?? [];

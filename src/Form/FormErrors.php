@@ -14,6 +14,7 @@ namespace Middag\Ui\Form;
 
 use InvalidArgumentException;
 use JsonSerializable;
+use Middag\Ui\Shared\WireLists;
 use stdClass;
 
 /**
@@ -78,8 +79,9 @@ final readonly class FormErrors implements JsonSerializable
 
     private function normalize(mixed $value): mixed
     {
-        if (is_array($value) && array_is_list($value)) {
-            return array_map($this->normalizeMessage(...), $value);
+        // A structured message has names; a list has numbers, in order or not.
+        if (is_array($value) && array_filter(array_keys($value), is_string(...)) === []) {
+            return array_map($this->normalizeMessage(...), WireLists::entries($value, 'Form errors'));
         }
 
         return $this->normalizeMessage($value);

@@ -19,6 +19,7 @@ use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\RecordAddresses;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A single field node in a form schema tree, discriminated by `component`.
@@ -47,7 +48,8 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
      *                                  uses a javascript:, data: or vbscript: scheme, or when
      *                                  the `min`, `max` or `step` hint of a `date` or `datetime`
      *                                  field is not in the format of the component (see {@see DateHintGuard}),
-     *                                  or when the label is not a text or a translation, or is missing or
+     *                                  or when there is something else in the place of a list (such as
+     *                                  `options`), or the label is not a text or a translation, or is missing or
      *                                  empty. `hidden` and `static` may go without one, and send an empty text
      */
     public function __construct(
@@ -55,6 +57,8 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
         public FormComponent $component,
         array $props = [],
     ) {
+        /** @var array<string, mixed> $props the keys are the ones that came in */
+        $props = WireLists::read('@field', $props, sprintf('Form field "%s"', $key));
         UrlSchemeGuard::assertTree($props, 'FormFieldNode props');
         DateHintGuard::assert($component, $props, $key);
         $this->props = self::withLabel($component, $props, $key);
