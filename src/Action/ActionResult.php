@@ -19,6 +19,7 @@ use Middag\Ui\Form\FormErrors;
 use Middag\Ui\Region\Fragment;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Notification;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * Server response to an action/mutation (POST/PUT/DELETE).
@@ -70,7 +71,7 @@ final readonly class ActionResult implements JsonSerializable
         if ($this->notifications !== []) {
             $payload['notifications'] = array_map(
                 static fn (Notification $notification): array => $notification->jsonSerialize(),
-                $this->notifications,
+                WireLists::entries($this->notifications, 'Action result notifications'),
             );
         }
 
@@ -79,7 +80,7 @@ final readonly class ActionResult implements JsonSerializable
         }
 
         if ($this->refreshBlocks !== []) {
-            $payload['refreshBlocks'] = $this->refreshBlocks;
+            $payload['refreshBlocks'] = WireLists::entries($this->refreshBlocks, 'Action result refresh blocks');
         }
 
         if ($this->errors !== []) {
@@ -89,7 +90,7 @@ final readonly class ActionResult implements JsonSerializable
         if ($this->fragments !== []) {
             $payload['fragments'] = array_map(
                 static fn (Fragment $fragment): array => $fragment->jsonSerialize(),
-                $this->fragments,
+                WireLists::entries($this->fragments, 'Action result fragments'),
             );
         }
 

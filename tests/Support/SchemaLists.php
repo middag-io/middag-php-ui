@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Middag\Ui\Tests\Support;
 
 use Closure;
+use JsonSerializable;
 use LogicException;
 use Middag\Ui\Block\BlockDescriptor;
 use Middag\Ui\Schema\SchemaRegistry;
@@ -69,6 +70,23 @@ final class SchemaLists
         return array_values(array_unique($lists));
     }
 
+    /** @return array<string, list<string>> the lists that each object of the library writes by itself, under its `$def` */
+    public static function ofEachObject(): array
+    {
+        $objects = [];
+        $refs = [];
+
+        foreach (SchemaRegistry::types() as $def => $class) {
+            $lists = is_subclass_of($class, JsonSerializable::class) ? self::listsIn(self::defs()[$def], $def, $refs) : [];
+
+            if ($lists !== []) {
+                $objects[$def] = array_values(array_unique($lists));
+            }
+        }
+
+        return $objects;
+    }
+
     /** @return list<mixed> values that together have an entry of each kind in every list */
     public static function samplesOf(string $def): array
     {
@@ -115,7 +133,8 @@ final class SchemaLists
         }
 
         foreach ($schema['properties'] ?? [] as $name => $property) {
-            array_push($lists, ...self::listsIn($property, $place . '.' . $name, $refs));
+            // `true` is the schema of a value that may be anything.
+            array_push($lists, ...self::listsIn($property === true ? [] : $property, $place . '.' . $name, $refs));
         }
 
         foreach (['items' => '[]', 'additionalProperties' => '.*'] as $word => $mark) {
@@ -354,6 +373,7 @@ final class SchemaLists
         }
 
         foreach ($schema['properties'] ?? [] as $name => $property) {
+            $property = $property === true ? [] : $property;
             $fixed = array_key_exists('const', $property) ? [$property['const']] : $property['enum'] ?? null;
 
             if ($fixed !== null && array_key_exists($name, $value) && !in_array($value[$name], $fixed, true)) {

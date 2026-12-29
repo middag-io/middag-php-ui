@@ -19,6 +19,7 @@ use Generator;
 use InvalidArgumentException;
 use IteratorAggregate;
 use Middag\Ui\Action\Action;
+use Middag\Ui\Action\ActionResult;
 use Middag\Ui\Action\ActionTarget;
 use Middag\Ui\Block\BlockBuilder;
 use Middag\Ui\Block\BlockDescriptor;
@@ -31,21 +32,31 @@ use Middag\Ui\Form\FormGroupNode;
 use Middag\Ui\Form\FormSectionNode;
 use Middag\Ui\Form\FormStep;
 use Middag\Ui\Navigation\Breadcrumb;
+use Middag\Ui\Navigation\NavigationNode;
+use Middag\Ui\Navigation\NavigationTree;
 use Middag\Ui\Page\PageBuilder;
 use Middag\Ui\Page\PageContract;
 use Middag\Ui\Page\PageMeta;
 use Middag\Ui\Page\Tab;
+use Middag\Ui\Region\Fragment;
 use Middag\Ui\Region\RegionBuilder;
+use Middag\Ui\Region\RegionUpdate;
 use Middag\Ui\Shared\Enum\ChartType;
 use Middag\Ui\Shared\Enum\FilterType;
 use Middag\Ui\Shared\Enum\FormComponent;
 use Middag\Ui\Shared\Enum\NotificationLevel;
+use Middag\Ui\Shared\Enum\RegionUpdateMode;
 use Middag\Ui\Shared\RequiredMembers;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
+use Middag\Ui\Shared\ValueObject\FlashMessages;
+use Middag\Ui\Shared\ValueObject\Identity;
 use Middag\Ui\Shared\ValueObject\Notification;
+use Middag\Ui\Shared\ValueObject\SharedAuth;
 use Middag\Ui\Shared\WireLists;
+use Middag\Ui\Table\Column;
 use Middag\Ui\Table\CrudBuilder;
 use Middag\Ui\Table\FilterDefinition;
+use Middag\Ui\Table\TableConfig;
 use Middag\Ui\Tests\Support\SchemaLists;
 use Middag\Ui\Tests\Support\ValidatesAgainstSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,26 +66,33 @@ use PHPUnit\Framework\TestCase;
 use Traversable;
 
 /**
- * Every list of a page leaves as a list, however it comes. The lists, and the
+ * Every list of a page, and of what travels outside one, leaves as a list,
+ * however it comes. The lists, and the
  * samples that have them, are taken from the schema ({@see SchemaLists}): a new
  * list, or a new block, fails here until it is read.
  *
  * @internal
  */
 #[CoversClass(WireLists::class)]
+#[CoversClass(ActionResult::class)]
 #[CoversClass(ActionTarget::class)]
 #[CoversClass(BlockBuilder::class)]
 #[CoversClass(BlockDescriptor::class)]
+#[CoversClass(FilterDefinition::class)]
 #[CoversClass(FormErrors::class)]
 #[CoversClass(FormFieldNode::class)]
 #[CoversClass(FormGroupNode::class)]
 #[CoversClass(FormSectionNode::class)]
 #[CoversClass(FormStep::class)]
+#[CoversClass(Fragment::class)]
 #[CoversClass(LayoutDescriptor::class)]
+#[CoversClass(NavigationNode::class)]
 #[CoversClass(PageContract::class)]
 #[CoversClass(PageMeta::class)]
 #[CoversClass(RequiredMembers::class)]
+#[CoversClass(RegionUpdate::class)]
 #[CoversClass(Tab::class)]
+#[CoversClass(TableConfig::class)]
 final class WireListsTest extends TestCase
 {
     use ValidatesAgainstSchema;
@@ -138,24 +156,73 @@ final class WireListsTest extends TestCase
         self::assertSame([], array_values(array_diff(SchemaLists::reachableFrom('PageProps'), $filled)), 'The page of this test needs an entry in each of these lists.');
     }
 
-    /** Each one by itself, outside the data of a block. */
+    /**
+     * Each one by itself, in a page or not. The schema says which ones have a list:
+     * a new one fails here until it is in one of the two groups below.
+     */
     #[Test]
-    public function eachObjectWritesItsOwnListAsAList(): void
+    public function eachObjectWritesItsOwnListsAsLists(): void
     {
+        $link = new Action('a', 'A', ActionTarget::link('/a'));
         $field = new FormFieldNode('a', FormComponent::Text, ['label' => 'A']);
         $text = BlockBuilder::markdownPanel('m', 'Hi');
+        $notice = new Notification(NotificationLevel::Info, 'Saved');
+        $filter = new FilterDefinition('status', 'Status', FilterType::Select, [3 => ['value' => 'open', 'label' => 'Open']]);
+        $page = self::page();
+
         $objects = [
-            'ActionTarget' => ActionTarget::modal([3 => $text]),
-            'FormErrors' => new FormErrors(['a' => [3 => 'Too short']]),
-            'FormGroupNode' => new FormGroupNode('g', [3 => $field]),
-            'FormSectionNode' => new FormSectionNode('s', 'S', [3 => $field]),
-            'FormStep' => new FormStep('s', 'S', [3 => 'a']),
-            'Tab' => new Tab('t', 'T', [3 => $text]),
+            'ActionResult' => [new ActionResult(notifications: [3 => $notice], refreshBlocks: [3 => 'orders'], errors: ['a' => [3 => 'Too short']], fragments: [3 => Fragment::block($text)])],
+            'ActionTarget' => [ActionTarget::modal([3 => $text])],
+            'AllowedLinks' => [new AllowedLinks([3 => 'mailto'], [3 => 'http://legacy.example.org'])],
+            'BlockDescriptor' => [new BlockDescriptor('markdown_panel', 'm', ['content' => 'Hi'], actions: [3 => $link])],
+            'FilterDefinition' => [$filter],
+            'FlashMessages' => [new FlashMessages([3 => 'a'], [3 => 'b'], [3 => 'c'], [3 => 'd'])],
+            'FormErrors' => [new FormErrors(['a' => [3 => 'Too short']])],
+            'FormFieldNode' => [new FormFieldNode('d', FormComponent::Duration, ['label' => 'D', 'units' => [3 => 60]])],
+            'FormGroupNode' => [new FormGroupNode('g', [3 => $field])],
+            'FormSectionNode' => [new FormSectionNode('s', 'S', [3 => $field])],
+            'FormStep' => [new FormStep('s', 'S', [3 => 'a'])],
+            'Fragment' => [Fragment::notifications([3 => $notice])],
+            'LayoutDescriptor' => [new LayoutDescriptor('stack', ['content' => [3 => $text]])],
+            'NavigationNode' => [new NavigationNode('a', 'A', children: [3 => new NavigationNode('b', 'B')])],
+            'PageContract' => [$page],
+            'PageMeta' => [$page->page],
+            'RegionUpdate' => [new RegionUpdate('content', blocks: [3 => $text]), new RegionUpdate('content', RegionUpdateMode::Remove, keys: [3 => 'orders'])],
+            'Tab' => [new Tab('t', 'T', [3 => $text])],
+            'TableConfig' => [new TableConfig([3 => new Column('a', 'A')], [3 => $filter], [3 => $link], [3 => $link])],
         ];
 
-        foreach ($objects as $def => $object) {
-            self::assertValidAgainst($def, $object);
+        // These never took loose keys: they are refused when the object is built.
+        $refused = [
+            'Identity' => static fn (): Identity => new Identity('1', 'Ada', roles: [3 => 'admin']),
+            'NavigationTree' => static fn (): NavigationTree => new NavigationTree([3 => new NavigationNode('a', 'A')]),
+            'SharedAuth' => static fn (): SharedAuth => new SharedAuth(new Identity('1', 'Ada'), [3 => 'orders.view']),
+        ];
+
+        foreach (SchemaLists::ofEachObject() as $def => $lists) {
+            if (isset($refused[$def])) {
+                try {
+                    $refused[$def]();
+                    self::fail(sprintf('"%s" took a list with loose keys.', $def));
+                } catch (InvalidArgumentException $exception) {
+                    self::assertStringContainsString('must be a list', $exception->getMessage());
+                }
+
+                continue;
+            }
+
+            self::assertArrayHasKey($def, $objects, 'An object with a list needs an example here.');
+            $filled = [];
+
+            foreach ($objects[$def] as $object) {
+                self::assertValidAgainst($def, $object);
+                array_push($filled, ...SchemaLists::filledIn($def, json_decode((string) json_encode($object), true)));
+            }
+
+            self::assertSame([], array_values(array_diff($lists, $filled)), sprintf('The example of "%s" needs an entry in each of these lists.', $def));
         }
+
+        self::assertValidAgainst('FormErrors', $objects['FormErrors'][0]);
     }
 
     #[Test]

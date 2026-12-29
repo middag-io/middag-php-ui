@@ -15,6 +15,7 @@ namespace Middag\Ui\Region;
 use JsonSerializable;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Shared\Enum\RegionUpdateMode;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A partial update to a single named region of a page the client owns.
@@ -80,12 +81,12 @@ final readonly class RegionUpdate implements JsonSerializable
         if ($this->blocks !== []) {
             $payload['blocks'] = array_map(
                 static fn (BlockDescriptorInterface $block): array => $block->jsonSerialize(),
-                $this->blocks,
+                WireLists::entries($this->blocks, 'Region update blocks'),
             );
         }
 
         if ($this->keys !== []) {
-            $payload['keys'] = $this->keys;
+            $payload['keys'] = WireLists::entries($this->keys, 'Region update keys');
         }
 
         return $payload;

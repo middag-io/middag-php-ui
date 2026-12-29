@@ -19,6 +19,7 @@ use Middag\Ui\Shared\Enum\Tone;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
+use Middag\Ui\Shared\WireLists;
 
 /**
  * A node in the navigation tree.
@@ -133,7 +134,7 @@ final readonly class NavigationNode implements JsonSerializable
         if ($this->children !== []) {
             $payload['children'] = array_map(
                 static fn (self $child): array => $child->jsonSerialize(),
-                $this->children,
+                WireLists::entries($this->children, 'Navigation node children'),
             );
         }
 
