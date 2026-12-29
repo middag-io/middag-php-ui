@@ -14,7 +14,6 @@ namespace Middag\Ui\Shared;
 
 use InvalidArgumentException;
 use Middag\Ui\Shared\Enum\Tone;
-use Traversable;
 
 /**
  * Reads the entries of a list when the block is built, and refuses the one that
@@ -47,24 +46,23 @@ final class RequiredMembers
     private function __construct() {}
 
     /**
-     * The same list, with what came from a database as the schema wants it. An
-     * entry that needs no change is returned as it was given.
+     * The entries of the list ({@see BlockLists::entries()}), with what came from
+     * a database as the schema wants it. An entry that needs no change is returned
+     * as it was given.
      *
-     * @template TEntries
-     *
-     * @param TEntries              $entries the list, as arrays or as the objects of this library
+     * @param mixed                 $entries the list, of arrays or of the objects of this library
      * @param array<string, string> $members each member that an entry needs, with its kind
      * @param string                $field   names the list in the message, e.g. `statusStrip items`
      *
-     * @return array<array-key, mixed>|TEntries
+     * @return list<mixed>
      *
-     * @throws InvalidArgumentException when an entry has not one of the members, or has another kind of value in it
+     * @throws InvalidArgumentException when it is not a list, or when an entry has not one of the members, or has another kind of value in it
      */
-    public static function read(mixed $entries, array $members, string $field): mixed
+    public static function read(mixed $entries, array $members, string $field): array
     {
-        $list = RecordAddresses::members($entries);
+        $list = BlockLists::entries($entries, $field);
 
-        foreach ($list ?? [] as $index => $given) {
+        foreach ($list as $index => $given) {
             $entry = RecordAddresses::members($given) ?? [];
             $changed = [];
 
@@ -93,7 +91,7 @@ final class RequiredMembers
             }
         }
 
-        return $list ?? $entries;
+        return $list;
     }
 
     private static function fromTheDatabase(string $kind, mixed $value): mixed
@@ -122,7 +120,7 @@ final class RequiredMembers
             'number' => is_int($value) || is_float($value),
             'value' => $value === null || is_scalar($value),
             'address' => $value === null || is_string($value),
-            'list' => is_array($value) || $value instanceof Traversable,
+            'list' => is_iterable($value),
             default => RecordAddresses::members($value) !== null,
         };
     }

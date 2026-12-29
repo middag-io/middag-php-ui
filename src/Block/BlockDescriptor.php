@@ -17,6 +17,7 @@ use Middag\Ui\Action\Contract\ActionInterface;
 use Middag\Ui\Block\Contract\BlockDescriptorInterface;
 use Middag\Ui\Region\PollConfig;
 use Middag\Ui\Schema\EnumPolicy;
+use Middag\Ui\Shared\BlockLists;
 use Middag\Ui\Shared\RecordAddresses;
 use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\Label;
@@ -106,7 +107,9 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
      *                                  `Url`, `Endpoint`), at any depth, uses a
      *                                  javascript:, data: or vbscript: scheme, unless it
      *                                  comes from a record: then the text stays and the
-     *                                  address goes ({@see RecordAddresses}); when a
+     *                                  address goes ({@see RecordAddresses}); when there
+     *                                  is something else in the place of a list of the
+     *                                  data ({@see BlockLists}); when a
      *                                  server-mode `dense_table` has a key that is not
      *                                  a plain lowercase name or is a reserved host
      *                                  parameter, or a filter field that is not
@@ -126,7 +129,7 @@ final readonly class BlockDescriptor implements BlockDescriptorInterface
         public bool $remember = false,
     ) {
         /** @var array<string, mixed> $data the keys are the ones that came in */
-        $data = RecordAddresses::clean($type, $data);
+        $data = RecordAddresses::clean($type, BlockLists::read($type, $data));
         UrlSchemeGuard::assertTree(RecordAddresses::authored($type, $data), $type . ' block data');
         UrlSchemeGuard::assertTree($meta, $type . ' block meta');
 

@@ -29,7 +29,6 @@ use Middag\Ui\Shared\UrlSchemeGuard;
 use Middag\Ui\Shared\ValueObject\AllowedLinks;
 use Middag\Ui\Shared\ValueObject\Label;
 use Middag\Ui\Shared\ValueObject\Translatable;
-use Traversable;
 
 /**
  * Static factory for creating BlockDescriptor instances.
@@ -456,9 +455,7 @@ class BlockBuilder
     }
 
     /**
-     * A list whose entries hold a list of their own, both read. Each of the two
-     * may come as an object that gives its entries, such as an `ArrayObject`, a
-     * collection or a generator, and leaves as a list, whatever its keys are.
+     * A list whose entries hold a list of their own, both read.
      *
      * @param array<string, string> $members
      * @param array<string, string> $innerMembers
@@ -469,34 +466,17 @@ class BlockBuilder
      */
     private static function readNested(mixed $entries, array $members, string $inner, array $innerMembers, string $field): array
     {
-        $entries = RequiredMembers::read(self::asList($entries, $field), $members, $field);
+        $entries = RequiredMembers::read($entries, $members, $field);
 
         foreach ($entries as $index => $given) {
             $entry = RecordAddresses::members($given) ?? [];
-            $innerField = sprintf('%s[%s].%s', $field, $index, $inner);
-            $read = RequiredMembers::read(self::asList($entry[$inner], $innerField), $innerMembers, $innerField);
+            $read = RequiredMembers::read($entry[$inner], $innerMembers, sprintf('%s[%s].%s', $field, $index, $inner));
 
             if ($read !== $entry[$inner]) {
                 $entries[$index] = array_replace($entry, [$inner => $read]);
             }
         }
 
-        return array_values($entries);
-    }
-
-    /**
-     * @return list<mixed>
-     *
-     * @throws InvalidArgumentException when the value does not give its entries: the page would lose them with no notice
-     */
-    private static function asList(mixed $value, string $field): array
-    {
-        $entries = RecordAddresses::onTheWire($value);
-
-        return match (true) {
-            is_array($entries) => array_values($entries),
-            $entries instanceof Traversable => iterator_to_array($entries, false),
-            default => throw new InvalidArgumentException(sprintf('%s: a list is needed, %s given.', $field, get_debug_type($value))),
-        };
+        return $entries;
     }
 }
