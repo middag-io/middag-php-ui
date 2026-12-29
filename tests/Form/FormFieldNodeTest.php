@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use stdClass;
 
 /**
  * @internal
@@ -123,16 +124,6 @@ final class FormFieldNodeTest extends TestCase
         self::assertSame('date_range', $payload['component']);
     }
 
-    #[Test]
-    public function testEmptyPropsSerializeToJsonObject(): void
-    {
-        $payload = (new FormFieldNode('x', FormComponent::Hidden))->jsonSerialize();
-
-        // An empty props bag must encode as `{}`, never `[]` — the renderer
-        // always reads props as an object.
-        self::assertSame('{}', json_encode($payload['props']));
-    }
-
     /** @param array<string, mixed> $props */
     #[Test]
     #[DataProvider('propsWithNoLabel')]
@@ -140,8 +131,6 @@ final class FormFieldNodeTest extends TestCase
     {
         foreach (FormComponent::cases() as $component) {
             if ($component === FormComponent::Hidden || $component === FormComponent::Static) {
-                self::assertSame($props, (new FormFieldNode('tax_id', $component, $props))->props);
-
                 continue;
             }
 
@@ -151,6 +140,19 @@ final class FormFieldNodeTest extends TestCase
             } catch (InvalidArgumentException $exception) {
                 self::assertStringStartsWith('Form field "tax_id" label is empty.', $exception->getMessage());
             }
+        }
+    }
+
+    /** @param array<string, mixed> $props */
+    #[Test]
+    #[DataProvider('propsWithNoLabel')]
+    public function aHiddenOrAStaticFieldMayGoWithoutALabelAndPassesTheSchema(array $props): void
+    {
+        foreach ([FormComponent::Hidden, FormComponent::Static] as $component) {
+            $node = new FormFieldNode('tax_id', $component, $props);
+
+            self::assertValidAgainst('FormFieldNode', $node);
+            self::assertSame(['label' => $props['label'] ?? ''], $node->props);
         }
     }
 
@@ -167,11 +169,44 @@ final class FormFieldNodeTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('labelsOfAnotherKind')]
+    public function aLabelThatIsNotATextIsRefused(mixed $label, string $given): void
+    {
+        foreach (FormComponent::cases() as $component) {
+            try {
+                new FormFieldNode('tax_id', $component, ['label' => $label]);
+                self::fail(sprintf('A label of the type %s was accepted in "%s".', $given, $component->value));
+            } catch (InvalidArgumentException $exception) {
+                self::assertSame(sprintf('Form field "tax_id" label is a text or a Translatable, %s given.', $given), $exception->getMessage());
+            }
+        }
+    }
+
+    /** @return iterable<string, array{mixed, string}> */
+    public static function labelsOfAnotherKind(): iterable
+    {
+        yield 'false' => [false, 'bool'];
+
+        yield 'zero' => [0, 'int'];
+
+        yield 'an empty list' => [[], 'array'];
+
+        yield 'a translation with no domain' => [['key' => 'tax_id'], 'array'];
+
+        yield 'an object' => [new stdClass(), 'stdClass'];
+    }
+
+    #[Test]
     public function aFieldTakesATranslationAsItsLabel(): void
     {
         $label = new Translatable('tax_id', 'orders');
 
-        self::assertSame($label, (new FormFieldNode('tax_id', FormComponent::Text, ['label' => $label]))->props['label']);
+        foreach ([$label, $label->jsonSerialize()] as $given) {
+            $node = new FormFieldNode('tax_id', FormComponent::Text, ['label' => $given]);
+
+            self::assertValidAgainst('FormFieldNode', $node);
+            self::assertSame($given, $node->props['label']);
+        }
     }
 
     #[Test]
