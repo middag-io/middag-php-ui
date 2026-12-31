@@ -1,1 +1,12 @@
-{}
+{
+  "v2.0.0-rc.16": [
+    {
+      "break": "enum-value-removed #/$defs/FormFieldNode/oneOf/9/properties/component/enum/\"datetime\"",
+      "reason": "`date` and `datetime` shared one branch, and each has its own now. The two components are still accepted."
+    },
+    {
+      "break": "ref-changed #/$defs/FormFieldNode/oneOf/9/properties/props",
+      "reason": "The schema now refuses the date hints that FormFieldNode already refused when the field is built: the format of the other component, a day or a time that does not exist, and a step of `date` that is not a whole number of days. A page built with this library validates as before."
+    }
+  ]
+}

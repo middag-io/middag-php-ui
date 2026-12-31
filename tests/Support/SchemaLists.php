@@ -30,7 +30,7 @@ use Middag\Ui\Schema\SchemaRegistry;
 final class SchemaLists
 {
     /** One text for each pattern of the schema: the first one that matches is used. */
-    private const array TEXTS = ['a', '2026-01-02', 'http://a.example'];
+    private const array TEXTS = ['a', '2026-01-02', '2026-01-02T10:00', 'http://a.example'];
 
     /** @var null|array<string, array<string, mixed>> */
     private static ?array $defs = null;

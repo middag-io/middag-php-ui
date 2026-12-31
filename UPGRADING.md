@@ -23,6 +23,7 @@ This entry grows with each release candidate and becomes the entry of `2.0.0`.
 ### Who draws a page
 
 - **An option may say `allowed: false`** in the fields that show a list (`select`, `native_select`, `multiselect`, `radio`, `autocomplete` and `entity_picker`). It is what the record holds and may not be chosen any more: show it, marked, while it is the value of the field, and do not offer it again. Without the key the option may be chosen. A client that does not know the key shows it as any other option, and the server decides.
+- **The schema of `date` and `datetime` says what `FormFieldNode` checks.** Each component has a branch of its own in `FormFieldNode`. `min` and `max` of `date` are a day, those of `datetime` are a day and a time, and both exist in the calendar; `step` of `date` is a whole number, at least 1. Before, the schema accepted either form on both components, and `2026-02-30`. What to do: generate your types again. A page built with this library does not change, because `FormFieldNode` already refused such a hint. Who writes the JSON by hand gets it refused by the schema now.
 
 ### Who builds a page
 
