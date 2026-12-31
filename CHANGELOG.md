@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0-rc.17](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.16...v2.0.0-rc.17) (2026-12-31)
+
+
+### Bug Fixes
+
+* **schema:** say in the schema of date and datetime what the form field checks ([7ac6186](https://github.com/middag-io/middag-php-ui/commit/7ac61869ea82d5fda4799416d7910145ff0ff187))
+
+
+### Documentation
+
+* **form:** describe the file value by its rule and not by its history ([9eb3ca5](https://github.com/middag-io/middag-php-ui/commit/9eb3ca53fdbd3c150a340c925da1b76d3b2c1453))
+* **stability:** say that the result of a public piece is part of the promise ([882ca60](https://github.com/middag-io/middag-php-ui/commit/882ca6012c41429d20e7d0aacfa22336e21ca36d))
+
 ## [2.0.0-rc.16](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.15...v2.0.0-rc.16) (2026-12-29)
 
 
