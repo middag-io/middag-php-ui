@@ -38,6 +38,20 @@ use Middag\Ui\Shared\WireLists;
  */
 final readonly class FormFieldNode implements FormSchemaNodeInterface
 {
+    /**
+     * A day of the calendar, `YYYY-MM-DD`: the days of each month, 29 February
+     * only in a leap year, and no year 0000. The same days that
+     * {@see CalendarDate} reads, in the subset common to ECMAScript and PCRE.
+     */
+    private const string DAY = '(?!0000)(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)';
+
+    /** `$` of PCRE also matches before a final line break, so the pattern refuses it by name. */
+    private const string END = '$(?!\n)';
+
+    private const string DATE_PATTERN = '^' . self::DAY . self::END;
+
+    private const string DATE_TIME_PATTERN = '^' . self::DAY . 'T(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?' . self::END;
+
     /** @var array<string, mixed> */
     public array $props;
 
@@ -92,11 +106,6 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
         $int = ['type' => 'integer'];
         $num = ['type' => 'number'];
         $bool = ['type' => 'boolean'];
-        $dateBound = [
-            'type' => 'string',
-            'pattern' => '^(?!0000)\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$',
-            'description' => 'ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component.',
-        ];
 
         return [
             'oneOf' => [
@@ -127,18 +136,23 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                 self::branch('native_select', self::option()),
                 // checkbox | switch — base props only.
                 self::branch(['checkbox', 'switch'], self::base()),
-                // date | datetime — base + HTML5 date hints in the format of the native input.
-                // The hints sit beside the `$ref`, not in the allOf of baseWith(): wrapping the
-                // `$ref` in an allOf changes the shape published in 2.0.0-rc.7 and fails the
-                // schema compat gate (ref-changed). Keep this form; do not "harmonize" it.
-                // The per-component narrowing (date-only bounds and whole-day step for `date`,
-                // date-time bounds for `datetime`) is not in the schema either: an if/then in
-                // this branch fails the same gate (allOf-tightened). DateHintGuard enforces it.
-                self::branch(['date', 'datetime'], self::base() + ['properties' => [
-                    'min' => $dateBound,
-                    'max' => $dateBound,
-                    'step' => ['type' => 'number', 'exclusiveMinimum' => 0, 'description' => 'Step of the native input: a whole number of days (at least 1) for `date`, a finite number of seconds for `datetime`. The schema accepts any positive number on both; the producer (FormFieldNode) refuses a fractional step on `date`.'],
-                ]]),
+                // date | datetime — base + the hints of the native input, in the format DateHintGuard checks.
+                self::branch('date', self::baseWith([
+                    'min' => self::dateBound(self::DATE_PATTERN, 'ISO date (YYYY-MM-DD) that exists in the calendar, year 0001 to 9999.'),
+                    'max' => self::dateBound(self::DATE_PATTERN, 'ISO date (YYYY-MM-DD) that exists in the calendar, year 0001 to 9999. Not before `min`: the producer (FormFieldNode) refuses it, and the schema cannot compare the two.'),
+                    'step' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Step of the native input: a whole number of days, at least 1.'],
+                ])),
+                self::branch('datetime', self::baseWith([
+                    'min' => self::dateBound(self::DATE_TIME_PATTERN, 'ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) that exists in the calendar, year 0001 to 9999.'),
+                    'max' => self::dateBound(self::DATE_TIME_PATTERN, 'ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) that exists in the calendar, year 0001 to 9999. Not before `min`: the producer (FormFieldNode) refuses it, and the schema cannot compare the two.'),
+                    'step' => ['type' => 'number', 'exclusiveMinimum' => 0, 'description' => 'Step of the native input: a number of seconds greater than 0.'],
+                ])),
+                // richtext | time — base props only.
+                self::branch(
+                    ['richtext', 'time'],
+                    self::base(),
+                    "Value. richtext: an HTML fragment string, '' when empty; the client never injects the received HTML and the host sanitizes it when it stores it and when it outputs it. time: a 24-hour HH:mm string (a producer may send HH:mm:ss), '' when empty; no date, no time zone.",
+                ),
                 // duration — base + unit sizes in seconds.
                 self::branch('duration', self::baseWith([
                     'units' => ['type' => 'array', 'items' => ['type' => 'integer', 'minimum' => 1], 'minItems' => 1],
@@ -151,6 +165,12 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                     'maxFiles' => $int,
                     'maxSize' => $int,
                 ])),
+                // autocomplete — option props (options folded in by the host mapper).
+                self::branch(
+                    'autocomplete',
+                    self::option(),
+                    "Value: one string, the value of one of props.options; '' when empty. No free text and no remote search (that is entity_picker); a value outside options is kept and shown as is.",
+                ),
                 // entity_picker — option props + async search props.
                 self::branch('entity_picker', self::optionWith([
                     'autocompleteHref' => $str,
@@ -195,20 +215,6 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
                     'properties' => ['label' => ['$ref' => '#/$defs/Label']],
                     'additionalProperties' => false,
                 ]),
-                // Appended last so earlier variant indices stay stable for
-                // index-based schema compat checks.
-                // richtext | time — base props only.
-                self::branch(
-                    ['richtext', 'time'],
-                    self::base(),
-                    "Value. richtext: an HTML fragment string, '' when empty; the client never injects the received HTML and the host sanitizes it when it stores it and when it outputs it. time: a 24-hour HH:mm string (a producer may send HH:mm:ss), '' when empty; no date, no time zone.",
-                ),
-                // autocomplete — option props (options folded in by the host mapper).
-                self::branch(
-                    'autocomplete',
-                    self::option(),
-                    "Value: one string, the value of one of props.options; '' when empty. No free text and no remote search (that is entity_picker); a value outside options is kept and shown as is.",
-                ),
             ],
         ];
     }
@@ -282,6 +288,12 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
     }
 
     /** @return array<string, mixed> */
+    private static function dateBound(string $pattern, string $description): array
+    {
+        return ['type' => 'string', 'pattern' => $pattern, 'description' => $description];
+    }
+
+    /** @return array<string, mixed> */
     private static function base(): array
     {
         return ['$ref' => '#/$defs/FieldPropsBase'];
@@ -290,10 +302,6 @@ final readonly class FormFieldNode implements FormSchemaNodeInterface
     /**
      * Base props intersected with component-specific props (kept open under
      * `allOf` — see {@see FieldPropsBase} on the additionalProperties pitfall).
-     *
-     * Not used by `date|datetime`: those branches put their props beside the
-     * `$ref` of base(), because moving a published `$ref` into an allOf fails
-     * the schema compat gate against 2.0.0-rc.7.
      *
      * @param array<string, mixed> $extra
      *

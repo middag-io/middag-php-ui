@@ -211,7 +211,7 @@ These rules live in prose and in the `description` of the schema field they gove
 - **`validated()`.** `Form\Contract\FormInterface::validated()` returns only the keys declared by the schema, flattened across sections and groups, and never an extra key the payload carried. `ui` ships no form implementation, so the guarantee is the contract an implementation fulfils; the docblock and this text fix it.
 - **Empty optional fields.** An optional empty field is sent as `null` or omitted, never as an empty string in JSON. The same rule is in the `form_panel` schema description and in the `FormInterface` docblock.
 - **`FieldConstraints`.** They are hints for the client, in the style of HTML5 (`required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `step`). `ui` validates nothing: the server validates the submission.
-- **Date hints.** The `props` of a `date` or `datetime` field may carry `min`, `max` and `step` in the format of the native input. For `date`, `min` and `max` are ISO dates (`YYYY-MM-DD`) and `step` is a whole number of days. For `datetime`, they are ISO local date-times without a zone (`YYYY-MM-DDTHH:MM` or `YYYY-MM-DDTHH:MM:SS`) and `step` is in seconds. `FormFieldNode` refuses a hint out of that format, the year 0000, a non-finite step and a `min` after `max`, compared as dates. The schema is looser than that check: it accepts either bound form and any positive step on both components. Like `FieldConstraints`, they are client hints: the server validates the submission.
+- **Date hints.** The `props` of a `date` or `datetime` field may carry `min`, `max` and `step` in the format of the native input. For `date`, `min` and `max` are ISO dates (`YYYY-MM-DD`) and `step` is a whole number of days. For `datetime`, they are ISO local date-times without a zone (`YYYY-MM-DDTHH:MM` or `YYYY-MM-DDTHH:MM:SS`) and `step` is in seconds. `FormFieldNode` refuses a hint out of that format, the year 0000, a non-finite step and a `min` after `max`, compared as dates. The schema refuses the same hints, a day or a time that does not exist included, but for one: it cannot compare `min` with `max`. Like `FieldConstraints`, they are client hints: the server validates the submission.
 - **`date_range` value.** The value of a `date_range` field is a `DateRangeValue`: `period` (the calendar unit), `operator` (how the unit is read as a range), `startDate` and `endDate` as calendar days (`YYYY-MM-DD`, never an instant), and `year`, `month`, `quarter`, `halfYear`, `rangeStart` and `rangeEnd` for the units that use them, where `month`, `quarter`, `halfYear` and a range end's `value` are zero-based indexes, not ordinals. Every key is optional: the client always emits `period` and `operator`, and a host that seeds the value with the dates alone is read by the client falling back to its own defaults — leniency of the reader, not a promise of the contract. An absent part is an omitted key, never `null` and never `""`. The field's `props.operator` is the preset the selector opens with, a different key from the `operator` of the value. The `date_range` **filter** of a `dense_table` is a different shape: see [Table query parameters](#table-query-parameters).
 - **`params`.** The `params` of `Translatable` and `FieldMessage` are an object keyed by the bare placeholder name (`count`, not `%count%` or `{{ count }}`). `ui` resolves no translation.
 - **Labels.** Every text that the author of a page writes is a `Label`: a string or a `Translatable`. What comes from a record, or was already resolved by the server, is a string. `Action`, `Confirmation` (its title), `Column`, `FilterDefinition`, `Tab`, `FormStep` and the two buttons of `emptyState()` refuse an empty one with `InvalidArgumentException`. So does `FormFieldNode`, which also refuses a missing one and one that is neither a text nor a `Translatable`; the components `hidden` and `static` may go without, and send an empty text (`tests/Form/FormFieldNodeTest.php`). Whoever builds a field from what a customer configured has to send another text when the name is empty. Everywhere else an empty label is accepted, by the builders and by the schema: it may come from a record or from what a customer configured, and a client that checks a page against the schema would draw none of it (`tests/Schema/LabelTest.php`).
@@ -391,9 +391,11 @@ From `2.0.0`, the open-source `middag-php-*` libraries (`ui`, `framework`, `mood
 
 A PATCH carries fixes only. A MINOR carries additive `@api` changes. A MAJOR carries breaking `@api` changes, following [Deprecation](#deprecation).
 
-A platform floor (the lowest PHP version or the lowest Symfony line) rises only in a MAJOR. Support for a new PHP version or a new Symfony LTS line is added in a MINOR.
+**The result of a public piece is part of the promise,** as its name and its shape are: what it answers, the value it takes when nobody gives one, what it accepts and what it refuses. The words of a message, the speed and a new field are not.
 
-The next MAJOR (`3.0`) drops the PHP versions that no longer receive security support.
+**An improvement that changes a result arrives turned off,** in a MINOR: the changelog says what changes and how to turn it on, and it becomes the default only in a MAJOR. The correction of a defect or of a security failure holds at once. It is a defect when the documentation or a test says that the result should be another one.
+
+A platform floor (the lowest PHP version or the lowest Symfony line) rises only in a MAJOR. Support for a new PHP version or a new Symfony LTS line is added in a MINOR.
 
 ## Deprecation
 
@@ -401,7 +403,7 @@ A removal or incompatible change of an `@api` element ships only in a MAJOR. Whe
 
 ## Support
 
-Fixes go to the latest MINOR of the current MAJOR, as PATCH releases. When the next MAJOR ships, the last MINOR of the previous MAJOR receives critical and high severity security fixes only, from an `N.x` branch opened at the cut, for 6 months or until the end of life of the PHP or host version that motivated the new MAJOR, whichever comes first.
+Fixes go to the latest MINOR of the current MAJOR, as PATCH releases. What a previous MAJOR receives after the next one ships, and for how long, is in [Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility).
 
 ## Releases and contributing
 

@@ -12,7 +12,9 @@ declare(strict_types=1);
 
 namespace Middag\Ui\Tests\Form;
 
+use DateTimeImmutable;
 use InvalidArgumentException;
+use Middag\Ui\Form\CalendarDate;
 use Middag\Ui\Form\DateHintGuard;
 use Middag\Ui\Form\FormFieldNode;
 use Middag\Ui\Shared\Enum\FormComponent;
@@ -124,33 +126,142 @@ final class DateHintGuardTest extends TestCase
         yield 'date step as string' => [FormComponent::Date, ['step' => '1'], 'props.step'];
     }
 
+    /**
+     * One table for the two: what the guard accepts passes the schema, and what it refuses does not.
+     *
+     * @param array<string, mixed> $hint
+     */
     #[Test]
-    #[DataProvider('invalidWireHints')]
-    public function testSchemaRefusesMalformedHints(array $props): void
+    #[DataProvider('hintsForTheGuardAndTheSchema')]
+    public function theSchemaAcceptsAndRefusesWhatTheGuardDoes(FormComponent $component, array $hint, bool $accepted): void
     {
-        foreach (['date', 'datetime'] as $component) {
-            // The label makes the payload valid but for the hint, so only the hint can fail it.
-            self::assertValidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'when', 'component' => $component, 'props' => ['label' => 'L']]);
-            self::assertInvalidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'when', 'component' => $component, 'props' => ['label' => 'L'] + $props]);
+        // The label makes the payload valid but for the hint, so only the hint can fail it.
+        $props = ['label' => 'When'] + $hint;
+        $wire = ['kind' => 'field', 'key' => 'when', 'component' => $component->value, 'props' => $props];
+
+        self::assertSame($accepted, self::guardAccepts($component, $props), 'the guard');
+
+        if ($accepted) {
+            self::assertValidAgainst('FormFieldNode', $wire);
+        } else {
+            self::assertInvalidAgainst('FormFieldNode', $wire);
         }
     }
 
-    /** @return iterable<string, array{array<string, mixed>}> */
-    public static function invalidWireHints(): iterable
+    /** @return iterable<string, array{FormComponent, array<string, mixed>, bool}> */
+    public static function hintsForTheGuardAndTheSchema(): iterable
     {
-        yield 'numeric min' => [['min' => 20260101]];
+        $bounds = [
+            // value, accepted by date, accepted by datetime
+            ['2026-01-01', true, false],
+            ['0001-01-01', true, false],
+            ['9999-12-31', true, false],
+            ['2024-02-29', true, false],
+            ['2000-02-29', true, false],
+            ['0004-02-29', true, false],
+            ['2026-02-29', false, false],
+            ['1900-02-29', false, false],
+            ['0000-02-29', false, false],
+            ['0000-01-01', false, false],
+            ['2026-02-30', false, false],
+            ['2026-04-31', false, false],
+            ['2026-12-32', false, false],
+            ['2026-13-01', false, false],
+            ['2026-00-10', false, false],
+            ['2026-01-00', false, false],
+            ['2026-1-1', false, false],
+            ['01/12/2026', false, false],
+            ['tomorrow', false, false],
+            ['', false, false],
+            ["2026-01-01\n", false, false],
+            [' 2026-01-01', false, false],
+            ['12026-01-01', false, false],
+            [20260101, false, false],
+            [null, false, false],
+            ['2026-01-01T10:00', false, true],
+            ['2026-01-01T00:00:00', false, true],
+            ['2026-01-01T23:59:59', false, true],
+            ['2024-02-29T10:00', false, true],
+            ['2026-02-29T10:00', false, false],
+            ['0000-12-31T10:00', false, false],
+            ['2026-01-01T24:00', false, false],
+            ['2026-01-01T23:60', false, false],
+            ['2026-01-01T23:59:60', false, false],
+            ['2026-01-01T10', false, false],
+            ['2026-01-01 10:00', false, false],
+            ['2026-01-01t10:00', false, false],
+            ['2026-01-01T10:00Z', false, false],
+            ['2026-01-01T10:00:00Z', false, false],
+            ['2026-01-01T10:00:00+03:00', false, false],
+            ['2026-01-01T10:00:00.5', false, false],
+            ["2026-01-01T10:00\n", false, false],
+        ];
 
-        yield 'free-text max' => [['max' => 'tomorrow']];
+        foreach ($bounds as [$value, $date, $dateTime]) {
+            foreach (['min', 'max'] as $name) {
+                yield \sprintf('date %s %s', $name, json_encode($value)) => [FormComponent::Date, [$name => $value], $date];
 
-        yield 'step zero' => [['step' => 0]];
+                yield \sprintf('datetime %s %s', $name, json_encode($value)) => [FormComponent::DateTime, [$name => $value], $dateTime];
+            }
+        }
 
-        yield 'negative step' => [['step' => -1]];
+        $steps = [
+            [1, true, true],
+            [7, true, true],
+            [0, false, false],
+            [-1, false, false],
+            [0.5, false, true],
+            [1.5, false, true],
+            ['1', false, false],
+            [null, false, false],
+            [true, false, false],
+        ];
 
-        yield 'step as string' => [['step' => '1']];
+        foreach ($steps as [$value, $date, $dateTime]) {
+            yield \sprintf('date step %s', json_encode($value)) => [FormComponent::Date, ['step' => $value], $date];
 
-        yield 'year 0000 min' => [['min' => '0000-01-01']];
+            yield \sprintf('datetime step %s', json_encode($value)) => [FormComponent::DateTime, ['step' => $value], $dateTime];
+        }
+    }
 
-        yield 'year 0000 max' => [['max' => '0000-12-31T10:00']];
+    /**
+     * Every day of a set of years, and the days that do not exist beside them.
+     */
+    #[Test]
+    public function theSchemaHasTheSameCalendarAsTheGuard(): void
+    {
+        $patterns = [];
+        foreach (FormFieldNode::jsonSchema()['oneOf'] as $branch) {
+            $component = $branch['properties']['component']['const'] ?? null;
+            if (\in_array($component, ['date', 'datetime'], true)) {
+                $patterns[$component] = '~' . $branch['properties']['props']['allOf'][1]['properties']['min']['pattern'] . '~u';
+            }
+        }
+
+        // Leap by 4, not by 100, by 400, and the two ends of the range.
+        foreach (['0000', '0001', '0004', '0100', '0400', '1900', '1996', '2000', '2023', '2024', '2100', '2400', '9996', '9999'] as $year) {
+            for ($month = 0; $month <= 13; ++$month) {
+                for ($day = 0; $day <= 32; ++$day) {
+                    $date = \sprintf('%s-%02d-%02d', $year, $month, $day);
+                    $exists = CalendarDate::parse($date) instanceof DateTimeImmutable;
+
+                    self::assertSame($exists, preg_match($patterns['date'], $date) === 1, $date);
+                    self::assertSame($exists, preg_match($patterns['datetime'], $date . 'T10:00') === 1, $date . 'T10:00');
+                }
+            }
+        }
+    }
+
+    /**
+     * JSON Schema has no way to compare two values, so this check is only in the guard.
+     */
+    #[Test]
+    public function theSchemaCannotCompareTheTwoBounds(): void
+    {
+        $props = ['label' => 'When', 'min' => '2026-12-31', 'max' => '2026-01-01'];
+
+        self::assertFalse(self::guardAccepts(FormComponent::Date, $props));
+        self::assertValidAgainst('FormFieldNode', ['kind' => 'field', 'key' => 'when', 'component' => 'date', 'props' => $props]);
     }
 
     #[Test]
@@ -164,5 +275,17 @@ final class DateHintGuardTest extends TestCase
         self::assertSame('anything', $text->props['min']);
         self::assertSame('25:99', $time->props['min']);
         self::assertSame(18, $int->props['min']);
+    }
+
+    /** @param array<string, mixed> $props */
+    private static function guardAccepts(FormComponent $component, array $props): bool
+    {
+        try {
+            DateHintGuard::assert($component, $props, 'when');
+        } catch (InvalidArgumentException) {
+            return false;
+        }
+
+        return true;
     }
 }

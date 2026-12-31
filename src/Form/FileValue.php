@@ -28,9 +28,7 @@ use Middag\Ui\Shared\UrlSchemeGuard;
  * file again. It is not the file id (`id`): ui and the client never read it,
  * they only carry it; the host adapter decides what it maps to.
  *
- * Mirrors the shape @middag-io/react's FileUploadField already parses
- * (url + optional name/size/type/id), promoted to a typed wire contract so the
- * field value is no longer an opaque blob (closes the F-23 gap).
+ * Only `url` is required: a key with no value is left out of the wire.
  *
  * @api
  */
