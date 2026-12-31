@@ -5,7 +5,6 @@
 
 ### Bug Fixes
 
-* **schema:** say in the schema of date and datetime what the form field checks ([2fa4a4b](https://github.com/middag-io/middag-php-ui/commit/2fa4a4b81704521dfbee1296cf4d75479b04dd02))
 * **schema:** say in the schema of date and datetime what the form field checks ([7ac6186](https://github.com/middag-io/middag-php-ui/commit/7ac61869ea82d5fda4799416d7910145ff0ff187))
 
 
