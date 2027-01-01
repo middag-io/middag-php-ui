@@ -56,9 +56,10 @@ use Middag\Ui\Shared\Enum\ConditionOperator;
  *   value, which has to be a text. An emoji is one character, and `\p{L}` is a
  *   letter of any alphabet. What that flag refuses is not a pattern: an escape
  *   that a character does not need (`a\-b`) and, inside a class, a punctuator
- *   with no escape (`[(]`) or a hyphen at the edge (`[a-]`). The operations
- *   between sets, `&&` and `--` inside a class, are left out: the PHP server
- *   does not read them.
+ *   with no escape (`[(]`) or a hyphen at the edge (`[a-]`). What the PHP
+ *   server cannot answer as a browser does is left out: the operations between
+ *   sets (`&&` and `--` inside a class), `\q{}`, a property of strings such as
+ *   `\p{RGI_Emoji}`, and a flag inside the pattern (`(?i:a)`).
  *
  * @api
  */
