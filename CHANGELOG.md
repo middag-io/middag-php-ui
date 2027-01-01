@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0-rc.18](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.17...v2.0.0-rc.18) (2027-01-01)
+
+
+### Bug Fixes
+
+* **schema:** say that a pattern is read as the v flag reads it ([aa05f40](https://github.com/middag-io/middag-php-ui/commit/aa05f400d6097bd68220a54c3a6bb3121e5d8e4d))
+* **schema:** say that the pattern of a field is read as the v flag reads it ([037368f](https://github.com/middag-io/middag-php-ui/commit/037368f1496d4205e386d9810f4fd989a7281e4f))
+
+
+### Documentation
+
+* **form:** say that the pattern of a condition is read as the v flag reads it ([4c19f9a](https://github.com/middag-io/middag-php-ui/commit/4c19f9a5bc83030c11cf44aecb02a2ac414fba98))
+
 ## [2.0.0-rc.17](https://github.com/middag-io/middag-php-ui/compare/v2.0.0-rc.16...v2.0.0-rc.17) (2026-12-31)
 
 
