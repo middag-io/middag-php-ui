@@ -69,8 +69,9 @@ enum ConditionOperator: string
 
     // ── Pattern ───────────────────────────────
     /**
-     * The value is an ECMAScript-compatible regular expression pattern,
-     * without delimiters or flags.
+     * The value is an ECMAScript regular expression pattern, without
+     * delimiters or flags, read as the `v` flag reads it (see
+     * {@see FormCondition}).
      */
     case Matches = 'matches';
 }

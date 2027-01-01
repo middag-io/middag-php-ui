@@ -22,9 +22,10 @@ use JsonSerializable;
  * of any server-side validator, and the ui validates nothing: the server
  * validates the submission on its own terms.
  *
- * `pattern` is a regular expression without delimiters or flags, written in the
- * common ECMAScript/PCRE subset: the same rule as the `matches` operator of a
- * {@see FormCondition}.
+ * `pattern` is an ECMAScript regular expression without delimiters or flags,
+ * read as the `v` flag reads it: the grammar of the `matches` operator of a
+ * {@see FormCondition}, with the same parts left out. It has to match the whole
+ * value of the field, while a condition looks for it anywhere.
  *
  * @api
  */
@@ -36,7 +37,7 @@ final readonly class FieldConstraints implements JsonSerializable
         public ?int $max = null,
         public ?int $minLength = null,
         public ?int $maxLength = null,
-        /** Regular expression without delimiters or flags (common ECMAScript/PCRE subset). */
+        /** ECMAScript regular expression without delimiters or flags, as the `v` flag reads it. */
         public ?string $pattern = null,
         public ?string $step = null,
     ) {}
@@ -95,7 +96,7 @@ final readonly class FieldConstraints implements JsonSerializable
                         'max' => ['type' => 'integer'],
                         'minLength' => ['type' => 'integer'],
                         'maxLength' => ['type' => 'integer'],
-                        'pattern' => ['type' => 'string', 'description' => 'A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.'],
+                        'pattern' => ['type' => 'string', 'description' => 'An ECMAScript regular expression pattern without delimiters or flags, read as the `v` flag reads it (the same grammar as the `matches` condition operator); the client tests it against the whole field value. The operations between sets (`&&` and `--` inside a class) are not part of it.'],
                         'step' => ['type' => 'string'],
                     ],
                     'additionalProperties' => false,

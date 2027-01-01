@@ -41,7 +41,9 @@ final class WireRuleDescriptionTest extends TestCase
         $description = FormFieldValidation::jsonSchema()['properties']['pattern']['description'];
 
         self::assertStringContainsString('without delimiters or flags', $description);
+        self::assertStringContainsString('read as the `v` flag reads it', $description);
         self::assertStringContainsString('`matches` condition operator', $description);
+        self::assertStringContainsString('against the whole field value', $description);
     }
 
     #[Test]
@@ -50,7 +52,9 @@ final class WireRuleDescriptionTest extends TestCase
         $description = FieldConstraints::jsonSchema()['oneOf'][0]['properties']['pattern']['description'];
 
         self::assertStringContainsString('without delimiters or flags', $description);
+        self::assertStringContainsString('read as the `v` flag reads it', $description);
         self::assertStringContainsString('`matches` condition operator', $description);
+        self::assertStringContainsString('against the whole field value', $description);
     }
 
     #[Test]

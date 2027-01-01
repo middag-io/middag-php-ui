@@ -1401,7 +1401,7 @@
                         },
                         "pattern": {
                             "type": "string",
-                            "description": "A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value."
+                            "description": "An ECMAScript regular expression pattern without delimiters or flags, read as the `v` flag reads it (the same grammar as the `matches` condition operator); the client tests it against the whole field value. The operations between sets (`&&` and `--` inside a class) are not part of it."
                         },
                         "step": {
                             "type": "string"
@@ -2807,7 +2807,7 @@
                 },
                 "pattern": {
                     "type": "string",
-                    "description": "A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value."
+                    "description": "An ECMAScript regular expression pattern without delimiters or flags, read as the `v` flag reads it (the same grammar as the `matches` condition operator); the client tests it against the whole field value. The operations between sets (`&&` and `--` inside a class) are not part of it."
                 },
                 "patternMessage": {
                     "$ref": "#/$defs/Label"
