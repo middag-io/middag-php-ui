@@ -51,8 +51,14 @@ use Middag\Ui\Shared\Enum\ConditionOperator;
  *   the PHP server, a field value is falsy when PHP casts it to `false`
  *   (`null`, `false`, `0`, `0.0`, `'0'`, `''` or `[]`) and truthy otherwise,
  *   and it is empty when it is `null`, `''` or `[]`.
- * - `matches`: an ECMAScript-compatible regular expression pattern, without
- *   delimiters or flags, tested against the field value.
+ * - `matches`: an ECMAScript regular expression pattern, without delimiters or
+ *   flags, read as the `v` flag reads it and looked for anywhere in the field
+ *   value, which has to be a text. An emoji is one character, and `\p{L}` is a
+ *   letter of any alphabet. What that flag refuses is not a pattern: an escape
+ *   that a character does not need (`a\-b`) and, inside a class, a punctuator
+ *   with no escape (`[(]`) or a hyphen at the edge (`[a-]`). The operations
+ *   between sets, `&&` and `--` inside a class, are left out: the PHP server
+ *   does not read them.
  *
  * @api
  */

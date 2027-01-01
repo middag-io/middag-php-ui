@@ -77,7 +77,7 @@ final class FormConditionTest extends TestCase
             $this->assertValidAgainst('FormCondition', ['field' => 'x', 'operator' => $operator, 'value' => '']);
         }
 
-        // Pattern: an ECMAScript-compatible regular expression pattern without delimiters or flags.
+        // Pattern: an ECMAScript regular expression pattern, as the `v` flag reads it, without delimiters or flags.
         $this->assertValidAgainst('FormCondition', ['field' => 'code', 'operator' => 'matches', 'value' => '^[A-Z]{3}$']);
     }
 
@@ -97,7 +97,8 @@ final class FormConditionTest extends TestCase
 
         self::assertStringContainsString('`gt`, `gte`, `lt`, `lte`: a numeric string', $doc);
         self::assertStringContainsString('`truthy`, `falsy`, `exists`, `empty`: no operand', $doc);
-        self::assertStringContainsString('`matches`: an ECMAScript-compatible regular expression pattern, without', $doc);
+        self::assertStringContainsString('`matches`: an ECMAScript regular expression pattern, without delimiters or', $doc);
+        self::assertStringContainsString('read as the `v` flag reads it', $doc);
         self::assertStringContainsString('falsy when PHP casts it to `false`', $doc);
         self::assertStringContainsString('`0`, `0.0`,', $doc);
         self::assertStringNotContainsString('unchanged', $doc);
